@@ -13,6 +13,9 @@
   --color-line: rgba(210, 230, 255, 0.12);
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif;
   --radius-glass: 1.35rem;
+  --y-text-primary: #f4f8ff;
+  --y-text-secondary: #8b9bb8;
+  --y-glass-border: rgba(255, 255, 255, 0.16);
 }
 
 @layer base {
@@ -514,7 +517,10 @@ textarea::placeholder {
 
 .y-shell.is-expanded .y-topbar,
 .y-shell.is-rail .y-topbar {
-  display: none;
+  display: flex;
+  margin: 0.75rem 1.1rem 0;
+  padding: 0.62rem 0.9rem;
+  border-radius: 1.35rem;
 }
 
 .y-dock {
@@ -1100,3 +1106,261 @@ input[type="range"]::-webkit-slider-thumb {
 }
 :root[data-theme="light"] .y-sync-sage { color: #16856c; border-color: rgba(22,133,108,.22); }
 :root[data-theme="light"] .y-sync-clay { color: #c84b61; border-color: rgba(200,75,97,.22); }
+
+
+/* ──────────────────────────────────────────────────────────────────────────
+   YOURS / Living Liquid Glass polish
+   Persistent page headers, richer ambient colour, readable controls and soft
+   motion. This layer intentionally changes presentation only.
+   ────────────────────────────────────────────────────────────────────────── */
+
+.y-topbar {
+  min-height: 3.25rem;
+  border-color: rgba(255,255,255,.24);
+  background: linear-gradient(115deg, rgba(255,255,255,.12), rgba(255,255,255,.045) 52%, rgba(101,191,255,.09));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.34), 0 14px 34px -24px rgba(0,0,0,.58);
+}
+
+.y-content .space-y-6 > div:has(.y-page-title) {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  display: block;
+  min-width: 0;
+  padding: clamp(1rem, 1.8vw, 1.45rem);
+  border: 1px solid rgba(255,255,255,.19);
+  border-radius: 1.55rem;
+  background: linear-gradient(125deg, rgba(255,255,255,.105), rgba(255,255,255,.035) 56%, rgba(101,191,255,.075));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.27), 0 18px 46px -32px rgba(0,0,0,.66);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  overflow: hidden;
+}
+
+.y-content .space-y-6 > div:has(.y-page-title)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 4% 0%, rgba(101,191,255,.18), transparent 48%),
+    radial-gradient(ellipse at 100% 0%, rgba(188,157,255,.11), transparent 44%);
+  animation: y-header-flow 18s ease-in-out infinite alternate;
+}
+
+.y-content .space-y-6 > div:has(.y-page-title) > * {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.y-page-title {
+  display: block !important;
+  position: relative;
+  z-index: 2;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #f4f8ff;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.y-content .space-y-6 > div:has(.y-page-title) .y-btn,
+.y-content .space-y-6 > div:has(.y-page-title) > button {
+  position: relative;
+  z-index: 3;
+  visibility: visible !important;
+  opacity: 1 !important;
+  flex-shrink: 0;
+}
+
+.y-btn-primary {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.05rem;
+  background: linear-gradient(112deg, #24c7e8 0%, #08a9e9 48%, #1675f4 100%);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.56);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.42), 0 10px 26px -14px rgba(0,154,229,.72);
+  transition: transform .2s ease, box-shadow .24s ease, filter .24s ease;
+}
+
+.y-btn-primary::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: -45%;
+  width: 34%;
+  height: 160%;
+  transform: rotate(22deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.34), transparent);
+  transition: left .65s cubic-bezier(.2,.7,.2,1);
+  pointer-events: none;
+}
+
+.y-btn-primary:hover {
+  transform: translateY(-2px);
+  filter: saturate(1.08) brightness(1.04);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.52), 0 14px 30px -14px rgba(0,154,229,.78);
+}
+
+.y-btn-primary:hover::after { left: 120%; }
+.y-btn-primary:active { transform: translateY(0) scale(.985); }
+
+.y-panel,
+.y-panel-flat {
+  border-radius: 1.55rem;
+  transition: border-color .24s ease, box-shadow .24s ease, transform .24s ease;
+}
+
+.y-theme-preview-light { background-size: 180% 180%; animation: y-preview-wave 9s ease-in-out infinite alternate; }
+
+@keyframes y-header-flow {
+  0% { transform: translate3d(-1%, 0, 0) scale(1); opacity: .72; }
+  100% { transform: translate3d(1.5%, 1%, 0) scale(1.04); opacity: 1; }
+}
+
+@keyframes y-preview-wave {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 100% 100%; }
+}
+
+/* The Pearl Ice atmosphere follows the reference: cool blue, soft lilac and mint. */
+:root[data-theme="light"] {
+  --y-text-primary: #172c43;
+  --y-text-secondary: #637b96;
+  --y-glass-border: rgba(255,255,255,.88);
+  background: #edf6ff !important;
+  color: #172c43 !important;
+}
+
+:root[data-theme="light"] html,
+:root[data-theme="light"] body { color-scheme: light; }
+
+:root[data-theme="light"] .y-aurora {
+  background:
+    radial-gradient(62% 68% at 0% 4%, rgba(91,199,255,.54), transparent 72%),
+    radial-gradient(58% 65% at 100% 3%, rgba(213,177,248,.44), transparent 72%),
+    radial-gradient(62% 56% at 65% 100%, rgba(133,230,217,.43), transparent 75%),
+    linear-gradient(135deg, #eaf7ff 0%, #f0f5ff 48%, #fff4fb 100%);
+}
+
+:root[data-theme="light"] .y-aurora i {
+  opacity: .56;
+  filter: blur(88px) saturate(125%);
+}
+:root[data-theme="light"] .y-aurora i:nth-child(1) {
+  background: radial-gradient(circle, rgba(75,190,255,.7), transparent 69%);
+}
+:root[data-theme="light"] .y-aurora i:nth-child(2) {
+  background: radial-gradient(circle, rgba(201,161,247,.58), transparent 70%);
+}
+:root[data-theme="light"] .y-aurora i:nth-child(3) {
+  background: radial-gradient(circle, rgba(116,222,211,.5), transparent 70%);
+}
+:root[data-theme="light"] .y-aurora::after {
+  background: linear-gradient(180deg, rgba(255,255,255,.18), transparent 24%, transparent 76%, rgba(102,199,226,.07));
+  box-shadow: inset 0 0 120px rgba(255,255,255,.08);
+}
+
+:root[data-theme="light"] .y-page-title,
+:root[data-theme="light"] .y-wordmark {
+  color: #122a43 !important;
+  text-shadow: none !important;
+}
+
+:root[data-theme="light"] .y-content .space-y-6 > div:has(.y-page-title) {
+  border-color: rgba(255,255,255,.94);
+  background: linear-gradient(118deg, rgba(255,255,255,.84), rgba(255,255,255,.62) 48%, rgba(225,242,255,.65));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.98), 0 18px 48px -30px rgba(63,129,180,.28);
+}
+
+.y-content .space-y-6 > div:has(.y-page-title):has(> button),
+.y-content .space-y-6 > div:has(.y-page-title):has(> div > button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+:root[data-theme="light"] .y-content .space-y-6 > div:has(.y-page-title)::before {
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(99,195,248,.24), transparent 50%),
+    radial-gradient(ellipse at 100% 0%, rgba(204,173,242,.19), transparent 46%),
+    radial-gradient(ellipse at 64% 120%, rgba(129,225,207,.13), transparent 48%);
+}
+
+:root[data-theme="light"] .y-panel,
+:root[data-theme="light"] .y-panel-flat {
+  background: linear-gradient(135deg, rgba(255,255,255,.91), rgba(248,252,255,.78) 50%, rgba(224,244,255,.7)) !important;
+  border-color: rgba(255,255,255,.97) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.99), inset 0 -1px 0 rgba(104,177,225,.12), 0 18px 44px -30px rgba(55,117,164,.30) !important;
+}
+
+:root[data-theme="light"] .y-sidebar,
+:root[data-theme="light"] .y-topbar,
+:root[data-theme="light"] .y-dock {
+  background: linear-gradient(145deg, rgba(255,255,255,.88), rgba(235,247,255,.76) 58%, rgba(248,240,255,.62)) !important;
+  border-color: rgba(255,255,255,.98) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 20px 52px -30px rgba(63,123,170,.28) !important;
+}
+
+:root[data-theme="light"] .y-btn-primary {
+  background: linear-gradient(112deg, #16c4df 0%, #079ee0 48%, #176ff1 100%);
+  color: #fff !important;
+  border-color: rgba(255,255,255,.92);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.58), 0 11px 26px -13px rgba(0,138,221,.56);
+}
+
+:root[data-theme="light"] .sp-plan { color: #203b55 !important; }
+:root[data-theme="light"] .sp-eyebrow { color: #247fbd !important; }
+:root[data-theme="light"] .sp-subtitle,
+:root[data-theme="light"] .sp-stat-hint,
+:root[data-theme="light"] .sp-field-hint,
+:root[data-theme="light"] .sp-panel-subtitle { color: #687f98 !important; }
+:root[data-theme="light"] .sp-panel,
+:root[data-theme="light"] .sp-stat,
+:root[data-theme="light"] .sp-modal,
+:root[data-theme="light"] .sp-progress-box,
+:root[data-theme="light"] .sp-mini-stat {
+  background: linear-gradient(135deg, rgba(255,255,255,.94), rgba(230,243,254,.82)) !important;
+  border-color: rgba(255,255,255,.96) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 14px 38px -28px rgba(65,125,170,.28) !important;
+}
+:root[data-theme="light"] .sp-input,
+:root[data-theme="light"] .sp-select,
+:root[data-theme="light"] .sp-textarea {
+  background: rgba(255,255,255,.85) !important;
+  color: #203b55 !important;
+  border-color: rgba(83,139,186,.23) !important;
+}
+
+/* Keep all title/action zones above decorative layers and readable after navigation. */
+.y-pane-on { position: relative; z-index: 1; opacity: 1; visibility: visible; }
+.y-pane-on .y-page-title { opacity: 1 !important; visibility: visible !important; }
+.y-page-title + p { opacity: 1 !important; visibility: visible !important; }
+
+@media (max-width: 640px) {
+  .y-content .space-y-6 > div:has(.y-page-title) { padding: 1rem; border-radius: 1.25rem; }
+  .y-content .space-y-6 > div:has(.y-page-title) > .y-btn,
+  .y-content .space-y-6 > div:has(.y-page-title) > button { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .y-content .space-y-6 > div:has(.y-page-title)::before,
+  .y-theme-preview-light { animation: none !important; }
+}
+
+/* More generous desktop canvas and the saturated cyan-blue active state from the reference. */
+.y-content { max-width: 96rem; }
+:root[data-theme="light"] .y-nav-item-active,
+:root[data-theme="light"] .y-dock-item-active {
+  color: #fff !important;
+  background: linear-gradient(108deg, #15c2df 0%, #0799e9 54%, #1768ef 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.42), 0 9px 22px -12px rgba(0,137,223,.62) !important;
+}
+:root[data-theme="light"] .y-nav-item-active::before {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.88), transparent);
+}

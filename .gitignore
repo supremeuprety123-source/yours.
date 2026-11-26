@@ -7,3 +7,9 @@ dist/
 .DS_Store
 *.tsbuildinfo
 coverage/
+.vercel/
+.grok/
+.tanstack/
+artifacts/
+screenshots/
+attachments/

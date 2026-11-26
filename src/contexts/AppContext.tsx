@@ -10,11 +10,19 @@ const THEME_STORAGE_KEY = 'yours_theme_preference';
 
 function getInitialTheme(): AppTheme {
   if (typeof window === 'undefined') return 'dark';
+  let initial: AppTheme = 'dark';
   try {
-    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+    initial = window.localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
   } catch {
-    return 'dark';
+    initial = 'dark';
   }
+  // Set the theme before the first React paint so headings and controls never flash
+  // in the opposite colour scheme when a saved light theme is being restored.
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.theme = initial;
+    document.documentElement.style.colorScheme = initial;
+  }
+  return initial;
 }
 
 const DEVICE_TRUST_KEY = 'yours_device_trusted_profile';
@@ -84,7 +92,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<AppTheme>(getInitialTheme);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#F2F7FD' : '#080B12');
+    document.documentElement.style.colorScheme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#EDF6FF' : '#080B12');
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
