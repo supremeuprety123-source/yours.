@@ -32,25 +32,25 @@ export default function LockScreen() {
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 overflow-hidden">
-      <div className="absolute inset-0 bg-[#0F0E0C]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_55%_at_50%_-10%,rgba(232,184,109,0.14),transparent_55%)]" />
-      <div className="absolute bottom-[-10%] left-1/2 -translate-x-1/2 h-72 w-72 rounded-full bg-[#E8B86D]/[0.05] blur-3xl" />
+      <div className="absolute inset-0 bg-transparent" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_55%_at_50%_-10%,rgba(168,223,255,0.14),transparent_55%)]" />
+      <div className="absolute bottom-[-10%] left-1/2 -translate-x-1/2 h-72 w-72 rounded-full bg-[#A8DFFF]/[0.05] blur-3xl" />
 
       <div className="relative z-10 mb-12 flex flex-col items-center">
         <div className="y-mark y-breathe mb-5 h-[4.75rem] w-[4.75rem] text-3xl">Y</div>
-        <h1 className="y-serif text-2xl font-bold tracking-[0.2em] text-[#E8B86D]">YOURS</h1>
-        <p className="mt-2.5 text-sm text-[#8A8478]">
+        <h1 className="y-wordmark mt-1 text-[2rem]">Yours</h1>
+        <p className="mt-2.5 text-sm text-[#8B9BB8]">
           {profile?.name ? `Welcome back, ${profile.name}` : 'Welcome back'}
         </p>
-        <p className="mt-1 text-[11px] text-[#5C574F] max-w-[16rem] text-center">
+        <p className="mt-1 text-[11px] text-[#5A7094] max-w-[16rem] text-center">
           Enter your PIN to open this device
         </p>
       </div>
 
       {unlocking ? (
         <div className="relative z-10 flex flex-col items-center gap-3 mb-12">
-          <RefreshCw size={22} className="text-[#E8B86D] animate-spin" />
-          <p className="text-sm text-[#8A8478]">Bringing your data up to date…</p>
+          <RefreshCw size={22} className="text-[#A8DFFF] animate-spin" />
+          <p className="text-sm text-[#8B9BB8]">Bringing your data up to date…</p>
         </div>
       ) : (
         <>
@@ -64,10 +64,10 @@ export default function LockScreen() {
                 key={i}
                 className={`h-3.5 w-3.5 rounded-full border-2 transition-all duration-200 ${
                   error
-                    ? 'border-[#E07A5F] bg-[#E07A5F] scale-110'
+                    ? 'border-[#FF8A9A] bg-[#FF8A9A] scale-110'
                     : pin.length > i
-                    ? 'border-[#E8B86D] bg-[#E8B86D] shadow-[0_0_14px_rgba(232,184,109,0.55)] scale-110'
-                    : 'border-[#3D3830] bg-transparent'
+                    ? 'border-[#A8DFFF] bg-[#A8DFFF] shadow-[0_0_14px_rgba(168,223,255,0.55)] scale-110'
+                    : 'border-[#24344E] bg-transparent'
                 }`}
               />
             ))}
@@ -78,7 +78,7 @@ export default function LockScreen() {
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="relative z-10 mb-6 text-sm text-[#E07A5F]"
+                className="relative z-10 mb-6 text-sm text-[#FF8A9A]"
               >
                 Incorrect PIN
               </motion.p>
@@ -95,7 +95,7 @@ export default function LockScreen() {
             key={key}
             onClick={() => handleKey(key)}
             disabled={unlocking}
-            className="h-[4.35rem] w-[4.35rem] rounded-full border border-[rgba(255,236,200,0.08)] bg-[rgba(255,236,200,0.03)] text-xl font-medium text-[#F5F0E8] hover:border-[#E8B86D]/30 hover:bg-[rgba(232,184,109,0.08)] active:scale-95 transition-all duration-150 disabled:opacity-40"
+            className="y-glass-key"
           >
             {key}
           </button>
@@ -104,20 +104,20 @@ export default function LockScreen() {
         <button
           onClick={() => handleKey('0')}
           disabled={unlocking}
-          className="h-[4.35rem] w-[4.35rem] rounded-full border border-[rgba(255,236,200,0.08)] bg-[rgba(255,236,200,0.03)] text-xl font-medium text-[#F5F0E8] hover:border-[#E8B86D]/30 hover:bg-[rgba(232,184,109,0.08)] active:scale-95 transition-all duration-150 disabled:opacity-40"
+          className="h-[4.35rem] w-[4.35rem] rounded-full border border-[rgba(210,230,255,0.08)] bg-[rgba(210,230,255,0.03)] text-xl font-medium text-[#F4F8FF] hover:border-[#A8DFFF]/30 hover:bg-[rgba(168,223,255,0.08)] active:scale-95 transition-all duration-150 disabled:opacity-40"
         >
           0
         </button>
         <button
           onClick={() => handleKey('del')}
           disabled={unlocking}
-          className="h-[4.35rem] w-[4.35rem] rounded-full flex items-center justify-center text-[#8A8478] hover:text-[#F5F0E8] hover:bg-white/[0.04] transition-colors disabled:opacity-40"
+          className="h-[4.35rem] w-[4.35rem] rounded-full flex items-center justify-center text-[#8B9BB8] hover:text-[#F4F8FF] hover:bg-white/[0.04] transition-colors disabled:opacity-40"
         >
           <Delete size={22} />
         </button>
       </div>
 
-      <p className="relative z-10 mt-14 text-[11px] tracking-[0.12em] uppercase text-[#5C574F]">
+      <p className="relative z-10 mt-14 text-[11px] tracking-[0.12em] uppercase text-[#5A7094]">
         Enter PIN
       </p>
     </div>

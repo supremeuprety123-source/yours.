@@ -21,18 +21,18 @@ type ViewMode = 'day' | 'week' | 'month' | 'life' | 'plan';
 type TimerMode = 'stopwatch' | 'countdown' | 'pomodoro';
 
 const CATEGORY_COLORS: Record<string, string> = {
-  Study: '#E8B86D',
-  Coaching: '#E8B86D',
+  Study: '#A8DFFF',
+  Coaching: '#A8DFFF',
   College: '#3B82F6',
-  Health: '#8FBC8F',
-  Exercise: '#8FBC8F',
+  Health: '#7DDFC3',
+  Exercise: '#7DDFC3',
   Work: '#3B82F6',
   Personal: '#8B5CF6',
   Travel: '#F59E0B',
   Sleep: '#6366F1',
   Meals: '#EC4899',
-  Break: '#E07A5F',
-  Other: '#71717a',
+  Break: '#FF8A9A',
+  Other: '#8B9BB8',
 };
 
 export default function Planner() {
@@ -172,7 +172,7 @@ export default function Planner() {
   }, [refreshKey]);
 
   if (loading) {
-    return <div className="flex items-center justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#E8B86D] border-t-transparent" /></div>;
+    return <div className="flex items-center justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#A8DFFF] border-t-transparent" /></div>;
   }
 
   const getRoutinesForDate = (date: string) => {
@@ -319,12 +319,12 @@ export default function Planner() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="y-page-title">Planner</h1>
-          <p className="text-sm text-[#8A8478] mt-1">
-            Productivity: <span className="text-[#E8B86D] font-semibold">{productivityScore}/100</span>
-            {' · '}Logged: <span className="text-[#D6CFC4] font-semibold">{formatTime(totalLoggedMin)}</span>
-            {' · '}Study: <span className="text-[#8FBC8F] font-semibold">{formatTime(studyLoggedMin + todayFocusMin)}</span>
-            {' · '}Streak: <span className="text-[#E07A5F] font-semibold">{streak}d</span>
-            {streak >= 7 && <Flame size={14} className="inline text-[#E07A5F] ml-1" />}
+          <p className="text-sm text-[#8B9BB8] mt-1">
+            Productivity: <span className="text-[#A8DFFF] font-semibold">{productivityScore}/100</span>
+            {' · '}Logged: <span className="text-[#E6EEF8] font-semibold">{formatTime(totalLoggedMin)}</span>
+            {' · '}Study: <span className="text-[#7DDFC3] font-semibold">{formatTime(studyLoggedMin + todayFocusMin)}</span>
+            {' · '}Streak: <span className="text-[#FF8A9A] font-semibold">{streak}d</span>
+            {streak >= 7 && <Flame size={14} className="inline text-[#FF8A9A] ml-1" />}
           </p>
         </div>
         <button onClick={() => { setEditingRoutine(null); setRoutineModal(true); }} className="y-btn y-btn-primary flex items-center gap-2">
@@ -332,9 +332,9 @@ export default function Planner() {
         </button>
       </div>
 
-      <div className="y-tabs-scroll rounded-xl border border-[rgba(255,236,200,0.07)] bg-[#1E1B16]/90 p-1">
+      <div className="y-tabs-scroll rounded-xl border border-[rgba(210,230,255,0.07)] bg-[#10182A]/90 p-1">
         {(['day','week','month','life','plan'] as ViewMode[]).map(v => (
-          <button key={v} onClick={() => setView(v)} className={`shrink-0 rounded-lg px-4 py-2 text-sm font-medium capitalize transition-colors ${view === v ? 'bg-[#E8B86D] text-black' : 'text-[#A8A29A] hover:text-[#EDE6DA]'}`}>{v}</button>
+          <button key={v} onClick={() => setView(v)} className={`shrink-0 rounded-lg px-4 py-2 text-sm font-medium capitalize transition-colors ${view === v ? 'bg-[#A8DFFF] text-black' : 'text-[#9AADC8] hover:text-[#F7FBFF]'}`}>{v}</button>
         ))}
       </div>
 
@@ -343,12 +343,12 @@ export default function Planner() {
         <div className="y-panel p-4">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <button onClick={() => setSelectedDate(addDays(selectedDate, -1))} className="rounded-lg border border-[rgba(255,236,200,0.1)] p-1.5 text-[#A8A29A] hover:text-[#EDE6DA]"><ChevronLeft size={16} /></button>
-              <input type="date" value={selectedDate} onChange={e => setSelectedDate(e.target.value)} className="rounded-lg border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-1.5 text-sm text-[#EDE6DA] outline-none focus:border-[#E8B86D]" />
-              <button onClick={() => setSelectedDate(addDays(selectedDate, 1))} className="rounded-lg border border-[rgba(255,236,200,0.1)] p-1.5 text-[#A8A29A] hover:text-[#EDE6DA]"><ChevronRight size={16} /></button>
-              <button onClick={() => setSelectedDate(todayISO())} className="rounded-lg border border-[rgba(255,236,200,0.1)] px-2.5 py-1.5 text-xs text-[#A8A29A] hover:text-[#EDE6DA]">Today</button>
+              <button onClick={() => setSelectedDate(addDays(selectedDate, -1))} className="rounded-lg border border-[rgba(210,230,255,0.1)] p-1.5 text-[#9AADC8] hover:text-[#F7FBFF]"><ChevronLeft size={16} /></button>
+              <input type="date" value={selectedDate} onChange={e => setSelectedDate(e.target.value)} className="rounded-lg border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-1.5 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF]" />
+              <button onClick={() => setSelectedDate(addDays(selectedDate, 1))} className="rounded-lg border border-[rgba(210,230,255,0.1)] p-1.5 text-[#9AADC8] hover:text-[#F7FBFF]"><ChevronRight size={16} /></button>
+              <button onClick={() => setSelectedDate(todayISO())} className="rounded-lg border border-[rgba(210,230,255,0.1)] px-2.5 py-1.5 text-xs text-[#9AADC8] hover:text-[#F7FBFF]">Today</button>
             </div>
-            <span className="text-xs text-[#F7F1E7]0">{todayRoutines.length} routines · {todayDone.length} done</span>
+            <span className="text-xs text-[#8B9BB8]">{todayRoutines.length} routines · {todayDone.length} done</span>
           </div>
           {todayRoutines.length === 0 ? (
             <EmptyState icon={<Calendar size={36} />} message="No routines for this day. Tap 'Add Routine' to create one." />
@@ -356,20 +356,20 @@ export default function Planner() {
             <div className="space-y-1.5">
               {todayRoutines.map(r => {
                 const done = r.completed_dates?.includes(selectedDate);
-                const color = CATEGORY_COLORS[r.category] || '#71717a';
+                const color = CATEGORY_COLORS[r.category] || '#8B9BB8';
                 return (
-                  <div key={r.id} className={`flex items-center gap-3 rounded-xl border px-4 py-3 transition-all ${done ? 'border-[#8FBC8F]/30 bg-[#8FBC8F]/5' : 'border-[rgba(255,236,200,0.07)] bg-black/20'}`}>
-                    <button onClick={() => toggleRoutineDone(r)} className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-all ${done ? 'border-[#8FBC8F] bg-[#8FBC8F]' : 'border-[#4A453C]'}`}>
+                  <div key={r.id} className={`flex items-center gap-3 rounded-xl border px-4 py-3 transition-all ${done ? 'border-[#7DDFC3]/30 bg-[#7DDFC3]/5' : 'border-[rgba(210,230,255,0.07)] bg-black/20'}`}>
+                    <button onClick={() => toggleRoutineDone(r)} className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-all ${done ? 'border-[#7DDFC3] bg-[#7DDFC3]' : 'border-[#31445F]'}`}>
                       {done && <Check size={14} className="text-black" />}
                     </button>
                     <div className="w-1 h-8 rounded-full" style={{ background: color }} />
                     <div className="flex-1 min-w-0">
-                      <div className={`text-sm font-medium ${done ? 'text-[#F7F1E7]0 line-through' : 'text-[#EDE6DA]'}`}>{r.title}</div>
-                      <div className="text-xs text-[#F7F1E7]0">{r.start_time}–{r.end_time}{r.linked_subject && ` · ${r.linked_subject}`}</div>
+                      <div className={`text-sm font-medium ${done ? 'text-[#8B9BB8] line-through' : 'text-[#F7FBFF]'}`}>{r.title}</div>
+                      <div className="text-xs text-[#8B9BB8]">{r.start_time}–{r.end_time}{r.linked_subject && ` · ${r.linked_subject}`}</div>
                     </div>
                     <span className="rounded-md px-2 py-0.5 text-[10px] font-medium" style={{ background: `${color}20`, color }}>{r.category}</span>
-                    <button onClick={() => { setEditingRoutine(r); setRoutineModal(true); }} className="text-[#F7F1E7]0 hover:text-[#D6CFC4]"><Edit2 size={14} /></button>
-                    <button onClick={() => setDeleteTarget(r)} className="text-[#F7F1E7]0 hover:text-[#E07A5F]"><Trash2 size={14} /></button>
+                    <button onClick={() => { setEditingRoutine(r); setRoutineModal(true); }} className="text-[#8B9BB8] hover:text-[#E6EEF8]"><Edit2 size={14} /></button>
+                    <button onClick={() => setDeleteTarget(r)} className="text-[#8B9BB8] hover:text-[#FF8A9A]"><Trash2 size={14} /></button>
                   </div>
                 );
               })}
@@ -384,16 +384,16 @@ export default function Planner() {
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
               <div className="flex items-center gap-2">
-                <Clock size={16} className="text-[#E8B86D]" />
-                <h3 className="text-sm font-semibold text-[#EDE6DA]">Actual day log</h3>
+                <Clock size={16} className="text-[#A8DFFF]" />
+                <h3 className="text-sm font-semibold text-[#F7FBFF]">Actual day log</h3>
               </div>
-              <p className="text-xs text-[#8A8478] mt-1">
+              <p className="text-xs text-[#8B9BB8] mt-1">
                 What really happened — wake up, college, study blocks, etc. Separate from planned routines.
               </p>
             </div>
             <button
               onClick={() => { setEditingLog(null); setLogModal(true); }}
-              className="flex items-center gap-1 text-xs font-medium text-[#E8B86D] hover:underline"
+              className="flex items-center gap-1 text-xs font-medium text-[#A8DFFF] hover:underline"
             >
               <Plus size={14} /> Log time
             </button>
@@ -402,28 +402,28 @@ export default function Planner() {
           {/* Real stats for this date */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div className="rounded-xl bg-black/25 px-3 py-2.5">
-              <div className="text-[10px] text-[#8A8478]">Total logged</div>
-              <div className="text-lg font-bold text-[#F5F0E8]">{formatTime(totalLoggedMin)}</div>
+              <div className="text-[10px] text-[#8B9BB8]">Total logged</div>
+              <div className="text-lg font-bold text-[#F4F8FF]">{formatTime(totalLoggedMin)}</div>
             </div>
             <div className="rounded-xl bg-black/25 px-3 py-2.5">
-              <div className="text-[10px] text-[#8A8478]">Study + coaching</div>
-              <div className="text-lg font-bold text-[#8FBC8F]">{formatTime(studyLoggedMin)}</div>
+              <div className="text-[10px] text-[#8B9BB8]">Study + coaching</div>
+              <div className="text-lg font-bold text-[#7DDFC3]">{formatTime(studyLoggedMin)}</div>
             </div>
             <div className="rounded-xl bg-black/25 px-3 py-2.5">
-              <div className="text-[10px] text-[#8A8478]">Focus timer</div>
-              <div className="text-lg font-bold text-[#E8B86D]">{formatTime(todayFocusMin)}</div>
+              <div className="text-[10px] text-[#8B9BB8]">Focus timer</div>
+              <div className="text-lg font-bold text-[#A8DFFF]">{formatTime(todayFocusMin)}</div>
             </div>
             <div className="rounded-xl bg-black/25 px-3 py-2.5">
-              <div className="text-[10px] text-[#8A8478]">Plan done</div>
-              <div className="text-lg font-bold text-[#D6CFC4]">{todayDone.length}/{todayRoutines.length}</div>
+              <div className="text-[10px] text-[#8B9BB8]">Plan done</div>
+              <div className="text-lg font-bold text-[#E6EEF8]">{todayDone.length}/{todayRoutines.length}</div>
             </div>
           </div>
 
           {plannedStudyMin > 0 && (
-            <div className="rounded-xl border border-[rgba(255,236,200,0.06)] bg-black/20 px-3 py-2 text-xs text-[#8A8478]">
-              Planned study blocks: <span className="text-[#D6CFC4]">{formatTime(plannedStudyMin)}</span>
+            <div className="rounded-xl border border-[rgba(210,230,255,0.06)] bg-black/20 px-3 py-2 text-xs text-[#8B9BB8]">
+              Planned study blocks: <span className="text-[#E6EEF8]">{formatTime(plannedStudyMin)}</span>
               {' · '}Actual study/coaching + timer:{' '}
-              <span className="text-[#8FBC8F]">{formatTime(studyLoggedMin + todayFocusMin)}</span>
+              <span className="text-[#7DDFC3]">{formatTime(studyLoggedMin + todayFocusMin)}</span>
               {plannedStudyMin > 0 && (
                 <span className="ml-1">
                   ({Math.round(((studyLoggedMin + todayFocusMin) / plannedStudyMin) * 100)}% of plan)
@@ -433,7 +433,7 @@ export default function Planner() {
           )}
 
           {todayLogs.length === 0 ? (
-            <p className="text-sm text-[#6B6560] py-2">
+            <p className="text-sm text-[#6E82A4] py-2">
               No real-time entries yet. Add what you actually did today — even if you skipped the planned routine.
             </p>
           ) : (
@@ -441,18 +441,18 @@ export default function Planner() {
               {todayLogs.map(l => {
                 const color = CATEGORY_COLORS[l.category] || CATEGORY_COLORS.Other;
                 return (
-                  <div key={l.id} className="flex items-center gap-3 rounded-xl border border-[rgba(255,236,200,0.07)] bg-black/20 px-3 py-2.5">
+                  <div key={l.id} className="flex items-center gap-3 rounded-xl border border-[rgba(210,230,255,0.07)] bg-black/20 px-3 py-2.5">
                     <div className="w-1 h-8 rounded-full shrink-0" style={{ background: color }} />
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium text-[#EDE6DA] truncate">{l.title}</div>
-                      <div className="text-xs text-[#8A8478]">
+                      <div className="text-sm font-medium text-[#F7FBFF] truncate">{l.title}</div>
+                      <div className="text-xs text-[#8B9BB8]">
                         {l.start_time}–{l.end_time} · {formatTime(l.duration_min)}
                         {l.notes ? ` · ${l.notes}` : ''}
                       </div>
                     </div>
                     <span className="rounded-md px-2 py-0.5 text-[10px] font-medium shrink-0" style={{ background: `${color}20`, color }}>{l.category}</span>
-                    <button onClick={() => { setEditingLog(l); setLogModal(true); }} className="text-[#8A8478] hover:text-[#D6CFC4] shrink-0"><Edit2 size={14} /></button>
-                    <button onClick={() => setDeleteLog(l)} className="text-[#8A8478] hover:text-[#E07A5F] shrink-0"><Trash2 size={14} /></button>
+                    <button onClick={() => { setEditingLog(l); setLogModal(true); }} className="text-[#8B9BB8] hover:text-[#E6EEF8] shrink-0"><Edit2 size={14} /></button>
+                    <button onClick={() => setDeleteLog(l)} className="text-[#8B9BB8] hover:text-[#FF8A9A] shrink-0"><Trash2 size={14} /></button>
                   </div>
                 );
               })}
@@ -473,18 +473,18 @@ export default function Planner() {
               const dayDone = dayRoutines.filter(r => r.completed_dates?.includes(dateStr));
               const isToday = dateStr === todayISO();
               return (
-                <div key={i} className={`rounded-xl border p-2 min-h-[120px] flex flex-col ${isToday ? 'border-[#E8B86D]/40 bg-[#E8B86D]/5' : 'border-[rgba(255,236,200,0.07)] bg-black/20'}`}>
-                  <div className="text-[10px] text-[#F7F1E7]0 text-center">{d.toLocaleDateString('en-US', { weekday: 'short' })}</div>
-                  <div className={`text-sm font-semibold text-center mt-0.5 ${isToday ? 'text-[#E8B86D]' : 'text-[#D6CFC4]'}`}>{d.getDate()}</div>
+                <div key={i} className={`rounded-xl border p-2 min-h-[120px] flex flex-col ${isToday ? 'border-[#A8DFFF]/40 bg-[#A8DFFF]/5' : 'border-[rgba(210,230,255,0.07)] bg-black/20'}`}>
+                  <div className="text-[10px] text-[#8B9BB8] text-center">{d.toLocaleDateString('en-US', { weekday: 'short' })}</div>
+                  <div className={`text-sm font-semibold text-center mt-0.5 ${isToday ? 'text-[#A8DFFF]' : 'text-[#E6EEF8]'}`}>{d.getDate()}</div>
                   <div className="mt-1 flex-1 space-y-1 overflow-hidden">
                     {dayRoutines.slice(0, 3).map(r => (
-                      <div key={r.id} className="rounded px-1.5 py-0.5 text-[9px] truncate" style={{ background: `${CATEGORY_COLORS[r.category] || '#71717a'}20`, color: CATEGORY_COLORS[r.category] || '#71717a' }}>
+                      <div key={r.id} className="rounded px-1.5 py-0.5 text-[9px] truncate" style={{ background: `${CATEGORY_COLORS[r.category] || '#8B9BB8'}20`, color: CATEGORY_COLORS[r.category] || '#8B9BB8' }}>
                         {r.start_time} {r.title}
                       </div>
                     ))}
-                    {dayRoutines.length > 3 && <div className="text-[9px] text-[#6B6560]">+{dayRoutines.length - 3} more</div>}
+                    {dayRoutines.length > 3 && <div className="text-[9px] text-[#6E82A4]">+{dayRoutines.length - 3} more</div>}
                   </div>
-                  <div className="text-[10px] text-[#F7F1E7]0 text-center mt-1">{dayDone.length}/{dayRoutines.length}</div>
+                  <div className="text-[10px] text-[#8B9BB8] text-center mt-1">{dayDone.length}/{dayRoutines.length}</div>
                 </div>
               );
             })}
@@ -554,20 +554,20 @@ export default function Planner() {
       <Modal open={!!deleteTarget} onClose={() => setDeleteTarget(null)} title="Delete Routine" maxWidth="max-w-sm">
         {deleteTarget && (
           <div className="space-y-3">
-            <p className="text-sm text-[#A8A29A]">
-              Choose how to delete <span className="font-medium text-[#EDE6DA]">"{deleteTarget.title}"</span>:
+            <p className="text-sm text-[#9AADC8]">
+              Choose how to delete <span className="font-medium text-[#F7FBFF]">"{deleteTarget.title}"</span>:
             </p>
 
             {deleteTarget.repeat_type !== 'custom' && deleteTarget.repeat_type !== 'life' ? (
               <>
                 <button
                   onClick={() => handleDelete('today')}
-                  className="w-full flex items-start gap-3 rounded-xl border border-[rgba(255,236,200,0.1)] bg-black/25 p-4 hover:border-[#E07A5F]/40 hover:bg-[#E07A5F]/5 transition-colors text-left"
+                  className="w-full flex items-start gap-3 rounded-xl border border-[rgba(210,230,255,0.1)] bg-black/25 p-4 hover:border-[#FF8A9A]/40 hover:bg-[#FF8A9A]/5 transition-colors text-left"
                 >
-                  <CalendarX size={20} className="text-[#E07A5F] mt-0.5 flex-shrink-0" />
+                  <CalendarX size={20} className="text-[#FF8A9A] mt-0.5 flex-shrink-0" />
                   <div>
-                    <div className="text-sm font-medium text-[#EDE6DA]">Delete for this day only</div>
-                    <div className="text-xs text-[#8A8478] mt-0.5">
+                    <div className="text-sm font-medium text-[#F7FBFF]">Delete for this day only</div>
+                    <div className="text-xs text-[#8B9BB8] mt-0.5">
                       Removes it from {formatDate(selectedDate)} only. Other days keep the routine.
                     </div>
                   </div>
@@ -575,12 +575,12 @@ export default function Planner() {
 
                 <button
                   onClick={() => handleDelete('upcoming')}
-                  className="w-full flex items-start gap-3 rounded-xl border border-[rgba(255,236,200,0.1)] bg-black/25 p-4 hover:border-[#E8B86D]/40 hover:bg-[#E8B86D]/5 transition-colors text-left"
+                  className="w-full flex items-start gap-3 rounded-xl border border-[rgba(210,230,255,0.1)] bg-black/25 p-4 hover:border-[#A8DFFF]/40 hover:bg-[#A8DFFF]/5 transition-colors text-left"
                 >
-                  <Calendar size={20} className="text-[#E8B86D] mt-0.5 flex-shrink-0" />
+                  <Calendar size={20} className="text-[#A8DFFF] mt-0.5 flex-shrink-0" />
                   <div>
-                    <div className="text-sm font-medium text-[#EDE6DA]">Delete upcoming</div>
-                    <div className="text-xs text-[#8A8478] mt-0.5">
+                    <div className="text-sm font-medium text-[#F7FBFF]">Delete upcoming</div>
+                    <div className="text-xs text-[#8B9BB8] mt-0.5">
                       Stops from {formatDate(selectedDate)} onward. Past days stay in your history.
                     </div>
                   </div>
@@ -588,12 +588,12 @@ export default function Planner() {
 
                 <button
                   onClick={() => handleDelete('all')}
-                  className="w-full flex items-start gap-3 rounded-xl border border-[rgba(255,236,200,0.1)] bg-black/25 p-4 hover:border-[#E07A5F]/40 hover:bg-[#E07A5F]/5 transition-colors text-left"
+                  className="w-full flex items-start gap-3 rounded-xl border border-[rgba(210,230,255,0.1)] bg-black/25 p-4 hover:border-[#FF8A9A]/40 hover:bg-[#FF8A9A]/5 transition-colors text-left"
                 >
-                  <XCircle size={20} className="text-[#E07A5F] mt-0.5 flex-shrink-0" />
+                  <XCircle size={20} className="text-[#FF8A9A] mt-0.5 flex-shrink-0" />
                   <div>
-                    <div className="text-sm font-medium text-[#EDE6DA]">Delete all occurrences</div>
-                    <div className="text-xs text-[#8A8478] mt-0.5">
+                    <div className="text-sm font-medium text-[#F7FBFF]">Delete all occurrences</div>
+                    <div className="text-xs text-[#8B9BB8] mt-0.5">
                       Permanently deletes this routine from every day. Cannot be undone.
                     </div>
                   </div>
@@ -604,12 +604,12 @@ export default function Planner() {
                 {deleteTarget.date && deleteTarget.date >= selectedDate && (
                   <button
                     onClick={() => handleDelete('upcoming')}
-                    className="w-full flex items-start gap-3 rounded-xl border border-[rgba(255,236,200,0.1)] bg-black/25 p-4 hover:border-[#E8B86D]/40 hover:bg-[#E8B86D]/5 transition-colors text-left"
+                    className="w-full flex items-start gap-3 rounded-xl border border-[rgba(210,230,255,0.1)] bg-black/25 p-4 hover:border-[#A8DFFF]/40 hover:bg-[#A8DFFF]/5 transition-colors text-left"
                   >
-                    <Calendar size={20} className="text-[#E8B86D] mt-0.5 flex-shrink-0" />
+                    <Calendar size={20} className="text-[#A8DFFF] mt-0.5 flex-shrink-0" />
                     <div>
-                      <div className="text-sm font-medium text-[#EDE6DA]">Delete upcoming</div>
-                      <div className="text-xs text-[#8A8478] mt-0.5">
+                      <div className="text-sm font-medium text-[#F7FBFF]">Delete upcoming</div>
+                      <div className="text-xs text-[#8B9BB8] mt-0.5">
                         Removes this one-time routine (on or after {formatDate(selectedDate)}).
                       </div>
                     </div>
@@ -617,12 +617,12 @@ export default function Planner() {
                 )}
                 <button
                   onClick={() => handleDelete('all')}
-                  className="w-full flex items-start gap-3 rounded-xl border border-[#E07A5F]/30 bg-[#E07A5F]/5 p-4 hover:bg-[#E07A5F]/10 transition-colors text-left"
+                  className="w-full flex items-start gap-3 rounded-xl border border-[#FF8A9A]/30 bg-[#FF8A9A]/5 p-4 hover:bg-[#FF8A9A]/10 transition-colors text-left"
                 >
-                  <XCircle size={20} className="text-[#E07A5F] mt-0.5 flex-shrink-0" />
+                  <XCircle size={20} className="text-[#FF8A9A] mt-0.5 flex-shrink-0" />
                   <div>
-                    <div className="text-sm font-medium text-[#EDE6DA]">Delete permanently</div>
-                    <div className="text-xs text-[#8A8478] mt-0.5">
+                    <div className="text-sm font-medium text-[#F7FBFF]">Delete permanently</div>
+                    <div className="text-xs text-[#8B9BB8] mt-0.5">
                       This is a one-time routine. It will be permanently deleted.
                     </div>
                   </div>
@@ -632,7 +632,7 @@ export default function Planner() {
 
             <button
               onClick={() => setDeleteTarget(null)}
-              className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] py-2.5 text-sm font-medium text-[#A8A29A] hover:bg-[#2A261F]"
+              className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] py-2.5 text-sm font-medium text-[#9AADC8] hover:bg-[#162033]"
             >
               Cancel
             </button>
@@ -701,21 +701,21 @@ function GoogleCalendarMonth({ routines, getRoutinesForDate, calendarDate, setCa
   return (
     <div className="y-panel overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-[rgba(255,236,200,0.07)]">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-[rgba(210,230,255,0.07)]">
         <div className="flex items-center gap-3">
-          <h3 className="text-base font-semibold text-[#F5F0E8]">{monthName}</h3>
-          <button onClick={goToday} className="rounded-lg border border-[rgba(255,236,200,0.1)] px-2.5 py-1 text-xs text-[#A8A29A] hover:text-[#EDE6DA]">Today</button>
+          <h3 className="text-base font-semibold text-[#F4F8FF]">{monthName}</h3>
+          <button onClick={goToday} className="rounded-lg border border-[rgba(210,230,255,0.1)] px-2.5 py-1 text-xs text-[#9AADC8] hover:text-[#F7FBFF]">Today</button>
         </div>
         <div className="flex items-center gap-1">
-          <button onClick={prevMonth} className="rounded-lg p-1.5 text-[#A8A29A] hover:bg-[#2A261F] hover:text-[#EDE6DA]"><ChevronLeft size={18} /></button>
-          <button onClick={nextMonth} className="rounded-lg p-1.5 text-[#A8A29A] hover:bg-[#2A261F] hover:text-[#EDE6DA]"><ChevronRight size={18} /></button>
+          <button onClick={prevMonth} className="rounded-lg p-1.5 text-[#9AADC8] hover:bg-[#162033] hover:text-[#F7FBFF]"><ChevronLeft size={18} /></button>
+          <button onClick={nextMonth} className="rounded-lg p-1.5 text-[#9AADC8] hover:bg-[#162033] hover:text-[#F7FBFF]"><ChevronRight size={18} /></button>
         </div>
       </div>
 
       {/* Day headers */}
-      <div className="grid grid-cols-7 border-b border-[rgba(255,236,200,0.05)]">
+      <div className="grid grid-cols-7 border-b border-[rgba(210,230,255,0.05)]">
         {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => (
-          <div key={d} className="px-2 py-2 text-center text-[11px] font-medium text-[#F7F1E7]0">{d}</div>
+          <div key={d} className="px-2 py-2 text-center text-[11px] font-medium text-[#8B9BB8]">{d}</div>
         ))}
       </div>
 
@@ -730,14 +730,14 @@ function GoogleCalendarMonth({ routines, getRoutinesForDate, calendarDate, setCa
             <div
               key={i}
               onClick={() => onSelectDate(cell.dateStr)}
-              className={`min-h-[80px] md:min-h-[110px] border-r border-b border-[rgba(255,236,200,0.04)] p-1 cursor-pointer hover:bg-[#2A261F]/30 transition-colors ${isOtherMonth ? 'opacity-40' : ''} ${isSelected ? 'bg-[#E8B86D]/5' : ''}`}
+              className={`min-h-[80px] md:min-h-[110px] border-r border-b border-[rgba(210,230,255,0.04)] p-1 cursor-pointer hover:bg-[#162033]/30 transition-colors ${isOtherMonth ? 'opacity-40' : ''} ${isSelected ? 'bg-[#A8DFFF]/5' : ''}`}
             >
               <div className="flex items-center justify-between mb-1">
-                <span className={`text-xs font-medium ${isToday ? 'flex h-5 w-5 items-center justify-center rounded-full bg-[#E8B86D] text-black' : 'text-[#A8A29A]'}`}>{cell.day}</span>
+                <span className={`text-xs font-medium ${isToday ? 'flex h-5 w-5 items-center justify-center rounded-full bg-[#A8DFFF] text-black' : 'text-[#9AADC8]'}`}>{cell.day}</span>
                 {dayRoutines.length > 0 && !isOtherMonth && (
                   <button
                     onClick={(e) => { e.stopPropagation(); onAddRoutineForDate(cell.dateStr); }}
-                    className="opacity-0 hover:opacity-100 group-hover:opacity-100 text-[#6B6560] hover:text-[#E8B86D] transition-opacity"
+                    className="opacity-0 hover:opacity-100 group-hover:opacity-100 text-[#6E82A4] hover:text-[#A8DFFF] transition-opacity"
                   >
                     <Plus size={12} />
                   </button>
@@ -745,7 +745,7 @@ function GoogleCalendarMonth({ routines, getRoutinesForDate, calendarDate, setCa
               </div>
               <div className="space-y-0.5 overflow-hidden">
                 {dayRoutines.slice(0, 3).map((r: Routine) => {
-                  const color = CATEGORY_COLORS[r.category] || '#71717a';
+                  const color = CATEGORY_COLORS[r.category] || '#8B9BB8';
                   const done = r.completed_dates?.includes(cell.dateStr);
                   return (
                     <div
@@ -754,13 +754,13 @@ function GoogleCalendarMonth({ routines, getRoutinesForDate, calendarDate, setCa
                       className="flex items-center gap-1 rounded px-1 py-0.5 text-[9px] md:text-[10px] truncate cursor-pointer hover:opacity-80 transition-opacity"
                       style={{ background: `${color}20`, color }}
                     >
-                      <span className={`h-1.5 w-1.5 rounded-full flex-shrink-0 ${done ? 'bg-[#8FBC8F]' : ''}`} style={{ background: done ? '#8FBC8F' : color }} />
+                      <span className={`h-1.5 w-1.5 rounded-full flex-shrink-0 ${done ? 'bg-[#7DDFC3]' : ''}`} style={{ background: done ? '#7DDFC3' : color }} />
                       <span className={`truncate ${done ? 'line-through opacity-60' : ''}`}>{r.start_time} {r.title}</span>
                     </div>
                   );
                 })}
                 {dayRoutines.length > 3 && (
-                  <div className="text-[9px] text-[#6B6560] px-1">+{dayRoutines.length - 3} more</div>
+                  <div className="text-[9px] text-[#6E82A4] px-1">+{dayRoutines.length - 3} more</div>
                 )}
               </div>
             </div>
@@ -790,10 +790,10 @@ function LifeTimeline({ routines, onEdit, onDelete, onAdd }: { routines: Routine
       <div className="y-panel p-5">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Milestone size={18} className="text-[#E8B86D]" />
-            <h3 className="text-sm font-semibold text-[#D6CFC4]">Life Milestones</h3>
+            <Milestone size={18} className="text-[#A8DFFF]" />
+            <h3 className="text-sm font-semibold text-[#E6EEF8]">Life Milestones</h3>
           </div>
-          <button onClick={onAdd} className="flex items-center gap-1 text-xs text-[#E8B86D] hover:underline"><Plus size={14} /> Add Milestone</button>
+          <button onClick={onAdd} className="flex items-center gap-1 text-xs text-[#A8DFFF] hover:underline"><Plus size={14} /> Add Milestone</button>
         </div>
 
         {lifeRoutines.length === 0 ? (
@@ -803,28 +803,28 @@ function LifeTimeline({ routines, onEdit, onDelete, onAdd }: { routines: Routine
             {/* Vertical timeline */}
             <div className="relative pl-6">
               {/* Vertical line */}
-              <div className="absolute left-2 top-0 bottom-0 w-0.5 bg-[#2A261F]" />
+              <div className="absolute left-2 top-0 bottom-0 w-0.5 bg-[#162033]" />
 
               {lifeRoutines.sort((a, b) => a.start_time.localeCompare(b.start_time)).map(r => {
-                const color = CATEGORY_COLORS[r.category] || '#E8B86D';
+                const color = CATEGORY_COLORS[r.category] || '#A8DFFF';
                 return (
                   <div key={r.id} className="relative mb-4">
                     {/* Dot */}
-                    <div className="absolute -left-[18px] top-1 h-3 w-3 rounded-full border-2 border-[#0D0D0D]" style={{ background: color }} />
+                    <div className="absolute -left-[18px] top-1 h-3 w-3 rounded-full border-2 border-[#080B12]" style={{ background: color }} />
                     {/* Card */}
-                    <div className="rounded-xl border border-[rgba(255,236,200,0.07)] bg-black/25 p-4">
+                    <div className="rounded-xl border border-[rgba(210,230,255,0.07)] bg-black/25 p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
                             <span className="rounded-md px-2 py-0.5 text-[10px] font-medium" style={{ background: `${color}20`, color }}>{r.category}</span>
-                            <span className="text-[10px] text-[#F7F1E7]0">Age {r.start_time}–{r.end_time}</span>
+                            <span className="text-[10px] text-[#8B9BB8]">Age {r.start_time}–{r.end_time}</span>
                           </div>
-                          <h4 className="text-sm font-semibold text-[#F5F0E8]">{r.title}</h4>
-                          {r.linked_subject && <p className="text-xs text-[#A8A29A] mt-1">{r.linked_subject}</p>}
+                          <h4 className="text-sm font-semibold text-[#F4F8FF]">{r.title}</h4>
+                          {r.linked_subject && <p className="text-xs text-[#9AADC8] mt-1">{r.linked_subject}</p>}
                         </div>
                         <div className="flex gap-1">
-                          <button onClick={() => onEdit(r)} className="rounded-lg p-1.5 text-[#F7F1E7]0 hover:text-[#D6CFC4] hover:bg-[#2A261F]"><Edit2 size={14} /></button>
-                          <button onClick={() => onDelete(r)} className="rounded-lg p-1.5 text-[#F7F1E7]0 hover:text-[#E07A5F] hover:bg-[#2A261F]"><Trash2 size={14} /></button>
+                          <button onClick={() => onEdit(r)} className="rounded-lg p-1.5 text-[#8B9BB8] hover:text-[#E6EEF8] hover:bg-[#162033]"><Edit2 size={14} /></button>
+                          <button onClick={() => onDelete(r)} className="rounded-lg p-1.5 text-[#8B9BB8] hover:text-[#FF8A9A] hover:bg-[#162033]"><Trash2 size={14} /></button>
                         </div>
                       </div>
                     </div>
@@ -838,7 +838,7 @@ function LifeTimeline({ routines, onEdit, onDelete, onAdd }: { routines: Routine
 
       {/* Decade overview */}
       <div className="y-panel p-5">
-        <h3 className="text-sm font-semibold text-[#D6CFC4] mb-4">Life Decades Overview</h3>
+        <h3 className="text-sm font-semibold text-[#E6EEF8] mb-4">Life Decades Overview</h3>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           {decades.map(dec => {
             const count = lifeRoutines.filter(r => {
@@ -846,13 +846,13 @@ function LifeTimeline({ routines, onEdit, onDelete, onAdd }: { routines: Routine
               return start >= dec.start && start <= dec.end;
             }).length;
             return (
-              <div key={dec.label} className={`rounded-xl border p-3 ${count > 0 ? 'border-[#E8B86D]/30 bg-[#E8B86D]/5' : 'border-[rgba(255,236,200,0.07)] bg-black/20'}`}>
-                <div className="text-xs font-medium text-[#A8A29A]">{dec.label}</div>
-                <div className="text-lg font-bold text-[#F5F0E8] mt-1">{count} {count === 1 ? 'milestone' : 'milestones'}</div>
+              <div key={dec.label} className={`rounded-xl border p-3 ${count > 0 ? 'border-[#A8DFFF]/30 bg-[#A8DFFF]/5' : 'border-[rgba(210,230,255,0.07)] bg-black/20'}`}>
+                <div className="text-xs font-medium text-[#9AADC8]">{dec.label}</div>
+                <div className="text-lg font-bold text-[#F4F8FF] mt-1">{count} {count === 1 ? 'milestone' : 'milestones'}</div>
                 {count > 0 && (
                   <div className="mt-2 flex gap-1">
                     {Array.from({ length: Math.min(count, 5) }).map((_, i) => (
-                      <div key={i} className="h-1.5 w-1.5 rounded-full bg-[#E8B86D]" />
+                      <div key={i} className="h-1.5 w-1.5 rounded-full bg-[#A8DFFF]" />
                     ))}
                   </div>
                 )}
@@ -948,10 +948,10 @@ function FocusTimerWidget({ profile, chapters, onSessionComplete }: { profile: a
 
   return (
     <div className="y-panel p-5">
-      <h3 className="text-sm font-semibold text-[#D6CFC4] mb-4">Focus Timer</h3>
-      <div className="flex gap-1 rounded-xl border border-[rgba(255,236,200,0.07)] p-1 mb-4">
+      <h3 className="text-sm font-semibold text-[#E6EEF8] mb-4">Focus Timer</h3>
+      <div className="flex gap-1 rounded-xl border border-[rgba(210,230,255,0.07)] p-1 mb-4">
         {([['pomodoro', Timer], ['countdown', Clock], ['stopwatch', Clock]] as [TimerMode, any][]).map(([m, Icon]) => (
-          <button key={m} onClick={() => setMode(m)} className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium capitalize transition-colors ${mode === m ? 'bg-[#E8B86D] text-black' : 'text-[#A8A29A]'}`}>
+          <button key={m} onClick={() => setMode(m)} className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium capitalize transition-colors ${mode === m ? 'bg-[#A8DFFF] text-black' : 'text-[#9AADC8]'}`}>
             <Icon size={14} /> {m}
           </button>
         ))}
@@ -961,34 +961,34 @@ function FocusTimerWidget({ profile, chapters, onSessionComplete }: { profile: a
         <div className="relative" style={{ width: ringSize, height: ringSize }}>
           {mode !== 'stopwatch' && (
             <svg width={ringSize} height={ringSize} className="-rotate-90">
-              <circle cx={ringSize/2} cy={ringSize/2} r={ringRadius} fill="none" stroke="#27272a" strokeWidth={ringStroke} />
-              <circle cx={ringSize/2} cy={ringSize/2} r={ringRadius} fill="none" stroke={phase === 'break' ? '#8FBC8F' : '#E8B86D'} strokeWidth={ringStroke} strokeDasharray={ringCirc} strokeDashoffset={ringOffset} strokeLinecap="round" style={{ transition: 'stroke-dashoffset 0.5s linear' }} />
+              <circle cx={ringSize/2} cy={ringSize/2} r={ringRadius} fill="none" stroke="#1A2740" strokeWidth={ringStroke} />
+              <circle cx={ringSize/2} cy={ringSize/2} r={ringRadius} fill="none" stroke={phase === 'break' ? '#7DDFC3' : '#A8DFFF'} strokeWidth={ringStroke} strokeDasharray={ringCirc} strokeDashoffset={ringOffset} strokeLinecap="round" style={{ transition: 'stroke-dashoffset 0.5s linear' }} />
             </svg>
           )}
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-3xl font-bold text-[#F5F0E8] tabular-nums">{String(mins).padStart(2,'0')}:{String(secs).padStart(2,'0')}</span>
-            <span className="text-[10px] text-[#F7F1E7]0 mt-1">{phase === 'break' ? 'break' : mode}</span>
+            <span className="text-3xl font-bold text-[#F4F8FF] tabular-nums">{String(mins).padStart(2,'0')}:{String(secs).padStart(2,'0')}</span>
+            <span className="text-[10px] text-[#8B9BB8] mt-1">{phase === 'break' ? 'break' : mode}</span>
           </div>
         </div>
 
         {mode === 'countdown' && !running && (
           <div className="flex items-center gap-2">
-            <button onClick={() => setTarget(Math.max(1, target - 5))} className="rounded-lg border border-[rgba(255,236,200,0.1)] px-3 py-1 text-sm text-[#D6CFC4]">-5</button>
-            <span className="text-sm text-[#A8A29A]">{target} min</span>
-            <button onClick={() => setTarget(target + 5)} className="rounded-lg border border-[rgba(255,236,200,0.1)] px-3 py-1 text-sm text-[#D6CFC4]">+5</button>
+            <button onClick={() => setTarget(Math.max(1, target - 5))} className="rounded-lg border border-[rgba(210,230,255,0.1)] px-3 py-1 text-sm text-[#E6EEF8]">-5</button>
+            <span className="text-sm text-[#9AADC8]">{target} min</span>
+            <button onClick={() => setTarget(target + 5)} className="rounded-lg border border-[rgba(210,230,255,0.1)] px-3 py-1 text-sm text-[#E6EEF8]">+5</button>
           </div>
         )}
 
-        <select value={subject} onChange={e => setSubject(e.target.value)} className="w-full max-w-xs rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2 text-sm text-[#EDE6DA] outline-none focus:border-[#E8B86D]">
+        <select value={subject} onChange={e => setSubject(e.target.value)} className="w-full max-w-xs rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF]">
           <option value="">No subject linked</option>
           {chapters.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
         </select>
 
         <div className="flex gap-2">
-          <button onClick={() => setRunning(!running)} className="flex items-center gap-2 rounded-xl bg-[#E8B86D] px-6 py-2.5 text-sm font-semibold text-black hover:bg-[#F0C98A]">
+          <button onClick={() => setRunning(!running)} className="flex items-center gap-2 rounded-xl bg-[#A8DFFF] px-6 py-2.5 text-sm font-semibold text-black hover:bg-[#C9ECFF]">
             {running ? <><Pause size={16} /> Pause</> : <><Play size={16} /> Start</>}
           </button>
-          <button onClick={reset} className="rounded-xl border border-[rgba(255,236,200,0.1)] px-4 py-2.5 text-sm text-[#D6CFC4] hover:bg-[#2A261F]">
+          <button onClick={reset} className="rounded-xl border border-[rgba(210,230,255,0.1)] px-4 py-2.5 text-sm text-[#E6EEF8] hover:bg-[#162033]">
             <Square size={16} />
           </button>
         </div>
@@ -1008,48 +1008,48 @@ function ProductivityWidget({ weekData, monthData, streak, productivityScore, to
 
   return (
     <div className="y-panel p-5">
-      <h3 className="text-sm font-semibold text-[#D6CFC4] mb-4">Productivity</h3>
+      <h3 className="text-sm font-semibold text-[#E6EEF8] mb-4">Productivity</h3>
       <div className="grid grid-cols-3 gap-3 mb-4">
         <div className="text-center">
-          <div className="text-2xl font-bold text-[#E8B86D]">{productivityScore}</div>
-          <div className="text-[10px] text-[#F7F1E7]0">Today</div>
+          <div className="text-2xl font-bold text-[#A8DFFF]">{productivityScore}</div>
+          <div className="text-[10px] text-[#8B9BB8]">Today</div>
         </div>
         <div className="text-center">
-          <div className="text-2xl font-bold text-[#8FBC8F]">{avgScore}</div>
-          <div className="text-[10px] text-[#F7F1E7]0">Week Avg</div>
+          <div className="text-2xl font-bold text-[#7DDFC3]">{avgScore}</div>
+          <div className="text-[10px] text-[#8B9BB8]">Week Avg</div>
         </div>
         <div className="text-center">
-          <div className="text-2xl font-bold text-[#E07A5F] flex items-center justify-center gap-1">{streak}{streak >= 7 && <Flame size={16} />}</div>
-          <div className="text-[10px] text-[#F7F1E7]0">Streak</div>
+          <div className="text-2xl font-bold text-[#FF8A9A] flex items-center justify-center gap-1">{streak}{streak >= 7 && <Flame size={16} />}</div>
+          <div className="text-[10px] text-[#8B9BB8]">Streak</div>
         </div>
       </div>
 
       <div className="mb-4">
-        <div className="text-xs text-[#F7F1E7]0 mb-2">Weekly Score</div>
+        <div className="text-xs text-[#8B9BB8] mb-2">Weekly Score</div>
         <ResponsiveContainer width="100%" height={100}>
           <BarChart data={weekData}>
-            <XAxis dataKey="day" tick={{ fill: '#52525b', fontSize: 10 }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={{ background: '#1A1A1A', border: '1px solid #27272a', borderRadius: 8, fontSize: 12 }} />
-            <Bar dataKey="score" fill="#E8B86D" radius={[4,4,0,0]} />
+            <XAxis dataKey="day" tick={{ fill: '#7E90AE', fontSize: 10 }} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={{ background: '#0C1424', border: '1px solid #1A2740', borderRadius: 8, fontSize: 12 }} />
+            <Bar dataKey="score" fill="#A8DFFF" radius={[4,4,0,0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
 
       <div className="mb-4">
-        <div className="text-xs text-[#F7F1E7]0 mb-2">Monthly Trend</div>
+        <div className="text-xs text-[#8B9BB8] mb-2">Monthly Trend</div>
         <ResponsiveContainer width="100%" height={80}>
           <LineChart data={monthData}>
-            <XAxis dataKey="day" tick={{ fill: '#52525b', fontSize: 9 }} axisLine={false} tickLine={false} interval={5} />
-            <Tooltip contentStyle={{ background: '#1A1A1A', border: '1px solid #27272a', borderRadius: 8, fontSize: 12 }} />
-            <Line type="monotone" dataKey="score" stroke="#8FBC8F" strokeWidth={2} dot={false} />
+            <XAxis dataKey="day" tick={{ fill: '#7E90AE', fontSize: 9 }} axisLine={false} tickLine={false} interval={5} />
+            <Tooltip contentStyle={{ background: '#0C1424', border: '1px solid #1A2740', borderRadius: 8, fontSize: 12 }} />
+            <Line type="monotone" dataKey="score" stroke="#7DDFC3" strokeWidth={2} dot={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
 
       <div className="space-y-1.5">
         {insights.map((tip, i) => (
-          <div key={i} className="flex items-start gap-2 rounded-lg bg-black/25 px-3 py-2 text-xs text-[#A8A29A]">
-            <TrendingUp size={14} className="text-[#E8B86D] mt-0.5 flex-shrink-0" />
+          <div key={i} className="flex items-start gap-2 rounded-lg bg-black/25 px-3 py-2 text-xs text-[#9AADC8]">
+            <TrendingUp size={14} className="text-[#A8DFFF] mt-0.5 flex-shrink-0" />
             {tip}
           </div>
         ))}
@@ -1113,65 +1113,65 @@ function RoutineModal({ open, editing, chapters, onClose, onSaved }: any) {
     <Modal open={open} onClose={onClose} title={editing ? 'Edit Routine' : 'Add Routine'}>
       <div className="space-y-4">
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Title</label>
-          <input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Morning Study Session" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Title</label>
+          <input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Morning Study Session" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Category</label>
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Category</label>
           <div className="flex flex-wrap gap-2">
             {categories.map(c => (
-              <button key={c} onClick={() => setCategory(c)} className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${category === c ? 'border-[#E8B86D] bg-[#E8B86D]/10 text-[#E8B86D]' : 'border-[rgba(255,236,200,0.1)] text-[#A8A29A]'}`}>{c}</button>
+              <button key={c} onClick={() => setCategory(c)} className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${category === c ? 'border-[#A8DFFF] bg-[#A8DFFF]/10 text-[#A8DFFF]' : 'border-[rgba(210,230,255,0.1)] text-[#9AADC8]'}`}>{c}</button>
             ))}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Start Time</label>
-            <input type="time" value={startTime} onChange={e => setStartTime(e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Start Time</label>
+            <input type="time" value={startTime} onChange={e => setStartTime(e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">End Time</label>
-            <input type="time" value={endTime} onChange={e => setEndTime(e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">End Time</label>
+            <input type="time" value={endTime} onChange={e => setEndTime(e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Linked Subject (optional)</label>
-          <select value={linkedSubject} onChange={e => setLinkedSubject(e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2.5 text-[#EDE6DA] outline-none focus:border-[#E8B86D]">
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Linked Subject (optional)</label>
+          <select value={linkedSubject} onChange={e => setLinkedSubject(e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2.5 text-[#F7FBFF] outline-none focus:border-[#A8DFFF]">
             <option value="">None</option>
             {chapters.map((c: Chapter) => <option key={c.id} value={c.name}>{c.name}</option>)}
           </select>
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Repeat</label>
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Repeat</label>
           <div className="grid grid-cols-5 gap-2">
             {(['daily','weekly','monthly','custom','life'] as const).map(r => (
-              <button key={r} onClick={() => setRepeatType(r)} className={`rounded-lg border px-2 py-1.5 text-xs font-medium capitalize ${repeatType === r ? 'border-[#E8B86D] bg-[#E8B86D]/10 text-[#E8B86D]' : 'border-[rgba(255,236,200,0.1)] text-[#A8A29A]'}`}>{r}</button>
+              <button key={r} onClick={() => setRepeatType(r)} className={`rounded-lg border px-2 py-1.5 text-xs font-medium capitalize ${repeatType === r ? 'border-[#A8DFFF] bg-[#A8DFFF]/10 text-[#A8DFFF]' : 'border-[rgba(210,230,255,0.1)] text-[#9AADC8]'}`}>{r}</button>
             ))}
           </div>
         </div>
         {repeatType === 'daily' && (
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Repeat On</label>
+            <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Repeat On</label>
             <div className="flex gap-1.5">
               {days.map((d, i) => (
-                <button key={d} onClick={() => setRepeatDays(prev => prev.includes(i) ? prev.filter(x => x !== i) : [...prev, i])} className={`h-8 w-8 rounded-lg text-xs font-medium ${repeatDays.includes(i) ? 'bg-[#E8B86D] text-black' : 'bg-[#2A261F] text-[#F7F1E7]0'}`}>{d[0]}</button>
+                <button key={d} onClick={() => setRepeatDays(prev => prev.includes(i) ? prev.filter(x => x !== i) : [...prev, i])} className={`h-8 w-8 rounded-lg text-xs font-medium ${repeatDays.includes(i) ? 'bg-[#A8DFFF] text-black' : 'bg-[#162033] text-[#8B9BB8]'}`}>{d[0]}</button>
               ))}
             </div>
           </div>
         )}
         {repeatType === 'custom' && (
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Date</label>
-            <input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Date</label>
+            <input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
         )}
         {repeatType === 'life' && (
-          <p className="text-xs text-[#F7F1E7]0 rounded-lg bg-black/25 p-3">Life milestones appear in the Life view as a readable timeline. Use start/end time as age range (e.g. 20-25).</p>
+          <p className="text-xs text-[#8B9BB8] rounded-lg bg-black/25 p-3">Life milestones appear in the Life view as a readable timeline. Use start/end time as age range (e.g. 20-25).</p>
         )}
         {repeatType !== 'life' && repeatType !== 'custom' && (
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Repeat Until (optional)</label>
-            <input type="date" value={repeatUntil} onChange={e => setRepeatUntil(e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Repeat Until (optional)</label>
+            <input type="date" value={repeatUntil} onChange={e => setRepeatUntil(e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
         )}
         <button onClick={save} disabled={!title.trim()} className="y-btn y-btn-primary w-full disabled:opacity-40">{editing ? 'Save Changes' : 'Add Routine'}</button>
@@ -1237,30 +1237,30 @@ function LifeMilestoneModal({ open, editing, onClose, onSaved }: { open: boolean
     <Modal open={open} onClose={onClose} title={editing ? 'Edit Milestone' : 'Add Life Milestone'}>
       <div className="space-y-4">
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Milestone Title</label>
-          <input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Become a Chartered Accountant" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Milestone Title</label>
+          <input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Become a Chartered Accountant" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Category</label>
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Category</label>
           <div className="flex flex-wrap gap-2">
             {categories.map(c => (
-              <button key={c} onClick={() => setCategory(c)} className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${category === c ? 'border-[#E8B86D] bg-[#E8B86D]/10 text-[#E8B86D]' : 'border-[rgba(255,236,200,0.1)] text-[#A8A29A]'}`}>{c}</button>
+              <button key={c} onClick={() => setCategory(c)} className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${category === c ? 'border-[#A8DFFF] bg-[#A8DFFF]/10 text-[#A8DFFF]' : 'border-[rgba(210,230,255,0.1)] text-[#9AADC8]'}`}>{c}</button>
             ))}
           </div>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Age Range</label>
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Age Range</label>
           <div className="flex items-center gap-3">
             <div className="flex-1">
-              <input type="number" min={0} max={100} value={startAge} onChange={e => setStartAge(e.target.value)} placeholder="From" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
-              <span className="text-[10px] text-[#F7F1E7]0 mt-1 block">Start age</span>
+              <input type="number" min={0} max={100} value={startAge} onChange={e => setStartAge(e.target.value)} placeholder="From" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
+              <span className="text-[10px] text-[#8B9BB8] mt-1 block">Start age</span>
             </div>
-            <span className="text-[#F7F1E7]0 pt-2.5">→</span>
+            <span className="text-[#8B9BB8] pt-2.5">→</span>
             <div className="flex-1">
-              <input type="number" min={0} max={100} value={endAge} onChange={e => setEndAge(e.target.value)} placeholder="To" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
-              <span className="text-[10px] text-[#F7F1E7]0 mt-1 block">End age</span>
+              <input type="number" min={0} max={100} value={endAge} onChange={e => setEndAge(e.target.value)} placeholder="To" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
+              <span className="text-[10px] text-[#8B9BB8] mt-1 block">End age</span>
             </div>
           </div>
           {/* Quick presets */}
@@ -1269,7 +1269,7 @@ function LifeMilestoneModal({ open, editing, onClose, onSaved }: { open: boolean
               <button
                 key={p.label}
                 onClick={() => { setStartAge(String(p.start)); setEndAge(String(p.end)); }}
-                className="rounded-lg bg-[#2A261F] px-2.5 py-1 text-[10px] text-[#A8A29A] hover:bg-zinc-700 hover:text-[#EDE6DA] transition-colors"
+                className="rounded-lg bg-[#162033] px-2.5 py-1 text-[10px] text-[#9AADC8] hover:bg-zinc-700 hover:text-[#F7FBFF] transition-colors"
               >
                 {p.label} ({p.start}-{p.end})
               </button>
@@ -1278,8 +1278,8 @@ function LifeMilestoneModal({ open, editing, onClose, onSaved }: { open: boolean
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Description (optional)</label>
-          <textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} placeholder="What does this milestone mean to you?" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-sm text-[#EDE6DA] outline-none focus:border-[#E8B86D] resize-none" />
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Description (optional)</label>
+          <textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} placeholder="What does this milestone mean to you?" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF] resize-none" />
         </div>
 
         <button onClick={save} disabled={!title.trim()} className="y-btn y-btn-primary w-full disabled:opacity-40">
@@ -1349,16 +1349,16 @@ function DayLogModal({ open, editing, defaultDate, onClose, onSaved }: {
     <Modal open={open} onClose={onClose} title={editing ? 'Edit time log' : 'Log actual time'}>
       <div className="space-y-3">
         <div>
-          <label className="mb-1 block text-xs font-medium text-[#A8A29A]">What did you do?</label>
+          <label className="mb-1 block text-xs font-medium text-[#9AADC8]">What did you do?</label>
           <input
             value={title}
             onChange={e => setTitle(e.target.value)}
             placeholder="e.g. Woke up, College, Accounting Ch.3 revision"
-            className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2.5 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]"
+            className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2.5 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-[#A8A29A]">Category</label>
+          <label className="mb-1 block text-xs font-medium text-[#9AADC8]">Category</label>
           <div className="flex flex-wrap gap-1.5">
             {categories.map(c => (
               <button
@@ -1367,8 +1367,8 @@ function DayLogModal({ open, editing, defaultDate, onClose, onSaved }: {
                 onClick={() => setCategory(c)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-medium border transition-colors ${
                   category === c
-                    ? 'border-[#E8B86D]/40 bg-[#E8B86D]/15 text-[#E8B86D]'
-                    : 'border-[rgba(255,236,200,0.08)] text-[#8A8478]'
+                    ? 'border-[#A8DFFF]/40 bg-[#A8DFFF]/15 text-[#A8DFFF]'
+                    : 'border-[rgba(210,230,255,0.08)] text-[#8B9BB8]'
                 }`}
               >
                 {c}
@@ -1378,27 +1378,27 @@ function DayLogModal({ open, editing, defaultDate, onClose, onSaved }: {
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#A8A29A]">Start</label>
-            <input type="time" value={start} onChange={e => { setStart(e.target.value); setDurationOverride(''); }} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2.5 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1 block text-xs font-medium text-[#9AADC8]">Start</label>
+            <input type="time" value={start} onChange={e => { setStart(e.target.value); setDurationOverride(''); }} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2.5 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#A8A29A]">End</label>
-            <input type="time" value={end} onChange={e => { setEnd(e.target.value); setDurationOverride(''); }} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2.5 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1 block text-xs font-medium text-[#9AADC8]">End</label>
+            <input type="time" value={end} onChange={e => { setEnd(e.target.value); setDurationOverride(''); }} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2.5 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-[#A8A29A]">Duration (minutes)</label>
+          <label className="mb-1 block text-xs font-medium text-[#9AADC8]">Duration (minutes)</label>
           <input
             type="number"
             value={durationOverride !== '' ? durationOverride : autoMin}
             onChange={e => setDurationOverride(e.target.value)}
-            className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2.5 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]"
+            className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2.5 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]"
           />
-          <p className="text-[10px] text-[#6B6560] mt-1">Auto from start–end: {formatTime(autoMin)}. Edit to override.</p>
+          <p className="text-[10px] text-[#6E82A4] mt-1">Auto from start–end: {formatTime(autoMin)}. Edit to override.</p>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-[#A8A29A]">Notes (optional)</label>
-          <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D] resize-none" />
+          <label className="mb-1 block text-xs font-medium text-[#9AADC8]">Notes (optional)</label>
+          <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF] resize-none" />
         </div>
         <button onClick={save} disabled={!title.trim() || durationMin <= 0} className="y-btn y-btn-primary w-full disabled:opacity-40">
           {editing ? 'Save changes' : 'Save log'}

@@ -1,4 +1,5 @@
-import { AppProvider, useApp } from './contexts/AppContext';
+import type { ReactNode } from 'react';
+import { AppProvider, useApp, type PageName } from './contexts/AppContext';
 import LockScreen from './components/LockScreen';
 import SetupScreen from './components/SetupScreen';
 import Layout from './components/Layout';
@@ -9,46 +10,65 @@ import Finance from './pages/Finance';
 import Diary from './pages/Diary';
 import Settings from './pages/Settings';
 
+function Aurora() {
+  return (
+    <div className="y-aurora" aria-hidden>
+      <i /><i /><i />
+    </div>
+  );
+}
+
+function Pane({ page, active, children }: { page: PageName; active: PageName; children: ReactNode }) {
+  return <div className={active === page ? 'y-pane y-pane-on' : 'y-pane'}>{children}</div>;
+}
+
 function AppContent() {
   const { loading, needsSetup, locked, activePage } = useApp();
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen min-h-[100dvh] bg-[#0F0E0C]">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_30%,rgba(232,184,109,0.12),transparent_60%)]" />
-        <div className="relative flex flex-col items-center gap-5">
-          <div className="y-mark h-[4.25rem] w-[4.25rem] text-2xl">Y</div>
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#E8B86D]/25 border-t-[#E8B86D]" />
+      <div className="y-app flex items-center justify-center min-h-screen min-h-[100dvh]">
+        <Aurora />
+        <div className="relative z-10 flex flex-col items-center gap-5">
+          <div className="y-mark y-breathe h-[4.25rem] w-[4.25rem] text-2xl">Y</div>
+          <div className="y-wordmark text-3xl">Yours</div>
+          <p className="text-sm text-[#8B9BB8]">Opening your space</p>
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#A8DFFF]/25 border-t-[#A8DFFF]" />
         </div>
       </div>
     );
   }
 
-  if (needsSetup) return <SetupScreen />;
-  if (locked) return <LockScreen />;
+  if (needsSetup) {
+    return (
+      <div className="y-app">
+        <Aurora />
+        <SetupScreen />
+      </div>
+    );
+  }
+
+  if (locked) {
+    return (
+      <div className="y-app">
+        <Aurora />
+        <LockScreen />
+      </div>
+    );
+  }
 
   return (
-    <Layout>
-      {/* Keep all pages mounted — hidden when inactive — so state (timer, text, etc.) is preserved */}
-      <div style={{ display: activePage === 'home' ? 'block' : 'none' }}>
-        <Home />
-      </div>
-      <div style={{ display: activePage === 'study' ? 'block' : 'none' }}>
-        <Study />
-      </div>
-      <div style={{ display: activePage === 'planner' ? 'block' : 'none' }}>
-        <Planner />
-      </div>
-      <div style={{ display: activePage === 'finance' ? 'block' : 'none' }}>
-        <Finance />
-      </div>
-      <div style={{ display: activePage === 'diary' ? 'block' : 'none' }}>
-        <Diary />
-      </div>
-      <div style={{ display: activePage === 'settings' ? 'block' : 'none' }}>
-        <Settings />
-      </div>
-    </Layout>
+    <div className="y-app">
+      <Aurora />
+      <Layout>
+        <Pane page="home" active={activePage}><Home /></Pane>
+        <Pane page="study" active={activePage}><Study /></Pane>
+        <Pane page="planner" active={activePage}><Planner /></Pane>
+        <Pane page="finance" active={activePage}><Finance /></Pane>
+        <Pane page="diary" active={activePage}><Diary /></Pane>
+        <Pane page="settings" active={activePage}><Settings /></Pane>
+      </Layout>
+    </div>
   );
 }
 

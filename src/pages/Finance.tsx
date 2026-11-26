@@ -38,7 +38,7 @@ export default function Finance() {
   useEffect(() => { loadData(); }, [refreshKey]);
 
   if (loading) {
-    return <div className="flex items-center justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#E8B86D] border-t-transparent" /></div>;
+    return <div className="flex items-center justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#A8DFFF] border-t-transparent" /></div>;
   }
 
   const sym = profile?.currency_symbol || 'रू';
@@ -72,7 +72,7 @@ export default function Finance() {
     expenseByCat[t.category] = (expenseByCat[t.category] || 0) + t.amount;
   });
   const donutData = Object.entries(expenseByCat).map(([name, value]) => ({ name, value }));
-  const COLORS = ['#E8B86D', '#E07A5F', '#E07A5F', '#8FBC8F', '#8B5CF6', '#3B82F6', '#EC4899', '#F59E0B'];
+  const COLORS = ['#A8DFFF', '#FF8A9A', '#FF8A9A', '#7DDFC3', '#8B5CF6', '#3B82F6', '#EC4899', '#F59E0B'];
 
   // Budget bars
   const expenseCats = categories.filter(c => c.type === 'expense');
@@ -145,18 +145,18 @@ export default function Finance() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="y-page-title">Finance</h1>
-          <p className="text-sm text-[#F7F1E7]0 mt-1">Balance: <span className={balance >= 0 ? 'text-[#8FBC8F] font-semibold' : 'text-[#E07A5F] font-semibold'}>{formatCurrency(balance, sym)}</span></p>
+          <p className="text-sm text-[#8B9BB8] mt-1">Balance: <span className={balance >= 0 ? 'text-[#7DDFC3] font-semibold' : 'text-[#FF8A9A] font-semibold'}>{formatCurrency(balance, sym)}</span></p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => { setEditingCat(null); setCatModal(true); }} className="rounded-xl border border-[rgba(255,236,200,0.1)] px-3 py-2.5 text-sm font-medium text-[#D6CFC4] hover:bg-[#2A261F]">Categories</button>
+          <button onClick={() => { setEditingCat(null); setCatModal(true); }} className="rounded-xl border border-[rgba(210,230,255,0.1)] px-3 py-2.5 text-sm font-medium text-[#E6EEF8] hover:bg-[#162033]">Categories</button>
           <button onClick={() => { setEditingTx(null); setTxModal(true); }} className="y-btn y-btn-primary flex items-center gap-2"><Plus size={18} /> Add Transaction</button>
         </div>
       </div>
 
       {/* View Tabs */}
-      <div className="flex gap-1 rounded-xl border border-[rgba(255,236,200,0.07)] bg-[#1E1B16]/90 p-1 w-fit">
+      <div className="flex gap-1 rounded-xl border border-[rgba(210,230,255,0.07)] bg-[#10182A]/90 p-1 w-fit">
         {(['dashboard','transactions','reports'] as FinView[]).map(v => (
-          <button key={v} onClick={() => setView(v)} className={`rounded-lg px-4 py-1.5 text-sm font-medium capitalize transition-colors ${view === v ? 'bg-[#E8B86D] text-black' : 'text-[#A8A29A] hover:text-[#EDE6DA]'}`}>{v}</button>
+          <button key={v} onClick={() => setView(v)} className={`rounded-lg px-4 py-1.5 text-sm font-medium capitalize transition-colors ${view === v ? 'bg-[#A8DFFF] text-black' : 'text-[#9AADC8] hover:text-[#F7FBFF]'}`}>{v}</button>
         ))}
       </div>
 
@@ -173,7 +173,7 @@ export default function Finance() {
             <button
               key={p.key}
               onClick={() => setPeriod(p.key)}
-              className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${period === p.key ? 'bg-[#E8B86D]/10 text-[#E8B86D]' : 'text-[#8A8478] hover:text-[#D6CFC4]'}`}
+              className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${period === p.key ? 'bg-[#A8DFFF]/10 text-[#A8DFFF]' : 'text-[#8B9BB8] hover:text-[#E6EEF8]'}`}
             >
               {p.label}
             </button>
@@ -181,24 +181,24 @@ export default function Finance() {
         </div>
         {period === 'custom' && (
           <div className="flex flex-wrap items-center gap-2">
-            <label className="text-xs text-[#8A8478]">From</label>
+            <label className="text-xs text-[#8B9BB8]">From</label>
             <input
               type="date"
               value={customFrom}
               onChange={e => setCustomFrom(e.target.value)}
-              className="rounded-lg border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-2.5 py-1.5 text-xs text-[#F5F0E8] outline-none focus:border-[#E8B86D]"
+              className="rounded-lg border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-2.5 py-1.5 text-xs text-[#F4F8FF] outline-none focus:border-[#A8DFFF]"
             />
-            <label className="text-xs text-[#8A8478]">To</label>
+            <label className="text-xs text-[#8B9BB8]">To</label>
             <input
               type="date"
               value={customTo}
               onChange={e => setCustomTo(e.target.value)}
-              className="rounded-lg border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-2.5 py-1.5 text-xs text-[#F5F0E8] outline-none focus:border-[#E8B86D]"
+              className="rounded-lg border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-2.5 py-1.5 text-xs text-[#F4F8FF] outline-none focus:border-[#A8DFFF]"
             />
             {(customFrom || customTo) && (
               <button
                 onClick={() => { setCustomFrom(''); setCustomTo(''); }}
-                className="text-xs text-[#8A8478] hover:text-[#E8B86D]"
+                className="text-xs text-[#8B9BB8] hover:text-[#A8DFFF]"
               >
                 Clear
               </button>
@@ -211,23 +211,23 @@ export default function Finance() {
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="y-panel p-5">
-              <div className="flex items-center gap-2 text-[#A8A29A] mb-2"><Wallet size={16} /><span className="text-xs">Balance</span></div>
-              <div className={`text-3xl font-bold ${balance >= 0 ? 'text-[#F5F0E8]' : 'text-[#E07A5F]'}`}>{formatCurrency(balance, sym)}</div>
+              <div className="flex items-center gap-2 text-[#9AADC8] mb-2"><Wallet size={16} /><span className="text-xs">Balance</span></div>
+              <div className={`text-3xl font-bold ${balance >= 0 ? 'text-[#F4F8FF]' : 'text-[#FF8A9A]'}`}>{formatCurrency(balance, sym)}</div>
             </div>
             <div className="y-panel p-5">
-              <div className="flex items-center gap-2 text-[#8FBC8F] mb-2"><TrendingUp size={16} /><span className="text-xs">Income</span></div>
-              <div className="text-3xl font-bold text-[#8FBC8F]">{formatCurrency(income, sym)}</div>
+              <div className="flex items-center gap-2 text-[#7DDFC3] mb-2"><TrendingUp size={16} /><span className="text-xs">Income</span></div>
+              <div className="text-3xl font-bold text-[#7DDFC3]">{formatCurrency(income, sym)}</div>
             </div>
             <div className="y-panel p-5">
-              <div className="flex items-center gap-2 text-[#E07A5F] mb-2"><TrendingDown size={16} /><span className="text-xs">Expense</span></div>
-              <div className="text-3xl font-bold text-[#E07A5F]">{formatCurrency(expense, sym)}</div>
+              <div className="flex items-center gap-2 text-[#FF8A9A] mb-2"><TrendingDown size={16} /><span className="text-xs">Expense</span></div>
+              <div className="text-3xl font-bold text-[#FF8A9A]">{formatCurrency(expense, sym)}</div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Expense Donut */}
             <div className="y-panel p-5">
-              <h3 className="text-sm font-semibold text-[#D6CFC4] mb-3">Expense Breakdown</h3>
+              <h3 className="text-sm font-semibold text-[#E6EEF8] mb-3">Expense Breakdown</h3>
               {donutData.length === 0 ? (
                 <EmptyState icon={<PieIcon size={32} />} message="No expenses recorded yet." />
               ) : (
@@ -237,15 +237,15 @@ export default function Finance() {
                       <Pie data={donutData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={2}>
                         {donutData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                       </Pie>
-                      <Tooltip contentStyle={{ background: '#1A1A1A', border: '1px solid #27272a', borderRadius: 8, fontSize: 12 }} />
+                      <Tooltip contentStyle={{ background: '#0C1424', border: '1px solid #1A2740', borderRadius: 8, fontSize: 12 }} />
                     </PieChart>
                   </ResponsiveContainer>
                   <div className="flex-1 space-y-1.5">
                     {donutData.slice(0, 5).map((d, i) => (
                       <div key={d.name} className="flex items-center gap-2 text-xs">
                         <div className="h-2.5 w-2.5 rounded-full" style={{ background: COLORS[i % COLORS.length] }} />
-                        <span className="text-[#A8A29A] flex-1 truncate">{d.name}</span>
-                        <span className="text-[#D6CFC4]">{formatCurrency(d.value, sym)}</span>
+                        <span className="text-[#9AADC8] flex-1 truncate">{d.name}</span>
+                        <span className="text-[#E6EEF8]">{formatCurrency(d.value, sym)}</span>
                       </div>
                     ))}
                   </div>
@@ -255,7 +255,7 @@ export default function Finance() {
 
             {/* Budget Bars */}
             <div className="y-panel p-5">
-              <h3 className="text-sm font-semibold text-[#D6CFC4] mb-3">Budget Tracking</h3>
+              <h3 className="text-sm font-semibold text-[#E6EEF8] mb-3">Budget Tracking</h3>
               {budgetBars.length === 0 ? (
                 <EmptyState message="Set up expense categories with budgets to track spending." />
               ) : (
@@ -263,11 +263,11 @@ export default function Finance() {
                   {budgetBars.map(b => (
                     <div key={b.name}>
                       <div className="flex items-center justify-between text-xs mb-1">
-                        <span className="text-[#A8A29A]">{b.name}</span>
-                        <span className={b.pct >= 100 ? 'text-[#E07A5F]' : b.pct >= 75 ? 'text-[#E07A5F]' : 'text-[#F7F1E7]0'}>{formatCurrency(b.spent, sym)} / {formatCurrency(b.budget, sym)}</span>
+                        <span className="text-[#9AADC8]">{b.name}</span>
+                        <span className={b.pct >= 100 ? 'text-[#FF8A9A]' : b.pct >= 75 ? 'text-[#FF8A9A]' : 'text-[#8B9BB8]'}>{formatCurrency(b.spent, sym)} / {formatCurrency(b.budget, sym)}</span>
                       </div>
-                      <div className="h-2 rounded-full bg-[#2A261F] overflow-hidden">
-                        <div className={`h-full rounded-full transition-all ${b.pct >= 100 ? 'bg-[#E07A5F]' : b.pct >= 75 ? 'bg-[#E07A5F]' : 'bg-[#8FBC8F]'}`} style={{ width: `${Math.min(b.pct, 100)}%` }} />
+                      <div className="h-2 rounded-full bg-[#162033] overflow-hidden">
+                        <div className={`h-full rounded-full transition-all ${b.pct >= 100 ? 'bg-[#FF8A9A]' : b.pct >= 75 ? 'bg-[#FF8A9A]' : 'bg-[#7DDFC3]'}`} style={{ width: `${Math.min(b.pct, 100)}%` }} />
                       </div>
                     </div>
                   ))}
@@ -282,12 +282,12 @@ export default function Finance() {
         <div className="space-y-4">
           <div className="flex gap-2 flex-wrap">
             <div className="relative flex-1 min-w-[200px]">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#F7F1E7]0" />
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search transactions..." className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#1E1B16]/90 pl-9 pr-4 py-2.5 text-sm text-[#EDE6DA] outline-none focus:border-[#E8B86D]" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8B9BB8]" />
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search transactions..." className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#10182A]/90 pl-9 pr-4 py-2.5 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF]" />
             </div>
             <div className="flex gap-1">
               {(['all','income','expense'] as const).map(f => (
-                <button key={f} onClick={() => setFilterType(f)} className={`rounded-lg px-3 py-2 text-xs font-medium capitalize ${filterType === f ? 'bg-[#E8B86D]/10 text-[#E8B86D]' : 'text-[#F7F1E7]0'}`}>{f}</button>
+                <button key={f} onClick={() => setFilterType(f)} className={`rounded-lg px-3 py-2 text-xs font-medium capitalize ${filterType === f ? 'bg-[#A8DFFF]/10 text-[#A8DFFF]' : 'text-[#8B9BB8]'}`}>{f}</button>
               ))}
             </div>
           </div>
@@ -298,20 +298,20 @@ export default function Finance() {
             <div className="space-y-4">
               {sortedDates.map(date => (
                 <div key={date}>
-                  <div className="text-xs font-medium text-[#F7F1E7]0 mb-2 sticky top-0 bg-[#0F0E0C] py-1">{formatDate(date)}</div>
+                  <div className="text-xs font-medium text-[#8B9BB8] mb-2 sticky top-0 bg-[#080B12] py-1">{formatDate(date)}</div>
                   <div className="space-y-1.5">
                     {grouped[date].map(t => (
-                      <div key={t.id} className="flex items-center gap-3 rounded-xl border border-[rgba(255,236,200,0.07)] bg-[#1E1B16]/90 px-4 py-3">
-                        <div className={`flex h-9 w-9 items-center justify-center rounded-full ${t.type === 'income' ? 'bg-[#8FBC8F]/10' : 'bg-[#E07A5F]/10'}`}>
-                          {t.type === 'income' ? <TrendingUp size={16} className="text-[#8FBC8F]" /> : <TrendingDown size={16} className="text-[#E07A5F]" />}
+                      <div key={t.id} className="flex items-center gap-3 rounded-xl border border-[rgba(210,230,255,0.07)] bg-[#10182A]/90 px-4 py-3">
+                        <div className={`flex h-9 w-9 items-center justify-center rounded-full ${t.type === 'income' ? 'bg-[#7DDFC3]/10' : 'bg-[#FF8A9A]/10'}`}>
+                          {t.type === 'income' ? <TrendingUp size={16} className="text-[#7DDFC3]" /> : <TrendingDown size={16} className="text-[#FF8A9A]" />}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm font-medium text-[#EDE6DA] truncate">{t.description || t.category}</div>
-                          <div className="text-xs text-[#F7F1E7]0">{t.category}{t.from_to && ` · ${t.from_to}`}{t.payment_method && ` · ${t.payment_method}`}</div>
+                          <div className="text-sm font-medium text-[#F7FBFF] truncate">{t.description || t.category}</div>
+                          <div className="text-xs text-[#8B9BB8]">{t.category}{t.from_to && ` · ${t.from_to}`}{t.payment_method && ` · ${t.payment_method}`}</div>
                         </div>
-                        <div className={`text-sm font-semibold ${t.type === 'income' ? 'text-[#8FBC8F]' : 'text-[#E07A5F]'}`}>{t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount, sym)}</div>
-                        <button onClick={() => { setEditingTx(t); setTxModal(true); }} className="text-[#F7F1E7]0 hover:text-[#D6CFC4]"><Edit2 size={14} /></button>
-                        <button onClick={() => setDeleteTarget({ type: 'tx', id: t.id, name: t.description || t.category })} className="text-[#F7F1E7]0 hover:text-[#E07A5F]"><Trash2 size={14} /></button>
+                        <div className={`text-sm font-semibold ${t.type === 'income' ? 'text-[#7DDFC3]' : 'text-[#FF8A9A]'}`}>{t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount, sym)}</div>
+                        <button onClick={() => { setEditingTx(t); setTxModal(true); }} className="text-[#8B9BB8] hover:text-[#E6EEF8]"><Edit2 size={14} /></button>
+                        <button onClick={() => setDeleteTarget({ type: 'tx', id: t.id, name: t.description || t.category })} className="text-[#8B9BB8] hover:text-[#FF8A9A]"><Trash2 size={14} /></button>
                       </div>
                     ))}
                   </div>
@@ -329,9 +329,9 @@ export default function Finance() {
           ) : (
             <>
               <div className="y-panel p-4">
-                <p className="text-xs text-[#8A8478]">
+                <p className="text-xs text-[#8B9BB8]">
                   Showing{' '}
-                  <span className="text-[#D6CFC4] font-medium">
+                  <span className="text-[#E6EEF8] font-medium">
                     {period === 'custom'
                       ? `${customFrom || '…'} → ${customTo || '…'}`
                       : period === 'all'
@@ -350,53 +350,53 @@ export default function Finance() {
               {/* Summary for selected range */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="y-panel p-4">
-                  <div className="text-xs text-[#8A8478] mb-1">Net balance</div>
-                  <div className={`text-2xl font-bold ${balance >= 0 ? 'text-[#F5F0E8]' : 'text-[#E07A5F]'}`}>{formatCurrency(balance, sym)}</div>
+                  <div className="text-xs text-[#8B9BB8] mb-1">Net balance</div>
+                  <div className={`text-2xl font-bold ${balance >= 0 ? 'text-[#F4F8FF]' : 'text-[#FF8A9A]'}`}>{formatCurrency(balance, sym)}</div>
                 </div>
                 <div className="y-panel p-4">
-                  <div className="text-xs text-[#8FBC8F] mb-1">Income</div>
-                  <div className="text-2xl font-bold text-[#8FBC8F]">{formatCurrency(income, sym)}</div>
+                  <div className="text-xs text-[#7DDFC3] mb-1">Income</div>
+                  <div className="text-2xl font-bold text-[#7DDFC3]">{formatCurrency(income, sym)}</div>
                 </div>
                 <div className="y-panel p-4">
-                  <div className="text-xs text-[#E07A5F] mb-1">Expense</div>
-                  <div className="text-2xl font-bold text-[#E07A5F]">{formatCurrency(expense, sym)}</div>
+                  <div className="text-xs text-[#FF8A9A] mb-1">Expense</div>
+                  <div className="text-2xl font-bold text-[#FF8A9A]">{formatCurrency(expense, sym)}</div>
                 </div>
               </div>
 
               {/* By payment method: Cash, Esewa, etc. */}
               <div className="y-panel p-5">
-                <h3 className="text-sm font-semibold text-[#D6CFC4] mb-1">By payment method</h3>
-                <p className="text-xs text-[#8A8478] mb-4">Current net amount, income and expense for each wallet / method in this period.</p>
+                <h3 className="text-sm font-semibold text-[#E6EEF8] mb-1">By payment method</h3>
+                <p className="text-xs text-[#8B9BB8] mb-4">Current net amount, income and expense for each wallet / method in this period.</p>
                 {methodStats.length === 0 ? (
-                  <p className="text-sm text-[#6B6560] py-2">No transactions in this period.</p>
+                  <p className="text-sm text-[#6E82A4] py-2">No transactions in this period.</p>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {methodStats.map(m => (
-                      <div key={m.name} className="rounded-xl border border-[rgba(255,236,200,0.07)] bg-black/25 p-4">
+                      <div key={m.name} className="rounded-xl border border-[rgba(210,230,255,0.07)] bg-black/25 p-4">
                         <div className="flex items-center justify-between mb-3">
-                          <span className="text-sm font-semibold text-[#EDE6DA]">{m.name}</span>
-                          <span className={`text-sm font-bold ${m.balance >= 0 ? 'text-[#8FBC8F]' : 'text-[#E07A5F]'}`}>
+                          <span className="text-sm font-semibold text-[#F7FBFF]">{m.name}</span>
+                          <span className={`text-sm font-bold ${m.balance >= 0 ? 'text-[#7DDFC3]' : 'text-[#FF8A9A]'}`}>
                             {formatCurrency(m.balance, sym)}
                           </span>
                         </div>
                         <div className="space-y-1.5 text-xs">
                           <div className="flex justify-between">
-                            <span className="text-[#8A8478]">Income</span>
-                            <span className="text-[#8FBC8F] font-medium">{formatCurrency(m.income, sym)}</span>
+                            <span className="text-[#8B9BB8]">Income</span>
+                            <span className="text-[#7DDFC3] font-medium">{formatCurrency(m.income, sym)}</span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-[#8A8478]">Expense</span>
-                            <span className="text-[#E07A5F] font-medium">{formatCurrency(m.expense, sym)}</span>
+                            <span className="text-[#8B9BB8]">Expense</span>
+                            <span className="text-[#FF8A9A] font-medium">{formatCurrency(m.expense, sym)}</span>
                           </div>
                         </div>
                         {(m.income + m.expense) > 0 && (
-                          <div className="mt-3 h-1.5 rounded-full bg-[#2A261F] overflow-hidden flex">
+                          <div className="mt-3 h-1.5 rounded-full bg-[#162033] overflow-hidden flex">
                             <div
-                              className="h-full bg-[#8FBC8F]"
+                              className="h-full bg-[#7DDFC3]"
                               style={{ width: `${(m.income / (m.income + m.expense)) * 100}%` }}
                             />
                             <div
-                              className="h-full bg-[#E07A5F]"
+                              className="h-full bg-[#FF8A9A]"
                               style={{ width: `${(m.expense / (m.income + m.expense)) * 100}%` }}
                             />
                           </div>
@@ -408,34 +408,34 @@ export default function Finance() {
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <ReportCard label="Savings Rate" value={`${savingsRate}%`} color={savingsRate >= 20 ? '#8FBC8F' : '#E07A5F'} />
-                <ReportCard label="Top Category" value={topCat ? topCat[0] : '—'} sub={topCat ? formatCurrency(topCat[1], sym) : ''} color="#E8B86D" />
-                <ReportCard label="Top Source" value={topSourceEntry ? topSourceEntry[0] : '—'} sub={topSourceEntry ? formatCurrency(topSourceEntry[1], sym) : ''} color="#8FBC8F" />
-                <ReportCard label="Daily Average" value={formatCurrency(dailyAvg, sym)} color="#E07A5F" />
+                <ReportCard label="Savings Rate" value={`${savingsRate}%`} color={savingsRate >= 20 ? '#7DDFC3' : '#FF8A9A'} />
+                <ReportCard label="Top Category" value={topCat ? topCat[0] : '—'} sub={topCat ? formatCurrency(topCat[1], sym) : ''} color="#A8DFFF" />
+                <ReportCard label="Top Source" value={topSourceEntry ? topSourceEntry[0] : '—'} sub={topSourceEntry ? formatCurrency(topSourceEntry[1], sym) : ''} color="#7DDFC3" />
+                <ReportCard label="Daily Average" value={formatCurrency(dailyAvg, sym)} color="#FF8A9A" />
               </div>
 
               <div className="y-panel p-5">
-                <h3 className="text-sm font-semibold text-[#D6CFC4] mb-4">Income vs Expense (6 months)</h3>
+                <h3 className="text-sm font-semibold text-[#E6EEF8] mb-4">Income vs Expense (6 months)</h3>
                 <ResponsiveContainer width="100%" height={250}>
                   <BarChart data={trendData}>
-                    <XAxis dataKey="month" tick={{ fill: '#52525b', fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fill: '#52525b', fontSize: 10 }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={{ background: '#1A1A1A', border: '1px solid #27272a', borderRadius: 8, fontSize: 12 }} />
+                    <XAxis dataKey="month" tick={{ fill: '#7E90AE', fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fill: '#7E90AE', fontSize: 10 }} axisLine={false} tickLine={false} />
+                    <Tooltip contentStyle={{ background: '#0C1424', border: '1px solid #1A2740', borderRadius: 8, fontSize: 12 }} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Bar dataKey="income" fill="#8FBC8F" radius={[4,4,0,0]} />
-                    <Bar dataKey="expense" fill="#E07A5F" radius={[4,4,0,0]} />
+                    <Bar dataKey="income" fill="#7DDFC3" radius={[4,4,0,0]} />
+                    <Bar dataKey="expense" fill="#FF8A9A" radius={[4,4,0,0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
 
               <div className="y-panel p-5">
-                <h3 className="text-sm font-semibold text-[#D6CFC4] mb-4">Savings Trend</h3>
+                <h3 className="text-sm font-semibold text-[#E6EEF8] mb-4">Savings Trend</h3>
                 <ResponsiveContainer width="100%" height={150}>
                   <LineChart data={trendData.map(d => ({ month: d.month, savings: d.income - d.expense }))}>
-                    <XAxis dataKey="month" tick={{ fill: '#52525b', fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fill: '#52525b', fontSize: 10 }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={{ background: '#1A1A1A', border: '1px solid #27272a', borderRadius: 8, fontSize: 12 }} />
-                    <Line type="monotone" dataKey="savings" stroke="#E8B86D" strokeWidth={2} dot={{ fill: '#E8B86D', r: 3 }} />
+                    <XAxis dataKey="month" tick={{ fill: '#7E90AE', fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fill: '#7E90AE', fontSize: 10 }} axisLine={false} tickLine={false} />
+                    <Tooltip contentStyle={{ background: '#0C1424', border: '1px solid #1A2740', borderRadius: 8, fontSize: 12 }} />
+                    <Line type="monotone" dataKey="savings" stroke="#A8DFFF" strokeWidth={2} dot={{ fill: '#A8DFFF', r: 3 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -461,10 +461,10 @@ export default function Finance() {
 
 function ReportCard({ label, value, sub, color }: { label: string; value: string; color: string; sub?: string }) {
   return (
-    <div className="rounded-xl border border-[rgba(255,236,200,0.07)] bg-[#1E1B16]/90 p-4">
-      <div className="text-xs text-[#F7F1E7]0 mb-1">{label}</div>
+    <div className="rounded-xl border border-[rgba(210,230,255,0.07)] bg-[#10182A]/90 p-4">
+      <div className="text-xs text-[#8B9BB8] mb-1">{label}</div>
       <div className="text-lg font-bold truncate" style={{ color }}>{value}</div>
-      {sub && <div className="text-xs text-[#F7F1E7]0 mt-0.5">{sub}</div>}
+      {sub && <div className="text-xs text-[#8B9BB8] mt-0.5">{sub}</div>}
     </div>
   );
 }
@@ -509,47 +509,47 @@ function TxModal({ open, editing, categories, sym, onClose, onSaved }: any) {
     <Modal open={open} onClose={onClose} title={editing ? 'Edit Transaction' : 'Add Transaction'}>
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => { setType('income'); setCategory(''); }} className={`rounded-xl border py-2.5 text-sm font-medium ${type === 'income' ? 'border-[#8FBC8F] bg-[#8FBC8F]/10 text-[#8FBC8F]' : 'border-[rgba(255,236,200,0.1)] text-[#A8A29A]'}`}>Income</button>
-          <button onClick={() => { setType('expense'); setCategory(''); }} className={`rounded-xl border py-2.5 text-sm font-medium ${type === 'expense' ? 'border-[#E07A5F] bg-[#E07A5F]/10 text-[#E07A5F]' : 'border-[rgba(255,236,200,0.1)] text-[#A8A29A]'}`}>Expense</button>
+          <button onClick={() => { setType('income'); setCategory(''); }} className={`rounded-xl border py-2.5 text-sm font-medium ${type === 'income' ? 'border-[#7DDFC3] bg-[#7DDFC3]/10 text-[#7DDFC3]' : 'border-[rgba(210,230,255,0.1)] text-[#9AADC8]'}`}>Income</button>
+          <button onClick={() => { setType('expense'); setCategory(''); }} className={`rounded-xl border py-2.5 text-sm font-medium ${type === 'expense' ? 'border-[#FF8A9A] bg-[#FF8A9A]/10 text-[#FF8A9A]' : 'border-[rgba(210,230,255,0.1)] text-[#9AADC8]'}`}>Expense</button>
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Amount ({sym})</label>
-          <input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Amount ({sym})</label>
+          <input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Category</label>
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Category</label>
           {relevantCats.length > 0 ? (
-            <select value={category} onChange={e => setCategory(e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#EDE6DA] outline-none focus:border-[#E8B86D]">
+            <select value={category} onChange={e => setCategory(e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F7FBFF] outline-none focus:border-[#A8DFFF]">
               <option value="">Select category</option>
               {relevantCats.map((c: Category) => <option key={c.id} value={c.name}>{c.name}</option>)}
             </select>
           ) : (
-            <input value={category} onChange={e => setCategory(e.target.value)} placeholder="Type a category name" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <input value={category} onChange={e => setCategory(e.target.value)} placeholder="Type a category name" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           )}
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Description</label>
-          <input value={description} onChange={e => setDescription(e.target.value)} placeholder="What was this for?" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Description</label>
+          <input value={description} onChange={e => setDescription(e.target.value)} placeholder="What was this for?" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Date</label>
-            <input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Date</label>
+            <input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">{type === 'income' ? 'From' : 'To'}</label>
-            <input value={fromTo} onChange={e => setFromTo(e.target.value)} placeholder={type === 'income' ? 'Source' : 'Recipient'} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">{type === 'income' ? 'From' : 'To'}</label>
+            <input value={fromTo} onChange={e => setFromTo(e.target.value)} placeholder={type === 'income' ? 'Source' : 'Recipient'} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Payment Method</label>
-          <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#EDE6DA] outline-none focus:border-[#E8B86D]">
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Payment Method</label>
+          <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F7FBFF] outline-none focus:border-[#A8DFFF]">
             {['Cash','Bank Transfer','Card','Esewa','Khalti','Mobile Banking','Other'].map(m => <option key={m}>{m}</option>)}
           </select>
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Notes (optional)</label>
-          <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D] resize-none" />
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Notes (optional)</label>
+          <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF] resize-none" />
         </div>
         <button onClick={save} disabled={!amount || +amount <= 0} className="y-btn y-btn-primary w-full disabled:opacity-40">{editing ? 'Save Changes' : 'Add Transaction'}</button>
       </div>
@@ -577,30 +577,30 @@ function CatModal({ open, editing, categories, onClose, onSaved, onDelete }: any
     <Modal open={open} onClose={onClose} title="Categories">
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => setType('expense')} className={`rounded-xl border py-2 text-sm font-medium ${type === 'expense' ? 'border-[#E07A5F] bg-[#E07A5F]/10 text-[#E07A5F]' : 'border-[rgba(255,236,200,0.1)] text-[#A8A29A]'}`}>Expense</button>
-          <button onClick={() => setType('income')} className={`rounded-xl border py-2 text-sm font-medium ${type === 'income' ? 'border-[#8FBC8F] bg-[#8FBC8F]/10 text-[#8FBC8F]' : 'border-[rgba(255,236,200,0.1)] text-[#A8A29A]'}`}>Income</button>
+          <button onClick={() => setType('expense')} className={`rounded-xl border py-2 text-sm font-medium ${type === 'expense' ? 'border-[#FF8A9A] bg-[#FF8A9A]/10 text-[#FF8A9A]' : 'border-[rgba(210,230,255,0.1)] text-[#9AADC8]'}`}>Expense</button>
+          <button onClick={() => setType('income')} className={`rounded-xl border py-2 text-sm font-medium ${type === 'income' ? 'border-[#7DDFC3] bg-[#7DDFC3]/10 text-[#7DDFC3]' : 'border-[rgba(210,230,255,0.1)] text-[#9AADC8]'}`}>Income</button>
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Category Name</label>
-          <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Food & Dining" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Category Name</label>
+          <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Food & Dining" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
         </div>
         {type === 'expense' && (
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Monthly Budget</label>
-            <input type="number" value={budget} onChange={e => setBudget(e.target.value)} placeholder="0" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Monthly Budget</label>
+            <input type="number" value={budget} onChange={e => setBudget(e.target.value)} placeholder="0" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
         )}
         <button onClick={save} disabled={!name.trim()} className="y-btn y-btn-primary w-full disabled:opacity-40">{editing ? 'Save Changes' : 'Add Category'}</button>
 
-        <div className="border-t border-[rgba(255,236,200,0.07)] pt-4">
-          <div className="text-xs font-medium text-[#F7F1E7]0 mb-2">Existing Categories</div>
+        <div className="border-t border-[rgba(210,230,255,0.07)] pt-4">
+          <div className="text-xs font-medium text-[#8B9BB8] mb-2">Existing Categories</div>
           <div className="space-y-1.5 max-h-40 overflow-y-auto">
-            {categories.length === 0 ? <p className="text-xs text-[#6B6560]">No categories yet.</p> : categories.map((c: Category) => (
+            {categories.length === 0 ? <p className="text-xs text-[#6E82A4]">No categories yet.</p> : categories.map((c: Category) => (
               <div key={c.id} className="flex items-center gap-2 rounded-lg bg-black/25 px-3 py-2">
-                <span className={`h-2 w-2 rounded-full ${c.type === 'income' ? 'bg-[#8FBC8F]' : 'bg-[#E07A5F]'}`} />
-                <span className="text-sm text-[#D6CFC4] flex-1">{c.name}</span>
-                {c.budget > 0 && <span className="text-xs text-[#F7F1E7]0">{c.budget}</span>}
-                <button onClick={() => onDelete(c)} className="text-[#F7F1E7]0 hover:text-[#E07A5F]"><Trash2 size={13} /></button>
+                <span className={`h-2 w-2 rounded-full ${c.type === 'income' ? 'bg-[#7DDFC3]' : 'bg-[#FF8A9A]'}`} />
+                <span className="text-sm text-[#E6EEF8] flex-1">{c.name}</span>
+                {c.budget > 0 && <span className="text-xs text-[#8B9BB8]">{c.budget}</span>}
+                <button onClick={() => onDelete(c)} className="text-[#8B9BB8] hover:text-[#FF8A9A]"><Trash2 size={13} /></button>
               </div>
             ))}
           </div>

@@ -37,7 +37,7 @@ export default function Diary() {
   useEffect(() => { loadData(); }, [refreshKey]);
 
   if (loading) {
-    return <div className="flex items-center justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#E8B86D] border-t-transparent" /></div>;
+    return <div className="flex items-center justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#A8DFFF] border-t-transparent" /></div>;
   }
 
   const todayEntry = entries.find(e => e.date === selectedDate);
@@ -65,16 +65,16 @@ export default function Diary() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="y-page-title">Diary</h1>
-          <p className="text-sm text-[#F7F1E7]0 mt-1">Your thoughts, your journey</p>
+          <p className="text-sm text-[#8B9BB8] mt-1">Your thoughts, your journey</p>
         </div>
         {view === 'notes' && (
           <button onClick={() => { setEditingNote(null); setNoteModal(true); }} className="y-btn y-btn-primary flex items-center gap-2"><Plus size={18} /> Add Note</button>
         )}
       </div>
 
-      <div className="flex gap-1 rounded-xl border border-[rgba(255,236,200,0.07)] bg-[#1E1B16]/90 p-1 w-fit">
+      <div className="flex gap-1 rounded-xl border border-[rgba(210,230,255,0.07)] bg-[#10182A]/90 p-1 w-fit">
         {(['log','notes'] as DiaryView[]).map(v => (
-          <button key={v} onClick={() => setView(v)} className={`rounded-lg px-5 py-1.5 text-sm font-medium capitalize transition-colors ${view === v ? 'bg-[#E8B86D] text-black' : 'text-[#A8A29A] hover:text-[#EDE6DA]'}`}>{v === 'log' ? 'Daily Log' : 'Life Notes'}</button>
+          <button key={v} onClick={() => setView(v)} className={`rounded-lg px-5 py-1.5 text-sm font-medium capitalize transition-colors ${view === v ? 'bg-[#A8DFFF] text-black' : 'text-[#9AADC8] hover:text-[#F7FBFF]'}`}>{v === 'log' ? 'Daily Log' : 'Life Notes'}</button>
         ))}
       </div>
 
@@ -93,11 +93,11 @@ export default function Diary() {
         <div className="space-y-4">
           <div className="flex gap-2 flex-wrap">
             <div className="relative flex-1 min-w-[200px]">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#F7F1E7]0" />
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search notes..." className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#1E1B16]/90 pl-9 pr-4 py-2.5 text-sm text-[#EDE6DA] outline-none focus:border-[#E8B86D]" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8B9BB8]" />
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search notes..." className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#10182A]/90 pl-9 pr-4 py-2.5 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF]" />
             </div>
             {noteCats.length > 0 && (
-              <select value={filterCat} onChange={e => setFilterCat(e.target.value)} className="rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#1E1B16]/90 px-3 py-2.5 text-sm text-[#EDE6DA] outline-none">
+              <select value={filterCat} onChange={e => setFilterCat(e.target.value)} className="rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#10182A]/90 px-3 py-2.5 text-sm text-[#F7FBFF] outline-none">
                 <option value="all">All Categories</option>
                 {noteCats.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
@@ -105,24 +105,24 @@ export default function Diary() {
           </div>
 
           {filteredNotes.length === 0 ? (
-            <EmptyState icon={<StickyNote size={36} />} message="No life notes yet. Capture your thoughts, ideas, and reflections." action={<button onClick={() => setNoteModal(true)} className="rounded-xl bg-[#E8B86D] px-4 py-2 text-sm font-semibold text-black hover:bg-[#F0C98A]">Add Note</button>} />
+            <EmptyState icon={<StickyNote size={36} />} message="No life notes yet. Capture your thoughts, ideas, and reflections." action={<button onClick={() => setNoteModal(true)} className="rounded-xl bg-[#A8DFFF] px-4 py-2 text-sm font-semibold text-black hover:bg-[#C9ECFF]">Add Note</button>} />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {filteredNotes.map(note => (
-                <div key={note.id} className={`rounded-2xl border bg-[#1E1B16]/90 p-4 flex flex-col ${note.pinned ? 'border-[#E8B86D]/40' : 'border-[rgba(255,236,200,0.07)]'}`}>
+                <div key={note.id} className={`rounded-2xl border bg-[#10182A]/90 p-4 flex flex-col ${note.pinned ? 'border-[#A8DFFF]/40' : 'border-[rgba(210,230,255,0.07)]'}`}>
                   <div className="flex items-start gap-2 mb-2">
-                    <h3 className="text-sm font-semibold text-[#F5F0E8] flex-1 line-clamp-2">{note.title}</h3>
-                    {note.pinned && <Pin size={14} className="text-[#E8B86D] fill-[#E8B86D]" />}
+                    <h3 className="text-sm font-semibold text-[#F4F8FF] flex-1 line-clamp-2">{note.title}</h3>
+                    {note.pinned && <Pin size={14} className="text-[#A8DFFF] fill-[#A8DFFF]" />}
                   </div>
-                  <p className="text-xs text-[#A8A29A] flex-1 line-clamp-4 mb-3 whitespace-pre-wrap">{note.content}</p>
+                  <p className="text-xs text-[#9AADC8] flex-1 line-clamp-4 mb-3 whitespace-pre-wrap">{note.content}</p>
                   <div className="flex items-center justify-between">
                     <div className="flex flex-wrap gap-1">
-                      {note.category && <span className="rounded-md bg-[#2A261F] px-1.5 py-0.5 text-[10px] text-[#A8A29A]">{note.category}</span>}
-                      {note.tags.slice(0, 2).map(t => <span key={t} className="rounded-md bg-[#E8B86D]/10 px-1.5 py-0.5 text-[10px] text-[#E8B86D]">#{t}</span>)}
+                      {note.category && <span className="rounded-md bg-[#162033] px-1.5 py-0.5 text-[10px] text-[#9AADC8]">{note.category}</span>}
+                      {note.tags.slice(0, 2).map(t => <span key={t} className="rounded-md bg-[#A8DFFF]/10 px-1.5 py-0.5 text-[10px] text-[#A8DFFF]">#{t}</span>)}
                     </div>
                     <div className="flex gap-1">
-                      <button onClick={() => { setEditingNote(note); setNoteModal(true); }} className="text-[#F7F1E7]0 hover:text-[#D6CFC4]"><Edit2 size={13} /></button>
-                      <button onClick={() => setDeleteTarget({ type: 'note', id: note.id, name: note.title })} className="text-[#F7F1E7]0 hover:text-[#E07A5F]"><Trash2 size={13} /></button>
+                      <button onClick={() => { setEditingNote(note); setNoteModal(true); }} className="text-[#8B9BB8] hover:text-[#E6EEF8]"><Edit2 size={13} /></button>
+                      <button onClick={() => setDeleteTarget({ type: 'note', id: note.id, name: note.title })} className="text-[#8B9BB8] hover:text-[#FF8A9A]"><Trash2 size={13} /></button>
                     </div>
                   </div>
                 </div>
@@ -227,51 +227,51 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
     <div className="space-y-4">
       {/* Date selector + Save */}
       <div className="flex items-center gap-3 flex-wrap">
-        <Calendar size={18} className="text-[#E8B86D]" />
-        <input type="date" value={selectedDate} onChange={e => setSelectedDate(e.target.value)} className="rounded-lg border border-[rgba(255,236,200,0.1)] bg-[#1E1B16]/90 px-3 py-1.5 text-sm text-[#EDE6DA] outline-none focus:border-[#E8B86D]" />
+        <Calendar size={18} className="text-[#A8DFFF]" />
+        <input type="date" value={selectedDate} onChange={e => setSelectedDate(e.target.value)} className="rounded-lg border border-[rgba(210,230,255,0.1)] bg-[#10182A]/90 px-3 py-1.5 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF]" />
         <button
           onClick={doSave}
           className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-            dirty ? 'bg-[#E8B86D] text-black hover:bg-[#F0C98A]' : 'bg-[#2A261F] text-[#F7F1E7]0'
+            dirty ? 'bg-[#A8DFFF] text-black hover:bg-[#C9ECFF]' : 'bg-[#162033] text-[#8B9BB8]'
           }`}
         >
           <Save size={13} /> Save
         </button>
-        {saved && <span className="text-xs text-[#8FBC8F]">Saved ✓</span>}
-        {dirty && <span className="text-xs text-[#E07A5F]">Unsaved changes</span>}
-        {todayEntry && <button onClick={() => onDelete(todayEntry)} className="ml-auto text-xs text-[#F7F1E7]0 hover:text-[#E07A5F]">Delete entry</button>}
+        {saved && <span className="text-xs text-[#7DDFC3]">Saved ✓</span>}
+        {dirty && <span className="text-xs text-[#FF8A9A]">Unsaved changes</span>}
+        {todayEntry && <button onClick={() => onDelete(todayEntry)} className="ml-auto text-xs text-[#8B9BB8] hover:text-[#FF8A9A]">Delete entry</button>}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Mood + Tags + Rating */}
         <div className="y-panel p-5 space-y-4">
           <div>
-            <label className="mb-2 block text-sm font-medium text-[#D6CFC4]">Mood</label>
+            <label className="mb-2 block text-sm font-medium text-[#E6EEF8]">Mood</label>
             <div className="flex justify-between">
               {MOODS.map((emoji, i) => (
-                <button key={i} onClick={() => { setMood(i + 1); markDirty(); }} className={`flex flex-col items-center gap-1 rounded-xl p-2 transition-all ${mood === i + 1 ? 'bg-[#E8B86D]/10 scale-110' : ''}`}>
+                <button key={i} onClick={() => { setMood(i + 1); markDirty(); }} className={`flex flex-col items-center gap-1 rounded-xl p-2 transition-all ${mood === i + 1 ? 'bg-[#A8DFFF]/10 scale-110' : ''}`}>
                   <span className="text-2xl">{emoji}</span>
-                  <span className={`text-[9px] ${mood === i + 1 ? 'text-[#E8B86D]' : 'text-[#6B6560]'}`}>{MOOD_LABELS[i]}</span>
+                  <span className={`text-[9px] ${mood === i + 1 ? 'text-[#A8DFFF]' : 'text-[#6E82A4]'}`}>{MOOD_LABELS[i]}</span>
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-[#D6CFC4]">Mental State</label>
+            <label className="mb-2 block text-sm font-medium text-[#E6EEF8]">Mental State</label>
             <div className="flex flex-wrap gap-1.5">
               {MENTAL_TAGS.map(tag => (
-                <button key={tag} onClick={() => toggleTag(tag)} className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${tags.includes(tag) ? 'border-[#E8B86D] bg-[#E8B86D]/10 text-[#E8B86D]' : 'border-[rgba(255,236,200,0.1)] text-[#F7F1E7]0'}`}>{tag}</button>
+                <button key={tag} onClick={() => toggleTag(tag)} className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${tags.includes(tag) ? 'border-[#A8DFFF] bg-[#A8DFFF]/10 text-[#A8DFFF]' : 'border-[rgba(210,230,255,0.1)] text-[#8B9BB8]'}`}>{tag}</button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-[#D6CFC4]">Performance Rating</label>
+            <label className="mb-2 block text-sm font-medium text-[#E6EEF8]">Performance Rating</label>
             <div className="flex gap-1">
               {[1,2,3,4,5].map(n => (
                 <button key={n} onClick={() => { setRating(n); markDirty(); }} className="text-2xl">
-                  <span className={n <= rating ? 'text-[#E8B86D]' : 'text-[#5C574F]'}>★</span>
+                  <span className={n <= rating ? 'text-[#A8DFFF]' : 'text-[#5A7094]'}>★</span>
                 </button>
               ))}
             </div>
@@ -281,26 +281,26 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
         {/* Journal entries */}
         <div className="y-panel p-5 space-y-3">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Journal</label>
-            <textarea value={journal} onChange={e => { setJournal(e.target.value); markDirty(); }} rows={4} placeholder="How was your day?" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2.5 text-sm text-[#EDE6DA] outline-none focus:border-[#E8B86D] resize-none" />
+            <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Journal</label>
+            <textarea value={journal} onChange={e => { setJournal(e.target.value); markDirty(); }} rows={4} placeholder="How was your day?" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2.5 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF] resize-none" />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">What I Learned</label>
-            <textarea value={learned} onChange={e => { setLearned(e.target.value); markDirty(); }} rows={2} placeholder="Today's key learning..." className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2.5 text-sm text-[#EDE6DA] outline-none focus:border-[#E8B86D] resize-none" />
+            <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">What I Learned</label>
+            <textarea value={learned} onChange={e => { setLearned(e.target.value); markDirty(); }} rows={2} placeholder="Today's key learning..." className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2.5 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF] resize-none" />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">What I Planned</label>
-            <textarea value={planned} onChange={e => { setPlanned(e.target.value); markDirty(); }} rows={2} placeholder="Tomorrow's plan..." className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2.5 text-sm text-[#EDE6DA] outline-none focus:border-[#E8B86D] resize-none" />
+            <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">What I Planned</label>
+            <textarea value={planned} onChange={e => { setPlanned(e.target.value); markDirty(); }} rows={2} placeholder="Tomorrow's plan..." className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2.5 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF] resize-none" />
           </div>
-          <p className="text-[10px] text-[#6B6560] text-right">Auto-saves every 15s · Click Save to save now</p>
+          <p className="text-[10px] text-[#6E82A4] text-right">Auto-saves every 15s · Click Save to save now</p>
         </div>
       </div>
 
       {/* Mood Calendar */}
       <div className="y-panel p-5">
-        <h3 className="text-sm font-semibold text-[#D6CFC4] mb-3">Mood Calendar — {now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3>
+        <h3 className="text-sm font-semibold text-[#E6EEF8] mb-3">Mood Calendar — {now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3>
         <div className="grid grid-cols-7 gap-1 mb-1">
-          {['S','M','T','W','T','F','S'].map((d, i) => <div key={i} className="text-center text-[10px] text-[#6B6560] py-1">{d}</div>)}
+          {['S','M','T','W','T','F','S'].map((d, i) => <div key={i} className="text-center text-[10px] text-[#6E82A4] py-1">{d}</div>)}
         </div>
         <div className="grid grid-cols-7 gap-1">
           {Array.from({ length: firstDay }).map((_, i) => <div key={`e${i}`} />)}
@@ -314,10 +314,10 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
               <button
                 key={day}
                 onClick={() => setSelectedDate(dateStr)}
-                className={`aspect-square rounded-lg flex flex-col items-center justify-center text-xs transition-all hover:ring-1 hover:ring-[#E8B86D]/40 ${isSelected ? 'ring-2 ring-[#E8B86D]' : isToday ? 'border border-[#E8B86D]/40' : ''} ${entry ? '' : 'bg-black/20'}`}
-                style={entry ? { background: `${['#E07A5F','#E07A5F','#71717a','#8FBC8F','#E8B86D'][entry.mood - 1]}20` } : {}}
+                className={`aspect-square rounded-lg flex flex-col items-center justify-center text-xs transition-all hover:ring-1 hover:ring-[#A8DFFF]/40 ${isSelected ? 'ring-2 ring-[#A8DFFF]' : isToday ? 'border border-[#A8DFFF]/40' : ''} ${entry ? '' : 'bg-black/20'}`}
+                style={entry ? { background: `${['#FF8A9A','#FF8A9A','#8B9BB8','#7DDFC3','#A8DFFF'][entry.mood - 1]}20` } : {}}
               >
-                <span className={isToday ? 'text-[#E8B86D] font-bold' : 'text-[#F7F1E7]0'}>{day}</span>
+                <span className={isToday ? 'text-[#A8DFFF] font-bold' : 'text-[#8B9BB8]'}>{day}</span>
                 {entry && <span className="text-sm leading-none">{MOODS[entry.mood - 1]}</span>}
               </button>
             );
@@ -363,25 +363,25 @@ function NoteModal({ open, editing, onClose, onSaved }: any) {
     <Modal open={open} onClose={onClose} title={editing ? 'Edit Note' : 'Add Note'}>
       <div className="space-y-4">
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Title</label>
-          <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Note title" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Title</label>
+          <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Note title" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Content</label>
-          <textarea value={content} onChange={e => setContent(e.target.value)} rows={6} placeholder="Write your thoughts..." className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-sm text-[#EDE6DA] outline-none focus:border-[#E8B86D] resize-none" />
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Content</label>
+          <textarea value={content} onChange={e => setContent(e.target.value)} rows={6} placeholder="Write your thoughts..." className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF] resize-none" />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Category</label>
-            <input value={category} onChange={e => setCategory(e.target.value)} placeholder="e.g. Ideas" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Category</label>
+            <input value={category} onChange={e => setCategory(e.target.value)} placeholder="e.g. Ideas" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Tags (comma-separated)</label>
-            <input value={tagsStr} onChange={e => setTagsStr(e.target.value)} placeholder="tag1, tag2" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Tags (comma-separated)</label>
+            <input value={tagsStr} onChange={e => setTagsStr(e.target.value)} placeholder="tag1, tag2" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
         </div>
-        <button onClick={() => setPinned(!pinned)} className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium ${pinned ? 'border-[#E8B86D] bg-[#E8B86D]/10 text-[#E8B86D]' : 'border-[rgba(255,236,200,0.1)] text-[#A8A29A]'}`}>
-          <Pin size={16} className={pinned ? 'fill-[#E8B86D]' : ''} /> {pinned ? 'Pinned' : 'Pin note'}
+        <button onClick={() => setPinned(!pinned)} className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium ${pinned ? 'border-[#A8DFFF] bg-[#A8DFFF]/10 text-[#A8DFFF]' : 'border-[rgba(210,230,255,0.1)] text-[#9AADC8]'}`}>
+          <Pin size={16} className={pinned ? 'fill-[#A8DFFF]' : ''} /> {pinned ? 'Pinned' : 'Pin note'}
         </button>
         <button onClick={save} disabled={!title.trim()} className="y-btn y-btn-primary w-full disabled:opacity-40">{editing ? 'Save Changes' : 'Add Note'}</button>
       </div>

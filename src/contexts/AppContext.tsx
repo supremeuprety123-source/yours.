@@ -4,6 +4,18 @@ import { pullFromCloud, setSyncCallback, fullSync } from '../lib/sync';
 import type { Profile } from '../lib/types';
 
 export type PageName = 'home' | 'study' | 'planner' | 'finance' | 'diary' | 'settings';
+export type AppTheme = 'dark' | 'light';
+
+const THEME_STORAGE_KEY = 'yours_theme_preference';
+
+function getInitialTheme(): AppTheme {
+  if (typeof window === 'undefined') return 'dark';
+  try {
+    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
+}
 
 const DEVICE_TRUST_KEY = 'yours_device_trusted_profile';
 
@@ -54,6 +66,8 @@ interface AppContextType {
   refreshAll: () => void;
   completeSetup: (profile: Profile) => void;
   forceSync: () => Promise<void>;
+  theme: AppTheme;
+  setTheme: (theme: AppTheme) => void;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -63,10 +77,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [locked, setLocked] = useState(true);
   const [needsSetup, setNeedsSetup] = useState(false);
-  const [online, setOnline] = useState(navigator.onLine);
+  const [online, setOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   const [syncStatus, setSyncStatus] = useState('idle');
   const [activePage, setActivePage] = useState<PageName>('home');
   const [refreshKey, setRefreshKey] = useState(0);
+  const [theme, setTheme] = useState<AppTheme>(getInitialTheme);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#F2F7FD' : '#080B12');
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // The preference still applies for this session when storage is unavailable.
+    }
+  }, [theme]);
+
   const hasInitialized = useRef(false);
   const bootLockApplied = useRef(false);
 
@@ -214,7 +239,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     <AppContext.Provider value={{
       profile, loading, locked, needsSetup, online, syncStatus,
       activePage, refreshKey, setActivePage, setLocked, unlockAndSync,
-      refreshProfile, refreshAll, completeSetup, forceSync,
+      refreshProfile, refreshAll, completeSetup, forceSync, theme, setTheme,
     }}>
       {children}
     </AppContext.Provider>

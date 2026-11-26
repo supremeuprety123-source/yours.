@@ -40,7 +40,7 @@ export default function Home() {
   }, [refreshKey]);
 
   if (loading) {
-    return <div className="flex items-center justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#E8B86D] border-t-transparent" /></div>;
+    return <div className="flex items-center justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#A8DFFF] border-t-transparent" /></div>;
   }
 
   const currentLevel = profile?.ca_level || 'Foundation';
@@ -96,9 +96,9 @@ export default function Home() {
     <div className="space-y-6">
       <div>
         <h1 className="y-page-title">
-          {getGreeting()}, {profile?.name} 👋
+          {getGreeting()}, {profile?.name}
         </h1>
-        <p className="text-sm text-[#F7F1E7]0 mt-1">
+        <p className="text-sm text-[#8B9BB8] mt-1">
           ICAI CA {currentLevel} · {levelPapers.length} papers · {levelChapters.length} chapters · {levelLessons.length} lessons
         </p>
       </div>
@@ -107,11 +107,11 @@ export default function Home() {
       <div className="y-panel p-5">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <BookOpen size={18} className="text-[#E8B86D]" />
-            <h3 className="text-sm font-semibold text-[#EDE6DA]">CA {currentLevel} — Current Level Progress</h3>
+            <BookOpen size={18} className="text-[#A8DFFF]" />
+            <h3 className="text-sm font-semibold text-[#F7FBFF]">CA {currentLevel} — Current Level Progress</h3>
           </div>
           {isLevelComplete && (
-            <span className="rounded-full bg-[#8FBC8F]/10 px-3 py-1 text-xs font-medium text-[#8FBC8F] flex items-center gap-1">
+            <span className="rounded-full bg-[#7DDFC3]/10 px-3 py-1 text-xs font-medium text-[#7DDFC3] flex items-center gap-1">
               <CheckCircle2 size={12} /> Ready to advance
             </span>
           )}
@@ -122,41 +122,41 @@ export default function Home() {
           <div className="flex flex-col items-center justify-center rounded-xl bg-black/25 p-4">
             <div className="relative" style={{ width: ringSize, height: ringSize }}>
               <svg width={ringSize} height={ringSize} className="-rotate-90">
-                <circle cx={ringSize/2} cy={ringSize/2} r={ringRadius} fill="none" stroke="#27272a" strokeWidth={ringStroke} />
-                <circle cx={ringSize/2} cy={ringSize/2} r={ringRadius} fill="none" stroke="#E8B86D" strokeWidth={ringStroke} strokeDasharray={ringCirc} strokeDashoffset={ringOffset} strokeLinecap="round" style={{ transition: 'stroke-dashoffset 0.8s ease' }} />
+                <circle cx={ringSize/2} cy={ringSize/2} r={ringRadius} fill="none" stroke="#1A2740" strokeWidth={ringStroke} />
+                <circle cx={ringSize/2} cy={ringSize/2} r={ringRadius} fill="none" stroke="#A8DFFF" strokeWidth={ringStroke} strokeDasharray={ringCirc} strokeDashoffset={ringOffset} strokeLinecap="round" style={{ transition: 'stroke-dashoffset 0.8s ease' }} />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-2xl font-bold text-[#E8B86D]">{levelScore}</span>
-                <span className="text-[10px] text-[#F7F1E7]0">progress</span>
+                <span className="text-2xl font-bold text-[#A8DFFF]">{levelScore}</span>
+                <span className="text-[10px] text-[#8B9BB8]">progress</span>
               </div>
             </div>
-            <p className="mt-2 text-xs text-[#F7F1E7]0">Overall Score</p>
+            <p className="mt-2 text-xs text-[#8B9BB8]">Overall Score</p>
           </div>
 
           {/* Papers & Chapters */}
           <div className="rounded-xl bg-black/25 p-4 space-y-3">
-            <LevelStat icon={<BookOpen size={14} />} label="Papers" value={levelPapers.length} color="#E8B86D" />
-            <LevelStat icon={<FileText size={14} />} label="Chapters" value={`${completedChapters}/${levelChapters.length}`} sub={`${inProgressChapters} in progress`} color="#E07A5F" />
-            <LevelStat icon={<CheckCircle2 size={14} />} label="Lessons Done" value={`${completedLessons}/${levelLessons.length}`} color="#8FBC8F" />
+            <LevelStat icon={<BookOpen size={14} />} label="Papers" value={levelPapers.length} color="#A8DFFF" />
+            <LevelStat icon={<FileText size={14} />} label="Chapters" value={`${completedChapters}/${levelChapters.length}`} sub={`${inProgressChapters} in progress`} color="#FF8A9A" />
+            <LevelStat icon={<CheckCircle2 size={14} />} label="Lessons Done" value={`${completedLessons}/${levelLessons.length}`} color="#7DDFC3" />
           </div>
 
           {/* Time & Revisions */}
           <div className="rounded-xl bg-black/25 p-4 space-y-3">
-            <LevelStat icon={<Clock size={14} />} label="Total Study Time" value={formatTime(totalTime)} color="#E07A5F" />
-            <LevelStat icon={<Target size={14} />} label="Total Revisions" value={totalRevisions} color="#8FBC8F" />
-            <LevelStat icon={<Award size={14} />} label="Avg Chapter Score" value={`${levelChapters.length > 0 ? Math.round(levelChapters.reduce((s, c) => s + chapterProgressScore(c), 0) / levelChapters.length) : 0}%`} color="#E8B86D" />
+            <LevelStat icon={<Clock size={14} />} label="Total Study Time" value={formatTime(totalTime)} color="#FF8A9A" />
+            <LevelStat icon={<Target size={14} />} label="Total Revisions" value={totalRevisions} color="#7DDFC3" />
+            <LevelStat icon={<Award size={14} />} label="Avg Chapter Score" value={`${levelChapters.length > 0 ? Math.round(levelChapters.reduce((s, c) => s + chapterProgressScore(c), 0) / levelChapters.length) : 0}%`} color="#A8DFFF" />
           </div>
 
           {/* Next Exam */}
           <div className="rounded-xl bg-black/25 p-4 flex flex-col justify-between">
-            <div className="flex items-center gap-2 text-[#A8A29A]">
-              <Calendar size={14} className="text-[#E8B86D]" />
+            <div className="flex items-center gap-2 text-[#9AADC8]">
+              <Calendar size={14} className="text-[#A8DFFF]" />
               <span className="text-xs font-medium">Next Exam</span>
             </div>
             <div className="mt-2">
-              <div className="text-3xl font-bold text-[#E8B86D]">{examDaysLeft != null ? Math.max(0, examDaysLeft) : '—'}</div>
-              <div className="text-xs text-[#8A8478]">{examDaysLeft != null ? `days to ${examLabel}` : 'Add exam in Settings'}</div>
-              <div className="text-[10px] text-[#6B6560] mt-0.5">{examDateLabel || 'No date set'}</div>
+              <div className="text-3xl font-bold text-[#A8DFFF]">{examDaysLeft != null ? Math.max(0, examDaysLeft) : '—'}</div>
+              <div className="text-xs text-[#8B9BB8]">{examDaysLeft != null ? `days to ${examLabel}` : 'Add exam in Settings'}</div>
+              <div className="text-[10px] text-[#6E82A4] mt-0.5">{examDateLabel || 'No date set'}</div>
             </div>
           </div>
         </div>
@@ -166,8 +166,8 @@ export default function Home() {
       {recentMocks.length > 0 && (
         <div className="y-panel p-5">
           <div className="flex items-center gap-2 mb-3">
-            <Award size={16} className="text-[#E8B86D]" />
-            <h3 className="text-sm font-semibold text-[#D6CFC4]">Recent Mocks</h3>
+            <Award size={16} className="text-[#A8DFFF]" />
+            <h3 className="text-sm font-semibold text-[#E6EEF8]">Recent Mocks</h3>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {recentMocks.map(m => {
@@ -175,16 +175,16 @@ export default function Home() {
               const neg = (m.wrong_guesses || 0) * 0.25;
               return (
                 <div key={m.id} className="rounded-xl bg-black/25 p-3">
-                  <div className="text-sm font-medium text-[#EDE6DA] truncate">{m.paper}</div>
-                  <div className="text-[10px] text-[#8A8478] mt-0.5">{m.date}</div>
+                  <div className="text-sm font-medium text-[#F7FBFF] truncate">{m.paper}</div>
+                  <div className="text-[10px] text-[#8B9BB8] mt-0.5">{m.date}</div>
                   <div className="flex items-center justify-between mt-1">
-                    <span className="text-xs text-[#8A8478]">{m.score}/{m.max_score}</span>
-                    <span className={`text-sm font-bold ${pct >= 70 ? 'text-[#8FBC8F]' : pct >= 40 ? 'text-[#E8B86D]' : 'text-[#E07A5F]'}`}>{pct}%</span>
+                    <span className="text-xs text-[#8B9BB8]">{m.score}/{m.max_score}</span>
+                    <span className={`text-sm font-bold ${pct >= 70 ? 'text-[#7DDFC3]' : pct >= 40 ? 'text-[#A8DFFF]' : 'text-[#FF8A9A]'}`}>{pct}%</span>
                   </div>
-                  <div className="mt-1.5 h-1.5 rounded-full bg-[#2A261F] overflow-hidden">
-                    <div className={`h-full rounded-full ${pct >= 70 ? 'bg-[#8FBC8F]' : pct >= 40 ? 'bg-[#E8B86D]' : 'bg-[#E07A5F]'}`} style={{ width: `${Math.min(100, pct)}%` }} />
+                  <div className="mt-1.5 h-1.5 rounded-full bg-[#162033] overflow-hidden">
+                    <div className={`h-full rounded-full ${pct >= 70 ? 'bg-[#7DDFC3]' : pct >= 40 ? 'bg-[#A8DFFF]' : 'bg-[#FF8A9A]'}`} style={{ width: `${Math.min(100, pct)}%` }} />
                   </div>
-                  {neg > 0 && <div className="mt-1 text-[10px] text-[#E07A5F]">−{neg} from wrong guesses</div>}
+                  {neg > 0 && <div className="mt-1 text-[10px] text-[#FF8A9A]">−{neg} from wrong guesses</div>}
                 </div>
               );
             })}
@@ -194,10 +194,10 @@ export default function Home() {
 
       {/* Curriculum Tree — with lock/unlock logic */}
       <div className="y-panel p-5">
-        <h3 className="text-sm font-semibold text-[#D6CFC4] mb-1">ICAI CA Curriculum Path</h3>
-        <p className="text-xs text-[#F7F1E7]0 mb-4">
+        <h3 className="text-sm font-semibold text-[#E6EEF8] mb-1">ICAI CA Curriculum Path</h3>
+        <p className="text-xs text-[#8B9BB8] mb-4">
           {isLevelComplete
-            ? `✅ CA ${currentLevel} complete! Go to Settings to advance to the next level.`
+            ? `CA ${currentLevel} is complete. Open Settings to advance to the next level.`
             : `Complete all chapters in CA ${currentLevel} to unlock the next level.`}
         </p>
         <div className="flex flex-wrap items-center gap-2">
@@ -213,22 +213,22 @@ export default function Home() {
                 <div
                   className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-all ${
                     isCompleted
-                      ? 'border-[#8FBC8F]/40 bg-[#8FBC8F]/10 text-[#8FBC8F]'
+                      ? 'border-[#7DDFC3]/40 bg-[#7DDFC3]/10 text-[#7DDFC3]'
                       : isCurrent
-                      ? 'border-[#E8B86D] bg-[#E8B86D]/10 text-[#E8B86D]'
+                      ? 'border-[#A8DFFF] bg-[#A8DFFF]/10 text-[#A8DFFF]'
                       : isLocked
-                      ? 'border-[rgba(255,236,200,0.07)] bg-black/25 text-[#6B6560]'
-                      : 'border-[rgba(255,236,200,0.07)] text-[#F7F1E7]0'
+                      ? 'border-[rgba(210,230,255,0.07)] bg-black/25 text-[#6E82A4]'
+                      : 'border-[rgba(210,230,255,0.07)] text-[#8B9BB8]'
                   }`}
                   style={isCurrent ? { boxShadow: '0 0 12px rgba(200,169,110,0.3)' } : {}}
                 >
                   {isCompleted && <CheckCircle2 size={14} />}
                   {isLocked && <Lock size={14} />}
-                  {isCurrent && <Circle size={14} className="fill-[#E8B86D]" />}
+                  {isCurrent && <Circle size={14} className="fill-[#A8DFFF]" />}
                   {node.label}
-                  {isLocked && <span className="text-[9px] text-[#5C574F]">locked</span>}
+                  {isLocked && <span className="text-[9px] text-[#5A7094]">locked</span>}
                 </div>
-                {i < curriculum.length - 1 && <div className="text-[#5C574F]">→</div>}
+                {i < curriculum.length - 1 && <div className="text-[#5A7094]">→</div>}
               </div>
             );
           })}
@@ -238,38 +238,38 @@ export default function Home() {
       {/* Today's Routines + Finance */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="y-panel p-5">
-          <h3 className="text-sm font-semibold text-[#D6CFC4] mb-3">Today's Routines</h3>
+          <h3 className="text-sm font-semibold text-[#E6EEF8] mb-3">Today's Routines</h3>
           {todayRoutines.length === 0 ? (
-            <p className="text-sm text-[#6B6560] py-4">No routines scheduled for today.</p>
+            <p className="text-sm text-[#6E82A4] py-4">No routines scheduled for today.</p>
           ) : (
             <div className="space-y-2">
               {todayRoutines.slice(0, 5).map(r => {
                 const done = r.completed_dates?.includes(today);
                 return (
                   <div key={r.id} className="flex items-center gap-3 rounded-lg bg-black/25 px-3 py-2">
-                    <div className={`h-2 w-2 rounded-full ${done ? 'bg-[#8FBC8F]' : 'bg-zinc-600'}`} />
-                    <span className={`text-sm flex-1 ${done ? 'text-[#F7F1E7]0 line-through' : 'text-[#D6CFC4]'}`}>{r.title}</span>
-                    <span className="text-xs text-[#F7F1E7]0">{r.start_time}</span>
+                    <div className={`h-2 w-2 rounded-full ${done ? 'bg-[#7DDFC3]' : 'bg-zinc-600'}`} />
+                    <span className={`text-sm flex-1 ${done ? 'text-[#8B9BB8] line-through' : 'text-[#E6EEF8]'}`}>{r.title}</span>
+                    <span className="text-xs text-[#8B9BB8]">{r.start_time}</span>
                   </div>
                 );
               })}
-              {todayRoutines.length > 5 && <p className="text-xs text-[#F7F1E7]0 pt-1">+{todayRoutines.length - 5} more</p>}
+              {todayRoutines.length > 5 && <p className="text-xs text-[#8B9BB8] pt-1">+{todayRoutines.length - 5} more</p>}
             </div>
           )}
         </div>
 
         <div className="y-panel p-5">
-          <h3 className="text-sm font-semibold text-[#D6CFC4] mb-3">Finance Snapshot</h3>
-          <div className="text-3xl font-bold text-[#F5F0E8]">{formatCurrency(balance, profile?.currency_symbol || 'रू')}</div>
-          <p className="text-xs text-[#F7F1E7]0 mt-1">Current Balance</p>
+          <h3 className="text-sm font-semibold text-[#E6EEF8] mb-3">Finance Snapshot</h3>
+          <div className="text-3xl font-bold text-[#F4F8FF]">{formatCurrency(balance, profile?.currency_symbol || 'रू')}</div>
+          <p className="text-xs text-[#8B9BB8] mt-1">Current Balance</p>
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="rounded-lg bg-[#8FBC8F]/10 px-3 py-2">
-              <div className="text-xs text-[#8FBC8F]">Income</div>
-              <div className="text-sm font-semibold text-[#EDE6DA]">{formatCurrency(income, profile?.currency_symbol || 'रू')}</div>
+            <div className="rounded-lg bg-[#7DDFC3]/10 px-3 py-2">
+              <div className="text-xs text-[#7DDFC3]">Income</div>
+              <div className="text-sm font-semibold text-[#F7FBFF]">{formatCurrency(income, profile?.currency_symbol || 'रू')}</div>
             </div>
-            <div className="rounded-lg bg-[#E07A5F]/10 px-3 py-2">
-              <div className="text-xs text-[#E07A5F]">Expense</div>
-              <div className="text-sm font-semibold text-[#EDE6DA]">{formatCurrency(expense, profile?.currency_symbol || 'रू')}</div>
+            <div className="rounded-lg bg-[#FF8A9A]/10 px-3 py-2">
+              <div className="text-xs text-[#FF8A9A]">Expense</div>
+              <div className="text-sm font-semibold text-[#F7FBFF]">{formatCurrency(expense, profile?.currency_symbol || 'रू')}</div>
             </div>
           </div>
         </div>
@@ -277,10 +277,10 @@ export default function Home() {
 
       {/* Quick Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <MiniStat icon={<Clock size={16} />} label="Focus Today" value={formatTime(todayFocusMin)} color="#E07A5F" />
-        <MiniStat icon={<Flame size={16} />} label="Diary Mood" value={todayDiary ? ['😢','😕','😐','🙂','😊'][todayDiary.mood-1] : '—'} color="#E8B86D" />
-        <MiniStat icon={<TrendingUp size={16} />} label="Diary Rating" value={todayDiary ? `${todayDiary.performance_rating}/5` : '—'} color="#8FBC8F" />
-        <MiniStat icon={<BookOpen size={16} />} label="Total Papers" value={papers.length} color="#E8B86D" />
+        <MiniStat icon={<Clock size={16} />} label="Focus Today" value={formatTime(todayFocusMin)} color="#FF8A9A" />
+        <MiniStat icon={<Flame size={16} />} label="Diary Mood" value={todayDiary ? ['😢','😕','😐','🙂','😊'][todayDiary.mood-1] : '—'} color="#A8DFFF" />
+        <MiniStat icon={<TrendingUp size={16} />} label="Diary Rating" value={todayDiary ? `${todayDiary.performance_rating}/5` : '—'} color="#7DDFC3" />
+        <MiniStat icon={<BookOpen size={16} />} label="Total Papers" value={papers.length} color="#A8DFFF" />
       </div>
     </div>
   );
@@ -293,9 +293,9 @@ function LevelStat({ icon, label, value, sub, color }: { icon: React.ReactNode; 
         <span style={{ color }}>{icon}</span>
       </div>
       <div>
-        <div className="text-xs text-[#F7F1E7]0">{label}</div>
-        <div className="text-sm font-bold text-[#F5F0E8]">{value}</div>
-        {sub && <div className="text-[10px] text-[#6B6560]">{sub}</div>}
+        <div className="text-xs text-[#8B9BB8]">{label}</div>
+        <div className="text-sm font-bold text-[#F4F8FF]">{value}</div>
+        {sub && <div className="text-[10px] text-[#6E82A4]">{sub}</div>}
       </div>
     </div>
   );
@@ -303,12 +303,12 @@ function LevelStat({ icon, label, value, sub, color }: { icon: React.ReactNode; 
 
 function MiniStat({ icon, label, value, color }: { icon: React.ReactNode; label: string; value: React.ReactNode; color: string }) {
   return (
-    <div className="rounded-xl border border-[rgba(255,236,200,0.07)] bg-[#1E1B16]/90 p-3">
+    <div className="rounded-xl border border-[rgba(210,230,255,0.07)] bg-[#10182A]/90 p-3">
       <div className="flex items-center gap-2 mb-1">
         <span style={{ color }}>{icon}</span>
-        <span className="text-[10px] text-[#F7F1E7]0">{label}</span>
+        <span className="text-[10px] text-[#8B9BB8]">{label}</span>
       </div>
-      <div className="text-lg font-bold text-[#F5F0E8]">{value}</div>
+      <div className="text-lg font-bold text-[#F4F8FF]">{value}</div>
     </div>
   );
 }

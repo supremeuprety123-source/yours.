@@ -38,38 +38,37 @@ function useShell(): Shell {
 
 function SyncBadge({ compact = false }: { compact?: boolean }) {
   const { online, syncStatus } = useApp();
-  const base = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold tracking-wide border';
 
   if (!online) {
     return (
-      <div className={base + ' border-[#E07A5F]/25 bg-[#E07A5F]/10 text-[#E07A5F]'} title="Offline">
+      <div className="y-sync y-sync-clay" title="Offline">
         <WifiOff size={11} strokeWidth={2.4} /> {!compact && 'Offline'}
       </div>
     );
   }
   if (syncStatus === 'syncing') {
     return (
-      <div className={base + ' border-[#E8B86D]/25 bg-[#E8B86D]/10 text-[#E8B86D]'} title="Syncing">
+      <div className="y-sync y-sync-ice" title="Syncing">
         <RefreshCw size={11} className="animate-spin" strokeWidth={2.4} /> {!compact && 'Syncing'}
       </div>
     );
   }
   if (syncStatus === 'synced') {
     return (
-      <div className={base + ' border-[#8FBC8F]/25 bg-[#8FBC8F]/10 text-[#8FBC8F]'} title="Synced">
+      <div className="y-sync y-sync-sage" title="Synced">
         <CheckCircle2 size={11} strokeWidth={2.4} /> {!compact && 'Synced'}
       </div>
     );
   }
   if (syncStatus === 'error') {
     return (
-      <div className={base + ' border-[#E07A5F]/25 bg-[#E07A5F]/10 text-[#E07A5F]'} title="Sync error">
+      <div className="y-sync y-sync-clay" title="Sync error">
         <AlertCircle size={11} strokeWidth={2.4} /> {!compact && 'Error'}
       </div>
     );
   }
   return (
-    <div className={base + ' border-[rgba(255,236,200,0.08)] bg-white/[0.03] text-[#8A8478]'} title="Online">
+    <div className="y-sync" title="Online">
       <Cloud size={11} strokeWidth={2.4} /> {!compact && 'Online'}
     </div>
   );
@@ -80,7 +79,6 @@ export default function Layout({ children }: { children: ReactNode }) {
   const shell = useShell();
   const [expanded, setExpanded] = useState(false);
 
-  // Wide landscape: open by default. Tablet (incl. 3:2 portrait): icon rail until opened.
   useEffect(() => {
     if (shell === 'desktop') setExpanded(true);
     else setExpanded(false);
@@ -93,19 +91,19 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className={`y-shell ${shell === 'phone' ? 'is-phone' : expanded ? 'is-expanded' : 'is-rail'}`}>
       {showSide && (
         <aside className="y-sidebar" aria-label="Main">
-          <div className={`flex items-center gap-3 px-3 pt-6 pb-4 ${rail ? 'justify-center' : 'px-5'}`}>
+          <div className={`flex items-center gap-3 px-1 pt-2 pb-4 ${rail ? 'justify-center' : 'px-2'}`}>
             <div className="y-mark h-11 w-11 text-lg shrink-0">Y</div>
             {!rail && (
-              <div className="min-w-0 y-brand-text">
-                <div className="y-serif text-[15px] font-bold tracking-[0.14em] text-[#E8B86D]">YOURS</div>
-                <div className="text-[10.5px] text-[#6B6560] truncate mt-0.5">
-                  {profile?.name ? `${profile.name} · CA ${profile.ca_level}` : 'Personal Life OS'}
+              <div className="min-w-0">
+                <div className="y-wordmark text-[1.15rem]">Yours</div>
+                <div className="text-[11px] text-[#8B9BB8] truncate mt-0.5">
+                  {profile?.name ? `${profile.name} · CA ${profile.ca_level}` : 'Personal life OS'}
                 </div>
               </div>
             )}
           </div>
 
-          <nav className="flex-1 px-2 space-y-0.5 overflow-y-auto">
+          <nav className="flex-1 min-h-0 px-0.5 space-y-0.5 overflow-y-auto">
             {!rail && <p className="y-section-label px-3 mb-2 mt-1">Navigate</p>}
             {NAV_ITEMS.map(item => {
               const Icon = item.icon;
@@ -117,17 +115,17 @@ export default function Layout({ children }: { children: ReactNode }) {
                   title={item.label}
                   className={`y-nav-item ${active ? 'y-nav-item-active' : ''} ${rail ? 'y-nav-item-rail' : ''}`}
                 >
-                  <Icon size={20} strokeWidth={active ? 2.25 : 1.75} />
-                  {!rail && <span className="y-nav-label">{item.label}</span>}
+                  <Icon size={20} strokeWidth={active ? 2.15 : 1.7} />
+                  {!rail && <span>{item.label}</span>}
                 </button>
               );
             })}
           </nav>
 
-          <div className={`px-3 py-4 border-t border-[rgba(255,236,200,0.05)] space-y-3 ${rail ? 'items-center flex flex-col' : ''}`}>
+          <div className={`px-1 pt-3 mt-2 space-y-3 border-t border-white/10 ${rail ? 'items-center flex flex-col' : ''}`}>
             <SyncBadge compact={rail} />
             {!rail && (
-              <p className="y-sidebar-note text-[11px] leading-relaxed text-[#5C574F] px-1">
+              <p className="text-[11px] leading-relaxed text-[#6E82A4] px-1">
                 Quiet focus. Steady progress.
               </p>
             )}
@@ -148,10 +146,10 @@ export default function Layout({ children }: { children: ReactNode }) {
       <main className="y-main">
         <header className="y-topbar">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="y-mark h-8 w-8 text-sm shrink-0">Y</div>
+            <div className="y-mark h-8 w-8 text-sm shrink-0 rounded-xl">Y</div>
             <div className="min-w-0">
-              <div className="y-serif text-xs font-bold tracking-[0.12em] text-[#E8B86D]">YOURS</div>
-              {profile?.name && <div className="text-[10px] text-[#6B6560] truncate">{profile.name}</div>}
+              <div className="y-wordmark text-sm">Yours</div>
+              {profile?.name && <div className="text-[10px] text-[#6E82A4] truncate">{profile.name}</div>}
             </div>
           </div>
           <SyncBadge />
@@ -169,14 +167,14 @@ export default function Layout({ children }: { children: ReactNode }) {
           </button>
         )}
 
-        <div className="y-content y-in">
+        <div className="y-content">
           {children}
         </div>
       </main>
 
       {shell === 'phone' && (
         <nav className="y-dock" aria-label="Main">
-          <div className="flex items-stretch px-1.5">
+          <div className="flex items-stretch">
             {NAV_ITEMS.map(item => {
               const Icon = item.icon;
               const active = activePage === item.page;
@@ -186,7 +184,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                   onClick={() => setActivePage(item.page)}
                   className={`y-dock-item ${active ? 'y-dock-item-active' : ''}`}
                 >
-                  <Icon size={20} strokeWidth={active ? 2.3 : 1.7} />
+                  <Icon size={20} strokeWidth={active ? 2.2 : 1.7} />
                   <span className="text-[10px] font-semibold tracking-wide">{item.short}</span>
                 </button>
               );

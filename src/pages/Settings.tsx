@@ -8,7 +8,7 @@ import type { Profile, Exam, MockScore, CALevel } from '../lib/types';
 import { formatDate, daysUntil, todayISO } from '../lib/utils';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
-import { User, Calendar, Lock, DollarSign, Timer, Bell, RefreshCw, Download, Info, Plus, Edit2, Trash2, Check, AlertCircle, Award } from 'lucide-react';
+import { User, Calendar, Lock, DollarSign, Timer, Bell, RefreshCw, Download, Info, Plus, Edit2, Trash2, Check, AlertCircle, Award, Sun, Moon, Palette } from 'lucide-react';
 
 const CURRENCIES = [
   { code: 'NPR', symbol: 'रू' },
@@ -38,7 +38,7 @@ const SECTIONS = [
 ];
 
 export default function Settings() {
-  const { profile, refreshProfile, refreshAll, online, syncStatus, forceSync } = useApp();
+  const { profile, refreshProfile, refreshAll, online, syncStatus, forceSync, theme, setTheme } = useApp();
   const [exams, setExams] = useState<Exam[]>([]);
   const [examModal, setExamModal] = useState(false);
   const [editingExam, setEditingExam] = useState<Exam | null>(null);
@@ -246,20 +246,56 @@ export default function Settings() {
     <div className="space-y-6">
       <div>
         <h1 className="y-page-title">Settings</h1>
-        <p className="text-sm text-[#F7F1E7]0 mt-1">Customize YOURS to fit your life</p>
+        <p className="text-sm text-[#8B9BB8] mt-1">Customize YOURS to fit your life</p>
       </div>
 
-      {savedMsg && <div className="fixed top-4 right-4 z-50 rounded-xl bg-[#8FBC8F] px-4 py-2 text-sm font-medium text-black">{savedMsg}</div>}
+      {/* Appearance — app-wide theme preference */}
+      <SettingsCard icon={<Palette size={18} />} title="Appearance">
+        <div className="mb-3">
+          <p className="text-sm font-medium text-[#F7FBFF]">Choose your atmosphere</p>
+          <p className="text-xs text-[#8B9BB8] mt-1">Switch between midnight glass and a bright ice-blue glass finish. Your choice is saved on this device.</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => setTheme('dark')}
+            aria-pressed={theme === 'dark'}
+            className={`y-theme-choice ${theme === 'dark' ? 'is-selected' : ''}`}
+          >
+            <span className="y-theme-preview y-theme-preview-dark" aria-hidden="true"><i /><i /><i /></span>
+            <span className="flex-1 text-left min-w-0">
+              <span className="block text-sm font-semibold">Midnight Blue</span>
+              <span className="block text-xs opacity-70 mt-0.5">Dark liquid glass</span>
+            </span>
+            <span className="y-theme-choice-icon">{theme === 'dark' ? <Check size={16} /> : <Moon size={16} />}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTheme('light')}
+            aria-pressed={theme === 'light'}
+            className={`y-theme-choice ${theme === 'light' ? 'is-selected' : ''}`}
+          >
+            <span className="y-theme-preview y-theme-preview-light" aria-hidden="true"><i /><i /><i /></span>
+            <span className="flex-1 text-left min-w-0">
+              <span className="block text-sm font-semibold">Pearl Ice</span>
+              <span className="block text-xs opacity-70 mt-0.5">Light blue liquid glass</span>
+            </span>
+            <span className="y-theme-choice-icon">{theme === 'light' ? <Check size={16} /> : <Sun size={16} />}</span>
+          </button>
+        </div>
+      </SettingsCard>
+
+      {savedMsg && <div className="fixed top-4 right-4 z-50 rounded-xl bg-[#7DDFC3] px-4 py-2 text-sm font-medium text-black">{savedMsg}</div>}
 
       {/* Profile */}
       <SettingsCard icon={<User size={18} />} title="Profile">
         <div className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs text-[#F7F1E7]0">Name</label>
-            <input value={profile.name} onChange={e => updateProfile({ name: e.target.value })} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1 block text-xs text-[#8B9BB8]">Name</label>
+            <input value={profile.name} onChange={e => updateProfile({ name: e.target.value })} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-[#F7F1E7]0">CA Level</label>
+            <label className="mb-1 block text-xs text-[#8B9BB8]">CA Level</label>
             <div className="grid grid-cols-3 gap-2">
               {(['Foundation','Intermediate','Final'] as CALevel[]).map(l => {
                 const levelIdx = (['Foundation','Intermediate','Final'] as CALevel[]).indexOf(l);
@@ -276,12 +312,12 @@ export default function Settings() {
                     disabled={isLocked}
                     className={`rounded-xl border px-3 py-2 text-sm font-medium flex items-center justify-center gap-1.5 ${
                       profile.ca_level === l
-                        ? 'border-[#E8B86D] bg-[#E8B86D]/10 text-[#E8B86D]'
+                        ? 'border-[#A8DFFF] bg-[#A8DFFF]/10 text-[#A8DFFF]'
                         : isLocked
-                        ? 'border-[rgba(255,236,200,0.07)] text-[#6B6560] cursor-not-allowed'
+                        ? 'border-[rgba(210,230,255,0.07)] text-[#6E82A4] cursor-not-allowed'
                         : isPast
-                        ? 'border-[#8FBC8F]/30 text-[#8FBC8F]'
-                        : 'border-[rgba(255,236,200,0.1)] text-[#A8A29A] hover:border-[#4A453C]'
+                        ? 'border-[#7DDFC3]/30 text-[#7DDFC3]'
+                        : 'border-[rgba(210,230,255,0.1)] text-[#9AADC8] hover:border-[#31445F]'
                     }`}
                   >
                     {isLocked && <Lock size={12} />}
@@ -291,7 +327,7 @@ export default function Settings() {
                 );
               })}
             </div>
-            <p className="text-[10px] text-[#6B6560] mt-1">
+            <p className="text-[10px] text-[#6E82A4] mt-1">
               {profile.ca_level === 'Final'
                 ? 'You are at the final level — CA Final. All the best! 🎯'
                 : 'Complete all chapters in your current level to unlock the next. Switching preserves all data — papers are filtered by level.'}
@@ -302,25 +338,25 @@ export default function Settings() {
 
       {/* Official exam dates — Home countdown */}
       <SettingsCard icon={<Calendar size={18} />} title="Official Exam Dates">
-        <p className="text-xs text-[#8A8478] mb-3">Shown as countdown on Home. Syncs with Supabase.</p>
+        <p className="text-xs text-[#8B9BB8] mb-3">Shown as countdown on Home. Syncs with Supabase.</p>
         <div className="space-y-2">
           {exams.length === 0 ? (
-            <p className="text-sm text-[#6B6560] py-1">No exam dates yet.</p>
+            <p className="text-sm text-[#6E82A4] py-1">No exam dates yet.</p>
           ) : (
             exams.map(ex => (
               <div key={ex.id} className="flex items-center gap-3 rounded-lg bg-black/25 px-3 py-2">
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm text-[#EDE6DA]">{ex.name}</div>
-                  <div className="text-xs text-[#8A8478]">
+                  <div className="text-sm text-[#F7FBFF]">{ex.name}</div>
+                  <div className="text-xs text-[#8B9BB8]">
                     {formatDate(ex.date)} · {daysUntil(ex.date) >= 0 ? `${daysUntil(ex.date)} days left` : 'past'}
                   </div>
                 </div>
-                <button onClick={() => { setEditingExam(ex); setExamModal(true); }} className="text-[#8A8478] hover:text-[#D6CFC4]"><Edit2 size={14} /></button>
-                <button onClick={() => setDeleteExam(ex)} className="text-[#8A8478] hover:text-[#E07A5F]"><Trash2 size={14} /></button>
+                <button onClick={() => { setEditingExam(ex); setExamModal(true); }} className="text-[#8B9BB8] hover:text-[#E6EEF8]"><Edit2 size={14} /></button>
+                <button onClick={() => setDeleteExam(ex)} className="text-[#8B9BB8] hover:text-[#FF8A9A]"><Trash2 size={14} /></button>
               </div>
             ))
           )}
-          <button onClick={() => { setEditingExam(null); setExamModal(true); }} className="flex items-center gap-1.5 text-sm text-[#E8B86D] hover:underline pt-1">
+          <button onClick={() => { setEditingExam(null); setExamModal(true); }} className="flex items-center gap-1.5 text-sm text-[#A8DFFF] hover:underline pt-1">
             <Plus size={16} /> Add exam date
           </button>
         </div>
@@ -328,40 +364,40 @@ export default function Settings() {
 
       {/* Mock Score Log — same data as Planner → Plan */}
       <SettingsCard icon={<Award size={18} />} title="Mock Score Log">
-        <p className="text-xs text-[#8A8478] mb-3">Same log as Planner → Plan. Syncs to Supabase.</p>
+        <p className="text-xs text-[#8B9BB8] mb-3">Same log as Planner → Plan. Syncs to Supabase.</p>
         <div className="space-y-2">
           {mocks.length === 0 ? (
-            <p className="text-sm text-[#6B6560] py-1">No mocks logged yet.</p>
+            <p className="text-sm text-[#6E82A4] py-1">No mocks logged yet.</p>
           ) : (
             mocks.map(m => {
               const negCost = (m.wrong_guesses || 0) * 0.25;
               return (
-                <div key={m.id} className="rounded-xl border border-[rgba(255,236,200,0.07)] bg-black/25 px-3 py-2.5">
+                <div key={m.id} className="rounded-xl border border-[rgba(210,230,255,0.07)] bg-black/25 px-3 py-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-sm font-medium text-[#EDE6DA]">{m.paper}</div>
-                      <div className="text-[10px] text-[#8A8478]">{formatDate(m.date)}</div>
+                      <div className="text-sm font-medium text-[#F7FBFF]">{m.paper}</div>
+                      <div className="text-[10px] text-[#8B9BB8]">{formatDate(m.date)}</div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="text-lg font-bold text-[#E8B86D]">{m.score}<span className="text-xs text-[#8A8478]">/{m.max_score}</span></div>
+                      <div className="text-lg font-bold text-[#A8DFFF]">{m.score}<span className="text-xs text-[#8B9BB8]">/{m.max_score}</span></div>
                       <div className="flex items-center justify-end gap-2 mt-0.5">
-                        <button onClick={() => { setEditingMock(m); setMockModal(true); }} className="text-[#8A8478] hover:text-[#D6CFC4]"><Edit2 size={12} /></button>
-                        <button onClick={() => setDeleteMock(m)} className="text-[#6B6560] hover:text-[#E07A5F]"><Trash2 size={12} /></button>
+                        <button onClick={() => { setEditingMock(m); setMockModal(true); }} className="text-[#8B9BB8] hover:text-[#E6EEF8]"><Edit2 size={12} /></button>
+                        <button onClick={() => setDeleteMock(m)} className="text-[#6E82A4] hover:text-[#FF8A9A]"><Trash2 size={12} /></button>
                       </div>
                     </div>
                   </div>
-                  <div className="mt-1.5 flex flex-wrap gap-2 text-[10px] text-[#8A8478]">
+                  <div className="mt-1.5 flex flex-wrap gap-2 text-[10px] text-[#8B9BB8]">
                     <span>Confident: {m.confident_attempts}</span>
                     <span>Guessed: {m.guessed_attempts}</span>
                     <span>Wrong guesses: {m.wrong_guesses}</span>
-                    {m.wrong_guesses > 0 && <span className="text-[#E07A5F]">−{negCost} marks risk</span>}
+                    {m.wrong_guesses > 0 && <span className="text-[#FF8A9A]">−{negCost} marks risk</span>}
                   </div>
-                  {m.notes && <p className="mt-1 text-[11px] text-[#A8A29A]">{m.notes}</p>}
+                  {m.notes && <p className="mt-1 text-[11px] text-[#9AADC8]">{m.notes}</p>}
                 </div>
               );
             })
           )}
-          <button onClick={() => { setEditingMock(null); setMockModal(true); }} className="flex items-center gap-1.5 text-sm text-[#E8B86D] hover:underline pt-1">
+          <button onClick={() => { setEditingMock(null); setMockModal(true); }} className="flex items-center gap-1.5 text-sm text-[#A8DFFF] hover:underline pt-1">
             <Plus size={16} /> Log mock
           </button>
         </div>
@@ -372,13 +408,13 @@ export default function Settings() {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-sm text-[#EDE6DA]">PIN Lock</div>
-              <div className="text-xs text-[#F7F1E7]0">Require PIN to open the app</div>
+              <div className="text-sm text-[#F7FBFF]">PIN Lock</div>
+              <div className="text-xs text-[#8B9BB8]">Require PIN to open the app</div>
             </div>
             <Toggle on={profile.pin_enabled} onToggle={() => updateProfile({ pin_enabled: !profile.pin_enabled, pin: !profile.pin_enabled ? profile.pin || '0000' : profile.pin })} />
           </div>
           {profile.pin_enabled && (
-            <button onClick={() => setPinChange(true)} className="text-sm text-[#E8B86D] hover:underline">Change PIN</button>
+            <button onClick={() => setPinChange(true)} className="text-sm text-[#A8DFFF] hover:underline">Change PIN</button>
           )}
         </div>
       </SettingsCard>
@@ -387,32 +423,32 @@ export default function Settings() {
       <SettingsCard icon={<DollarSign size={18} />} title="Currency">
         <div className="grid grid-cols-3 gap-2">
           {CURRENCIES.map(c => (
-            <button key={c.code} onClick={() => updateProfile({ currency_code: c.code, currency_symbol: c.symbol })} className={`rounded-xl border px-3 py-2 text-sm font-medium ${profile.currency_code === c.code ? 'border-[#E8B86D] bg-[#E8B86D]/10 text-[#E8B86D]' : 'border-[rgba(255,236,200,0.1)] text-[#A8A29A]'}`}>
+            <button key={c.code} onClick={() => updateProfile({ currency_code: c.code, currency_symbol: c.symbol })} className={`rounded-xl border px-3 py-2 text-sm font-medium ${profile.currency_code === c.code ? 'border-[#A8DFFF] bg-[#A8DFFF]/10 text-[#A8DFFF]' : 'border-[rgba(210,230,255,0.1)] text-[#9AADC8]'}`}>
               <span className="text-base">{c.symbol}</span> {c.code}
             </button>
           ))}
         </div>
-        <p className="text-[10px] text-[#6B6560] mt-2">Display-only change. Existing transactions keep their original amounts.</p>
+        <p className="text-[10px] text-[#6E82A4] mt-2">Display-only change. Existing transactions keep their original amounts.</p>
       </SettingsCard>
 
       {/* Focus Timer */}
       <SettingsCard icon={<Timer size={18} />} title="Focus Timer Durations">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1 block text-xs text-[#F7F1E7]0">Pomodoro (min)</label>
-            <input type="number" value={profile.focus_pomodoro} onChange={e => updateProfile({ focus_pomodoro: +e.target.value })} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1 block text-xs text-[#8B9BB8]">Pomodoro (min)</label>
+            <input type="number" value={profile.focus_pomodoro} onChange={e => updateProfile({ focus_pomodoro: +e.target.value })} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-[#F7F1E7]0">Short Break (min)</label>
-            <input type="number" value={profile.focus_short_break} onChange={e => updateProfile({ focus_short_break: +e.target.value })} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1 block text-xs text-[#8B9BB8]">Short Break (min)</label>
+            <input type="number" value={profile.focus_short_break} onChange={e => updateProfile({ focus_short_break: +e.target.value })} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-[#F7F1E7]0">Long Break (min)</label>
-            <input type="number" value={profile.focus_long_break} onChange={e => updateProfile({ focus_long_break: +e.target.value })} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1 block text-xs text-[#8B9BB8]">Long Break (min)</label>
+            <input type="number" value={profile.focus_long_break} onChange={e => updateProfile({ focus_long_break: +e.target.value })} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-[#F7F1E7]0">Daily Target (min)</label>
-            <input type="number" value={profile.focus_target} onChange={e => updateProfile({ focus_target: +e.target.value })} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1 block text-xs text-[#8B9BB8]">Daily Target (min)</label>
+            <input type="number" value={profile.focus_target} onChange={e => updateProfile({ focus_target: +e.target.value })} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
         </div>
       </SettingsCard>
@@ -428,8 +464,8 @@ export default function Settings() {
           ].map(n => (
             <div key={n.key} className="flex items-center justify-between">
               <div>
-                <div className="text-sm text-[#EDE6DA]">{n.label}</div>
-                <div className="text-xs text-[#F7F1E7]0">{n.desc}</div>
+                <div className="text-sm text-[#F7FBFF]">{n.label}</div>
+                <div className="text-xs text-[#8B9BB8]">{n.desc}</div>
               </div>
               <Toggle on={profile.notifications[n.key as keyof typeof profile.notifications]} onToggle={() => updateProfile({ notifications: { ...profile.notifications, [n.key]: !profile.notifications[n.key as keyof typeof profile.notifications] } })} />
             </div>
@@ -441,25 +477,25 @@ export default function Settings() {
       <SettingsCard icon={<RefreshCw size={18} />} title="Sync Status">
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-[#D6CFC4]">Connection</span>
-            <span className={`text-sm font-medium ${online ? 'text-[#8FBC8F]' : 'text-[#E07A5F]'}`}>{online ? 'Online' : 'Offline'}</span>
+            <span className="text-sm text-[#E6EEF8]">Connection</span>
+            <span className={`text-sm font-medium ${online ? 'text-[#7DDFC3]' : 'text-[#FF8A9A]'}`}>{online ? 'Online' : 'Offline'}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-sm text-[#D6CFC4]">Sync Status</span>
-            <span className={`text-sm font-medium capitalize ${syncStatus === 'error' ? 'text-[#E07A5F]' : syncStatus === 'synced' ? 'text-[#8FBC8F]' : 'text-[#A8A29A]'}`}>{syncStatus}</span>
+            <span className="text-sm text-[#E6EEF8]">Sync Status</span>
+            <span className={`text-sm font-medium capitalize ${syncStatus === 'error' ? 'text-[#FF8A9A]' : syncStatus === 'synced' ? 'text-[#7DDFC3]' : 'text-[#9AADC8]'}`}>{syncStatus}</span>
           </div>
           {syncStatus === 'error' && (
-            <div className="rounded-xl border border-[#E07A5F]/30 bg-[#E07A5F]/5 p-3">
+            <div className="rounded-xl border border-[#FF8A9A]/30 bg-[#FF8A9A]/5 p-3">
               <div className="flex items-start gap-2">
-                <AlertCircle size={16} className="text-[#E07A5F] mt-0.5 flex-shrink-0" />
-                <div className="text-xs text-[#A8A29A]">
-                  <p className="font-medium text-[#E07A5F] mb-1">Sync failed — run diagnostic below</p>
+                <AlertCircle size={16} className="text-[#FF8A9A] mt-0.5 flex-shrink-0" />
+                <div className="text-xs text-[#9AADC8]">
+                  <p className="font-medium text-[#FF8A9A] mb-1">Sync failed — run diagnostic below</p>
                   <p>Click "Run Diagnostic" to see the exact error and fix it.</p>
                 </div>
               </div>
             </div>
           )}
-          <button onClick={() => forceSync()} disabled={!online} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] py-2.5 text-sm font-medium text-[#D6CFC4] hover:bg-[#2A261F] disabled:opacity-40">
+          <button onClick={() => forceSync()} disabled={!online} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] py-2.5 text-sm font-medium text-[#E6EEF8] hover:bg-[#162033] disabled:opacity-40">
             Sync Now
           </button>
           <button
@@ -469,38 +505,38 @@ export default function Settings() {
               await forceSync();
             }}
             disabled={!online}
-            className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] py-2.5 text-sm font-medium text-[#A8A29A] hover:bg-[#2A261F] disabled:opacity-40"
+            className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] py-2.5 text-sm font-medium text-[#9AADC8] hover:bg-[#162033] disabled:opacity-40"
           >
             Re-upload all data to cloud
           </button>
-          <p className="text-[10px] text-[#6B6560]">
+          <p className="text-[10px] text-[#6E82A4]">
             Use on your main device once so every table (routines, diary, exams, mocks, day logs, finance, life notes) is on Supabase for other devices.
           </p>
-          <button onClick={runDiagnostic} disabled={diagRunning} className="w-full rounded-xl bg-[#2A261F] py-2.5 text-sm font-medium text-[#D6CFC4] hover:bg-zinc-700 disabled:opacity-40">
+          <button onClick={runDiagnostic} disabled={diagRunning} className="w-full rounded-xl bg-[#162033] py-2.5 text-sm font-medium text-[#E6EEF8] hover:bg-zinc-700 disabled:opacity-40">
             {diagRunning ? 'Running...' : 'Run Diagnostic'}
           </button>
           {diagResult && (
-            <pre className="mt-2 rounded-xl border border-[rgba(255,236,200,0.07)] bg-[#0F0E0C] p-3 text-[11px] text-[#A8A29A] whitespace-pre-wrap overflow-x-auto max-h-64 overflow-y-auto">{diagResult}</pre>
+            <pre className="mt-2 rounded-xl border border-[rgba(210,230,255,0.07)] bg-[#080B12] p-3 text-[11px] text-[#9AADC8] whitespace-pre-wrap overflow-x-auto max-h-64 overflow-y-auto">{diagResult}</pre>
           )}
         </div>
       </SettingsCard>
 
       {/* Export */}
       <SettingsCard icon={<Download size={18} />} title="Data Export">
-        <p className="text-xs text-[#F7F1E7]0 mb-3">Export selected sections as a single JSON file.</p>
-        <button onClick={() => { setExportSections(Object.fromEntries(SECTIONS.map(s => [s.key, true]))); setExportModal(true); }} className="w-full rounded-xl bg-[#E8B86D] py-2.5 text-sm font-semibold text-black hover:bg-[#F0C98A]">
+        <p className="text-xs text-[#8B9BB8] mb-3">Export selected sections as a single JSON file.</p>
+        <button onClick={() => { setExportSections(Object.fromEntries(SECTIONS.map(s => [s.key, true]))); setExportModal(true); }} className="w-full rounded-xl bg-[#A8DFFF] py-2.5 text-sm font-semibold text-black hover:bg-[#C9ECFF]">
           Export Data
         </button>
       </SettingsCard>
 
       {/* About */}
       <SettingsCard icon={<Info size={18} />} title="About">
-        <div className="space-y-1 text-sm text-[#A8A29A]">
-          <div className="flex justify-between"><span>App</span><span className="text-[#D6CFC4]">YOURS — Personal Life OS</span></div>
-          <div className="flex justify-between"><span>Built for</span><span className="text-[#D6CFC4]">Supreme Uprety</span></div>
-          <div className="flex justify-between"><span>Version</span><span className="text-[#D6CFC4]">1.0.0</span></div>
-          <div className="flex justify-between"><span>Storage</span><span className="text-[#D6CFC4]">IndexedDB + Supabase</span></div>
-          <p className="text-xs text-[#6B6560] pt-2 border-t border-[rgba(255,236,200,0.07)] mt-2">One app, one life, no excuses.</p>
+        <div className="space-y-1 text-sm text-[#9AADC8]">
+          <div className="flex justify-between"><span>App</span><span className="text-[#E6EEF8]">YOURS — Personal Life OS</span></div>
+          <div className="flex justify-between"><span>Built for</span><span className="text-[#E6EEF8]">Supreme Uprety</span></div>
+          <div className="flex justify-between"><span>Version</span><span className="text-[#E6EEF8]">1.0.0</span></div>
+          <div className="flex justify-between"><span>Storage</span><span className="text-[#E6EEF8]">IndexedDB + Supabase</span></div>
+          <p className="text-xs text-[#6E82A4] pt-2 border-t border-[rgba(210,230,255,0.07)] mt-2">One app, one life, no excuses.</p>
         </div>
       </SettingsCard>
 
@@ -526,8 +562,8 @@ export default function Settings() {
       {pinChange && (
         <Modal open={pinChange} onClose={() => setPinChange(false)} title="Change PIN" maxWidth="max-w-sm">
           <div className="space-y-4">
-            <input type="tel" maxLength={4} value={newPin} onChange={e => setNewPin(e.target.value.replace(/\D/g, ''))} placeholder="New 4-digit PIN" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-3 text-center text-2xl tracking-[0.5em] text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
-            <button onClick={handlePinChange} disabled={newPin.length !== 4} className="w-full rounded-xl bg-[#E8B86D] py-2.5 text-sm font-semibold text-black hover:bg-[#F0C98A] disabled:opacity-40">Update PIN</button>
+            <input type="tel" maxLength={4} value={newPin} onChange={e => setNewPin(e.target.value.replace(/\D/g, ''))} placeholder="New 4-digit PIN" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-3 text-center text-2xl tracking-[0.5em] text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
+            <button onClick={handlePinChange} disabled={newPin.length !== 4} className="w-full rounded-xl bg-[#A8DFFF] py-2.5 text-sm font-semibold text-black hover:bg-[#C9ECFF] disabled:opacity-40">Update PIN</button>
           </div>
         </Modal>
       )}
@@ -536,17 +572,17 @@ export default function Settings() {
       {exportModal && (
         <Modal open={exportModal} onClose={() => setExportModal(false)} title="Export Data" maxWidth="max-w-md">
           <div className="space-y-3">
-            <p className="text-sm text-[#A8A29A]">Select sections to export:</p>
+            <p className="text-sm text-[#9AADC8]">Select sections to export:</p>
             <div className="space-y-2 max-h-64 overflow-y-auto">
               {SECTIONS.map(s => (
                 <label key={s.key} className="flex items-center gap-3 rounded-lg bg-black/25 px-3 py-2 cursor-pointer">
-                  <input type="checkbox" checked={exportSections[s.key] || false} onChange={e => setExportSections(prev => ({ ...prev, [s.key]: e.target.checked }))} className="accent-[#E8B86D]" />
-                  <span className="text-sm text-[#D6CFC4]">{s.label}</span>
+                  <input type="checkbox" checked={exportSections[s.key] || false} onChange={e => setExportSections(prev => ({ ...prev, [s.key]: e.target.checked }))} className="accent-[#A8DFFF]" />
+                  <span className="text-sm text-[#E6EEF8]">{s.label}</span>
                 </label>
               ))}
             </div>
-            {exportResult && <p className="text-sm text-[#8FBC8F] flex items-center gap-1"><Check size={16} /> {exportResult}</p>}
-            <button onClick={handleExport} className="w-full rounded-xl bg-[#E8B86D] py-2.5 text-sm font-semibold text-black hover:bg-[#F0C98A]">Download JSON</button>
+            {exportResult && <p className="text-sm text-[#7DDFC3] flex items-center gap-1"><Check size={16} /> {exportResult}</p>}
+            <button onClick={handleExport} className="w-full rounded-xl bg-[#A8DFFF] py-2.5 text-sm font-semibold text-black hover:bg-[#C9ECFF]">Download JSON</button>
           </div>
         </Modal>
       )}
@@ -561,8 +597,8 @@ function SettingsCard({ icon, title, children }: { icon: React.ReactNode; title:
   return (
     <div className="y-panel p-5">
       <div className="flex items-center gap-2 mb-4">
-        <span className="text-[#E8B86D]">{icon}</span>
-        <h3 className="text-sm font-semibold text-[#EDE6DA]">{title}</h3>
+        <span className="text-[#A8DFFF]">{icon}</span>
+        <h3 className="text-sm font-semibold text-[#F7FBFF]">{title}</h3>
       </div>
       {children}
     </div>
@@ -571,7 +607,7 @@ function SettingsCard({ icon, title, children }: { icon: React.ReactNode; title:
 
 function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
-    <button onClick={onToggle} className={`relative h-6 w-11 rounded-full transition-colors ${on ? 'bg-[#E8B86D]' : 'bg-zinc-700'}`}>
+    <button onClick={onToggle} className={`relative h-6 w-11 rounded-full transition-colors ${on ? 'bg-[#A8DFFF]' : 'bg-zinc-700'}`}>
       <div className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${on ? 'translate-x-5' : 'translate-x-0.5'}`} />
     </button>
   );
@@ -597,14 +633,14 @@ function ExamDateModal({ open, editing, onClose, onSave }: {
     <Modal open={open} onClose={onClose} title={editing ? 'Edit Exam Date' : 'Add Exam Date'} maxWidth="max-w-sm">
       <div className="space-y-4">
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Exam name</label>
-          <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. CA Foundation Jan 2027" className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Exam name</label>
+          <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. CA Foundation Jan 2027" className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#D6CFC4]">Date</label>
-          <input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-4 py-2.5 text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+          <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">Date</label>
+          <input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-4 py-2.5 text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
         </div>
-        <p className="text-xs text-[#8A8478]">Used for Home countdown. Mock scores are logged separately below.</p>
+        <p className="text-xs text-[#8B9BB8]">Used for Home countdown. Mock scores are logged separately below.</p>
         <button onClick={() => name.trim() && date && onSave(name.trim(), date)} disabled={!name.trim() || !date} className="y-btn y-btn-primary w-full disabled:opacity-40">
           {editing ? 'Save' : 'Add date'}
         </button>
@@ -652,42 +688,42 @@ function SettingsMockModal({ open, editing, onClose, onSave }: {
     <Modal open={open} onClose={onClose} title={editing ? 'Edit Mock Score' : 'Log Mock Score'}>
       <div className="space-y-3">
         <div>
-          <label className="mb-1 block text-xs font-medium text-[#A8A29A]">Date</label>
-          <input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2.5 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+          <label className="mb-1 block text-xs font-medium text-[#9AADC8]">Date</label>
+          <input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2.5 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-[#A8A29A]">Paper</label>
-          <select value={paper} onChange={e => setPaper(e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2.5 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]">
+          <label className="mb-1 block text-xs font-medium text-[#9AADC8]">Paper</label>
+          <select value={paper} onChange={e => setPaper(e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2.5 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]">
             {papers.map(p => <option key={p} value={p}>{p}</option>)}
           </select>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#A8A29A]">Score</label>
-            <input type="number" value={score} onChange={e => setScore(+e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2.5 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1 block text-xs font-medium text-[#9AADC8]">Score</label>
+            <input type="number" value={score} onChange={e => setScore(+e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2.5 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#A8A29A]">Max</label>
-            <input type="number" value={maxScore} onChange={e => setMaxScore(+e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2.5 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1 block text-xs font-medium text-[#9AADC8]">Max</label>
+            <input type="number" value={maxScore} onChange={e => setMaxScore(+e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2.5 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
         </div>
         <div className="grid grid-cols-3 gap-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#A8A29A]">Confident</label>
-            <input type="number" value={confident} onChange={e => setConfident(+e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-2 py-2 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1 block text-xs font-medium text-[#9AADC8]">Confident</label>
+            <input type="number" value={confident} onChange={e => setConfident(+e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-2 py-2 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#A8A29A]">Guessed</label>
-            <input type="number" value={guessed} onChange={e => setGuessed(+e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-2 py-2 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1 block text-xs font-medium text-[#9AADC8]">Guessed</label>
+            <input type="number" value={guessed} onChange={e => setGuessed(+e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-2 py-2 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#A8A29A]">Wrong guess</label>
-            <input type="number" value={wrong} onChange={e => setWrong(+e.target.value)} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-2 py-2 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D]" />
+            <label className="mb-1 block text-xs font-medium text-[#9AADC8]">Wrong guess</label>
+            <input type="number" value={wrong} onChange={e => setWrong(+e.target.value)} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-2 py-2 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]" />
           </div>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-[#A8A29A]">Notes</label>
-          <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} className="w-full rounded-xl border border-[rgba(255,236,200,0.1)] bg-[#0F0E0C] px-3 py-2 text-sm text-[#F5F0E8] outline-none focus:border-[#E8B86D] resize-none" />
+          <label className="mb-1 block text-xs font-medium text-[#9AADC8]">Notes</label>
+          <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF] resize-none" />
         </div>
         <button
           onClick={() => onSave({ date, paper, score, max_score: maxScore, confident_attempts: confident, guessed_attempts: guessed, wrong_guesses: wrong, notes })}
