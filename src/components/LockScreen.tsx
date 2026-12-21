@@ -26,8 +26,11 @@ export default function LockScreen() {
 
   const handleKey = (key: string) => {
     if (unlocking) return;
+    if (key === 'del') {
+      setPin(p => p.slice(0, -1));
+      return;
+    }
     if (pin.length < 4 && !error) setPin(p => p + key);
-    if (key === 'del') setPin(p => p.slice(0, -1));
   };
 
   return (
