@@ -68,6 +68,7 @@ interface AppContextType {
   activePage: PageName;
   refreshKey: number;
   setActivePage: (p: PageName) => void;
+  registerBackHandler: (handler: (() => boolean) | null) => void;
   setLocked: (v: boolean) => void;
   unlockAndSync: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -87,7 +88,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [needsSetup, setNeedsSetup] = useState(false);
   const [online, setOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   const [syncStatus, setSyncStatus] = useState('idle');
-  const [activePage, setActivePage] = useState<PageName>('home');
+  const [activePage, setActivePageState] = useState<PageName>('home');
+  const backHandler = useRef<(() => boolean) | null>(null);
+  const pageHistory = useRef<PageName[]>([]);
+  const setActivePage = useCallback((next: PageName) => {
+    setActivePageState(current => {
+      if (current !== next) pageHistory.current.push(current);
+      return next;
+    });
+  }, []);
+  const registerBackHandler = useCallback((handler: (() => boolean) | null) => { backHandler.current = handler; }, []);
+
+  useEffect(() => {
+    const pushGuard = () => window.history.pushState({ yoursBackGuard: true }, '');
+    pushGuard();
+    const onPopState = () => {
+      if (backHandler.current?.()) { pushGuard(); return; }
+      const previous = pageHistory.current.pop();
+      if (previous) setActivePageState(previous);
+      else if (activePage !== 'home') setActivePageState('home');
+      pushGuard();
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [activePage]);
   const [refreshKey, setRefreshKey] = useState(0);
   const [theme, setTheme] = useState<AppTheme>(getInitialTheme);
   useEffect(() => {
@@ -247,7 +271,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return (
     <AppContext.Provider value={{
       profile, loading, locked, needsSetup, online, syncStatus,
-      activePage, refreshKey, setActivePage, setLocked, unlockAndSync,
+      activePage, refreshKey, setActivePage, registerBackHandler, setLocked, unlockAndSync,
       refreshProfile, refreshAll, completeSetup, forceSync, theme, setTheme,
     }}>
       {children}
