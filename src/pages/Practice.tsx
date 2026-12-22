@@ -46,6 +46,7 @@ export default function Practice() {
   const [important,setImportant]=useState<string[]>(()=>readIds('yours_practice_important_v2'));
   const [mistakes,setMistakes]=useState<string[]>(()=>readIds(MISTAKES_KEY));
   const [questionSeconds,setQuestionSeconds]=useState(0);
+  const [questionTimes,setQuestionTimes]=useState<Record<string,number>>({});
   const [examSeconds,setExamSeconds]=useState(0);
   const [practiceSeconds,setPracticeSeconds]=useState(0);
   const [saving,setSaving]=useState(false);
@@ -81,7 +82,7 @@ export default function Practice() {
     const pool=mode==='saved'?currentPool:mode==='chapter'?bankForPaper.filter(q=>q.chapter===chapterName):bankForPaper;
     const ordered=mode==='mock'?(mockSource==='past'?shuffle(pool):shuffle(pool)):pool;
     if(!ordered.length)return;
-    setQuestions(ordered);setAnswers({});setChecked({});setFlags([]);setIndex(0);setQuestionSeconds(0);setPracticeSeconds(0);setExamSeconds(timeLimit);
+    setQuestions(ordered);setAnswers({});setChecked({});setFlags([]);setQuestionTimes({});setIndex(0);setQuestionSeconds(0);setPracticeSeconds(0);setExamSeconds(timeLimit);
     setStartedAt(new Date().toISOString());setSubmitted(null);setScreen('exam');
   };
   const toggleId=(setter:React.Dispatch<React.SetStateAction<string[]>>,id:string)=>setter(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id]);
@@ -98,12 +99,12 @@ export default function Practice() {
     setChecked(prev=>({...prev,[question.id]:true}));
     if(answers[question.id]!==question.correct_option)setMistakes(prev=>prev.includes(question.id)?prev:[...prev,question.id]);
   };
-  const move=(next:number)=>{setIndex(Math.max(0,Math.min(questions.length-1,next)));setQuestionSeconds(0);};
+  const move=(next:number)=>{if(question)setQuestionTimes(prev=>({...prev,[question.id]:(prev[question.id]||0)+questionSeconds}));setIndex(Math.max(0,Math.min(questions.length-1,next)));setQuestionSeconds(0);};
   const finish=async()=>{
     if(!profile?.id||saving)return;
     setSaving(true);
     const now=new Date().toISOString();
-    const response:PracticeAnswer[]=questions.map(q=>({question_id:q.id,selected_option:answers[q.id]||null,is_correct:answers[q.id]?answers[q.id]===q.correct_option:null,time_spent_seconds:0,flagged:flags.includes(q.id)}));
+    const response:PracticeAnswer[]=questions.map(q=>({question_id:q.id,selected_option:answers[q.id]||null,is_correct:answers[q.id]?answers[q.id]===q.correct_option:null,time_spent_seconds:(questionTimes[q.id]||0)+(q.id===question?.id?questionSeconds:0),flagged:flags.includes(q.id)}));
     const right=response.filter(a=>a.is_correct).length,done=response.filter(a=>a.selected_option).length;
     const attempt=await addRecord<PracticeAttempt>('practice_attempts',{user_id:profile.id,mode:mode==='saved'?'chapter':mode,level,paper_id:paperId||null,chapter_id:null,question_count:questions.length,answers:response,score:right,correct_count:right,wrong_count:done-right,skipped_count:questions.length-done,duration_seconds:practiceSeconds,started_at:startedAt,submitted_at:now,created_at:now});
     setSubmitted(attempt);setScreen('result');setSaving(false);
