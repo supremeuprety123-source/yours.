@@ -1,3 +1,1 @@
-{
-  "$comment": "Env vars live in Vercel Dashboard → Settings → Environment Variables (never commit keys here). Required: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY — all pointing at project crukkzfwqnmsauvhyhdc."
-}
+{}
