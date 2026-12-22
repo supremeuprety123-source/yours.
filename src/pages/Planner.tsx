@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useApp } from '../contexts/AppContext';
 import { getAll, addRecord, updateRecord, removeRecord } from '../lib/store';
 import type { Routine, FocusSession, DiaryEntry, Chapter, DayLog } from '../lib/types';
-import RevisionPlanView from '../components/RevisionPlanView';
 import {
   DAILY_FIXED_SLOTS,
   DAILY_ROUTINE_TAG,
@@ -17,7 +16,7 @@ import EmptyState from '../components/EmptyState';
 import { Plus, Edit2, Trash2, Play, Pause, Square, Timer, Clock, Flame, TrendingUp, Calendar, Check, ChevronLeft, ChevronRight, Target, Milestone, CalendarX, XCircle } from 'lucide-react';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts';
 
-type ViewMode = 'day' | 'week' | 'month' | 'life' | 'plan';
+type ViewMode = 'day' | 'week' | 'month' | 'life';
 type TimerMode = 'stopwatch' | 'countdown' | 'pomodoro';
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -40,18 +39,6 @@ export default function Planner() {
   const [view, setView] = useState<ViewMode>('day');
   const viewHistory = useRef<ViewMode[]>([]);
   const changeView = (next: ViewMode) => setView(current => { if (current !== next) viewHistory.current.push(current); return next; });
-  useEffect(() => {
-    if (activePage !== 'planner') return;
-    registerBackHandler(() => {
-      if (logModal || routineModal || milestoneModal || deleteLog || deleteTarget) {
-        setLogModal(false); setRoutineModal(false); setMilestoneModal(false); setDeleteLog(null); setDeleteTarget(null); return true;
-      }
-      const previous = viewHistory.current.pop();
-      if (previous) { setView(previous); return true; }
-      return false;
-    });
-    return () => registerBackHandler(null);
-  }, [activePage, view, logModal, routineModal, milestoneModal, deleteLog, deleteTarget, registerBackHandler]);
   const [routines, setRoutines] = useState<Routine[]>([]);
   const [sessions, setSessions] = useState<FocusSession[]>([]);
   const [diary, setDiary] = useState<DiaryEntry[]>([]);
@@ -68,6 +55,19 @@ export default function Planner() {
   const [calendarDate, setCalendarDate] = useState(new Date());
   const [milestoneModal, setMilestoneModal] = useState(false);
   const [editingMilestone, setEditingMilestone] = useState<Routine | null>(null);
+  // Android-back (main): close Planner dialogs first, then go back a view. (Moved below state declarations — was TDZ build error.)
+  useEffect(() => {
+    if (activePage !== 'planner') return;
+    registerBackHandler(() => {
+      if (logModal || routineModal || milestoneModal || deleteLog || deleteTarget) {
+        setLogModal(false); setRoutineModal(false); setMilestoneModal(false); setDeleteLog(null); setDeleteTarget(null); return true;
+      }
+      const previous = viewHistory.current.pop();
+      if (previous) { setView(previous); return true; }
+      return false;
+    });
+    return () => registerBackHandler(null);
+  }, [activePage, view, logModal, routineModal, milestoneModal, deleteLog, deleteTarget, registerBackHandler]);
 
   const loadData = async () => {
     const [r, s, d, c, logs] = await Promise.all([
@@ -347,7 +347,7 @@ export default function Planner() {
       </div>
 
       <div className="y-tabs-scroll rounded-xl border border-[rgba(210,230,255,0.07)] bg-[#10182A]/90 p-1">
-        {(['day','week','month','life','plan'] as ViewMode[]).map(v => (
+        {(['day','week','month','life'] as ViewMode[]).map(v => (
           <button key={v} onClick={() => changeView(v)} className={`shrink-0 rounded-lg px-4 py-2 text-sm font-medium capitalize transition-colors ${view === v ? 'bg-[#A8DFFF] text-black' : 'text-[#9AADC8] hover:text-[#F7FBFF]'}`}>{v}</button>
         ))}
       </div>
@@ -428,7 +428,7 @@ export default function Planner() {
               <div className="text-lg font-bold text-[#A8DFFF]">{formatTime(todayFocusMin)}</div>
             </div>
             <div className="rounded-xl bg-black/25 px-3 py-2.5">
-              <div className="text-[10px] text-[#8B9BB8]">Plan done</div>
+              <div className="text-[10px] text-[#8B9BB8]">Routines done</div>
               <div className="text-lg font-bold text-[#E6EEF8]">{todayDone.length}/{todayRoutines.length}</div>
             </div>
           </div>
@@ -440,7 +440,7 @@ export default function Planner() {
               <span className="text-[#7DDFC3]">{formatTime(studyLoggedMin + todayFocusMin)}</span>
               {plannedStudyMin > 0 && (
                 <span className="ml-1">
-                  ({Math.round(((studyLoggedMin + todayFocusMin) / plannedStudyMin) * 100)}% of plan)
+                  ({Math.round(((studyLoggedMin + todayFocusMin) / plannedStudyMin) * 100)}% of routines)
                 </span>
               )}
             </div>
@@ -528,15 +528,6 @@ export default function Planner() {
           onEdit={(r: Routine) => { setEditingMilestone(r); setMilestoneModal(true); }} 
           onDelete={(r: Routine) => setDeleteTarget(r)} 
           onAdd={() => { setEditingMilestone(null); setMilestoneModal(true); }} 
-        />
-      )}
-
-      {/* Revision Plan View */}
-      {view === 'plan' && (
-        <RevisionPlanView
-          routines={routines}
-          chapters={chapters}
-          onRoutinesChanged={loadData}
         />
       )}
 

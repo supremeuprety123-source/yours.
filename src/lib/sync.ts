@@ -18,13 +18,49 @@ export const SYNC_TABLES: TableName[] = [
   'exams',
   'mock_scores',
   'day_logs',
-  'plan_blocks',
-  'timer_sessions',
-  'practice_attempts',
+'practice_attempts',
 ];
 
 /** Tables that may not exist yet on older Supabase projects */
-const OPTIONAL_TABLES = new Set<TableName>(['mock_scores', 'day_logs', 'plan_blocks', 'timer_sessions', 'practice_attempts']);
+const OPTIONAL_TABLES = new Set<TableName>(['mock_scores', 'day_logs', 'practice_attempts']);
+
+/**
+ * Columns that actually exist on each Supabase table.
+ * Local records always carry `updated_at` (added by store.addRecord/updateRecord)
+ * and sometimes `created_at`, but some cloud tables were created without those
+ * columns — PostgREST rejected the whole upsert, so exams/categories/focus
+ * sessions/revision history silently never synced (0 rows in cloud).
+ * Only these columns are ever sent to Supabase. Keep in sync with
+ * supabase-setup.sql — if you add a field in types.ts, add it here too.
+ */
+const TABLE_COLUMNS: Record<TableName, string[]> = {
+  profile: ['id', 'name', 'ca_level', 'pin_enabled', 'pin', 'currency_code', 'currency_symbol', 'focus_pomodoro', 'focus_short_break', 'focus_long_break', 'focus_target', 'notifications', 'created_at', 'updated_at'],
+  papers: ['id', 'number', 'name', 'level', 'group', 'created_at', 'updated_at'],
+  chapters: ['id', 'paper_id', 'name', 'difficulty', 'status', 'completion', 'time_spent', 'revision_count', 'last_revised', 'marks_obtained', 'marks_total', 'notes', 'sort_order', 'confidence', 'phase1_done', 'phase2_done', 'created_at', 'updated_at'],
+  lessons: ['id', 'chapter_id', 'name', 'completion', 'time_spent', 'notes', 'sort_order', 'created_at', 'updated_at'],
+  revision_history: ['id', 'chapter_id', 'revised_at', 'created_at', 'updated_at'],
+  routines: ['id', 'title', 'category', 'start_time', 'end_time', 'linked_subject', 'repeat_type', 'repeat_days', 'repeat_exceptions', 'repeat_until', 'completed_dates', 'date', 'notes', 'plan_tag', 'created_at', 'updated_at'],
+  focus_sessions: ['id', 'type', 'duration', 'subject', 'completed_at', 'created_at', 'updated_at'],
+  categories: ['id', 'name', 'type', 'budget', 'created_at', 'updated_at'],
+  transactions: ['id', 'type', 'amount', 'currency', 'category', 'description', 'date', 'from_to', 'payment_method', 'notes', 'created_at', 'updated_at'],
+  diary_entries: ['id', 'date', 'mood', 'mental_tags', 'performance_rating', 'journal_text', 'learned', 'planned', 'created_at', 'updated_at'],
+  life_notes: ['id', 'title', 'content', 'category', 'tags', 'pinned', 'created_at', 'updated_at'],
+  exams: ['id', 'name', 'date', 'marks_obtained', 'marks_total', 'created_at', 'updated_at'],
+  mock_scores: ['id', 'date', 'paper', 'score', 'max_score', 'confident_attempts', 'guessed_attempts', 'wrong_guesses', 'notes', 'created_at', 'updated_at'],
+  day_logs: ['id', 'date', 'title', 'category', 'start_time', 'end_time', 'duration_min', 'notes', 'created_at', 'updated_at'],
+  practice_attempts: ['id', 'user_id', 'mode', 'level', 'paper_id', 'chapter_id', 'question_count', 'answers', 'score', 'correct_count', 'wrong_count', 'skipped_count', 'duration_seconds', 'started_at', 'submitted_at', 'created_at', 'updated_at'],
+};
+
+/** Strip local-only / unknown fields so Supabase never rejects a whole batch over one bad column */
+function toCloudRow(table: TableName, rec: Record<string, unknown>): Record<string, unknown> {
+  const cols = TABLE_COLUMNS[table];
+  const row: Record<string, unknown> = {};
+  for (const col of cols) {
+    if (rec[col] !== undefined) row[col] = rec[col];
+  }
+  return row;
+}
+
 
 let syncTimer: ReturnType<typeof setTimeout> | null = null;
 let syncing = false;
@@ -57,7 +93,7 @@ export async function doSync() {
         const pending = await db.table(table).where('sync_status').equals('pending').toArray();
         if (pending.length === 0) continue;
 
-        const rows = pending.map(({ sync_status, ...rest }: any) => rest);
+        const rows = pending.map((rec: any) => toCloudRow(table, rec));
 
         const { error } = await supabase.from(table).upsert(rows, { onConflict: 'id' });
 

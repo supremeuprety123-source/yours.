@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
 import { db } from '../lib/db';
 import { pullFromCloud, setSyncCallback, fullSync } from '../lib/sync';
+import { ensureFoundationExamsJan2027 } from '../lib/examSeed';
 import type { Profile } from '../lib/types';
 
 export type PageName = 'home' | 'study' | 'practice' | 'planner' | 'finance' | 'diary' | 'settings';
@@ -223,6 +224,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         applyProfileState(profiles, { fromBoot: true });
         hasInitialized.current = true;
         setLoading(false);
+
+        // 3b) Official CA Foundation Jan 2027 exam dates (idempotent, syncs to Supabase)
+        if (profiles.length > 0) {
+          await ensureFoundationExamsJan2027();
+        }
 
         // 4) Background full sync — pull all tables then push any pending local rows
         if (navigator.onLine && profiles.length > 0) {

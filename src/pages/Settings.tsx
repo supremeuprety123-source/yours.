@@ -34,8 +34,6 @@ const SECTIONS = [
   { key: 'exams', label: 'Exam Dates' },
   { key: 'mock_scores', label: 'Mock Scores' },
   { key: 'day_logs', label: 'Day Logs' },
-  { key: 'plan_blocks', label: 'Plan Blocks' },
-  { key: 'timer_sessions', label: 'Timer Sessions' },
 ];
 
 export default function Settings() {
@@ -381,9 +379,9 @@ export default function Settings() {
         </div>
       </SettingsCard>
 
-      {/* Mock Score Log — same data as Planner → Plan */}
+      {/* Mock Score Log */}
       <SettingsCard icon={<Award size={18} />} title="Mock Score Log">
-        <p className="text-xs text-[#8B9BB8] mb-3">Same log as Planner → Plan. Syncs to Supabase.</p>
+        <p className="text-xs text-[#8B9BB8] mb-3">Syncs to Supabase.</p>
         <div className="space-y-2">
           {mocks.length === 0 ? (
             <p className="text-sm text-[#6E82A4] py-1">No mocks logged yet.</p>

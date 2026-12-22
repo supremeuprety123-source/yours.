@@ -6,7 +6,7 @@ const NAV_ITEMS: { page: PageName; label: string; short: string; icon: typeof Ho
   { page: 'home', label: 'Home', short: 'Home', icon: Home },
   { page: 'study', label: 'Study', short: 'Study', icon: BookOpen },
   { page: 'practice', label: 'Practice', short: 'Practice', icon: ClipboardCheck },
-  { page: 'planner', label: 'Planner', short: 'Plan', icon: CalendarClock },
+  { page: 'planner', label: 'Planner', short: 'Planner', icon: CalendarClock },
   { page: 'finance', label: 'Finance', short: 'Cash', icon: Wallet },
   { page: 'diary', label: 'Diary', short: 'Diary', icon: BookHeart },
   { page: 'settings', label: 'Settings', short: 'More', icon: Settings },

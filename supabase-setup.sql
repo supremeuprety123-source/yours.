@@ -18,8 +18,11 @@ CREATE TABLE IF NOT EXISTS profile (
   focus_long_break  integer,
   focus_target      integer,
   notifications     jsonb,
+  created_at        timestamptz,
   updated_at        timestamptz
 );
+
+ALTER TABLE profile ADD COLUMN IF NOT EXISTS created_at timestamptz;
 
 -- 2. PAPERS
 CREATE TABLE IF NOT EXISTS papers (
@@ -79,8 +82,13 @@ ALTER TABLE lessons ADD COLUMN IF NOT EXISTS sort_order integer;
 CREATE TABLE IF NOT EXISTS revision_history (
   id         text PRIMARY KEY,
   chapter_id text,
-  revised_at timestamptz
+  revised_at timestamptz,
+  created_at timestamptz,
+  updated_at timestamptz
 );
+
+ALTER TABLE revision_history ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE revision_history ADD COLUMN IF NOT EXISTS updated_at timestamptz;
 
 -- 6. ROUTINES (+ plan_tag / notes for CA plan seeding)
 CREATE TABLE IF NOT EXISTS routines (
@@ -111,16 +119,26 @@ CREATE TABLE IF NOT EXISTS focus_sessions (
   type         text,
   duration     integer,
   subject      text,
-  completed_at timestamptz
+  completed_at timestamptz,
+  created_at   timestamptz,
+  updated_at   timestamptz
 );
+
+ALTER TABLE focus_sessions ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE focus_sessions ADD COLUMN IF NOT EXISTS updated_at timestamptz;
 
 -- 8. CATEGORIES (finance)
 CREATE TABLE IF NOT EXISTS categories (
-  id     text PRIMARY KEY,
-  name   text,
-  type   text,
-  budget numeric
+  id         text PRIMARY KEY,
+  name       text,
+  type       text,
+  budget     numeric,
+  created_at timestamptz,
+  updated_at timestamptz
 );
+
+ALTER TABLE categories ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE categories ADD COLUMN IF NOT EXISTS updated_at timestamptz;
 
 -- 9. TRANSACTIONS
 CREATE TABLE IF NOT EXISTS transactions (
@@ -148,8 +166,11 @@ CREATE TABLE IF NOT EXISTS diary_entries (
   journal_text       text,
   learned            text,
   planned            text,
+  created_at         timestamptz,
   updated_at         timestamptz
 );
+
+ALTER TABLE diary_entries ADD COLUMN IF NOT EXISTS created_at timestamptz;
 
 -- 11. LIFE NOTES
 CREATE TABLE IF NOT EXISTS life_notes (
@@ -169,11 +190,15 @@ CREATE TABLE IF NOT EXISTS exams (
   name           text,
   date           text,
   marks_obtained numeric,
-  marks_total    numeric
+  marks_total    numeric,
+  created_at     timestamptz,
+  updated_at     timestamptz
 );
 
 ALTER TABLE exams ADD COLUMN IF NOT EXISTS marks_obtained numeric;
 ALTER TABLE exams ADD COLUMN IF NOT EXISTS marks_total numeric;
+ALTER TABLE exams ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE exams ADD COLUMN IF NOT EXISTS updated_at timestamptz;
 
 -- 13. MOCK SCORES (Planner Plan + Settings mock log)
 CREATE TABLE IF NOT EXISTS mock_scores (
@@ -228,43 +253,9 @@ ALTER TABLE day_logs          DISABLE ROW LEVEL SECURITY;
 -- ============================================================
 
 
--- 15. PLAN BLOCKS (Study plan day blocks — Planner → Plan)
-CREATE TABLE IF NOT EXISTS plan_blocks (
-  id             text PRIMARY KEY,
-  date           text,
-  start_time     text,
-  end_time       text,
-  title          text,
-  paper          text,
-  target_min     integer,
-  completed_min  integer,
-  status         text,
-  notes          text,
-  created_at     timestamptz,
-  updated_at     timestamptz
-);
-
-ALTER TABLE plan_blocks DISABLE ROW LEVEL SECURITY;
-
-ALTER TABLE plan_blocks ADD COLUMN IF NOT EXISTS paper_id text;
-ALTER TABLE plan_blocks ADD COLUMN IF NOT EXISTS chapter_id text;
-
-
--- 16. TIMER SESSIONS (Plan live study timers)
-CREATE TABLE IF NOT EXISTS timer_sessions (
-  id               text PRIMARY KEY,
-  block_id         text,
-  started_at       timestamptz,
-  ended_at         timestamptz,
-  duration_seconds integer,
-  created_at       timestamptz,
-  updated_at       timestamptz
-);
-ALTER TABLE timer_sessions DISABLE ROW LEVEL SECURITY;
-
-ALTER TABLE plan_blocks ADD COLUMN IF NOT EXISTS chapter_name text;
-ALTER TABLE plan_blocks ADD COLUMN IF NOT EXISTS sort_order integer;
-
+-- 15. PLAN feature removed (Planner PLAN tab deleted) — drop its tables if they exist
+DROP TABLE IF EXISTS timer_sessions;
+DROP TABLE IF EXISTS plan_blocks;
 
 -- SAFETY: disable RLS on all YOURS tables (anon key must read/write)
 -- This app does NOT use Supabase Auth — RLS with auth.uid() hides ALL rows from the website.
@@ -282,5 +273,3 @@ ALTER TABLE IF EXISTS life_notes        DISABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS exams             DISABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS mock_scores       DISABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS day_logs          DISABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS plan_blocks       DISABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS timer_sessions    DISABLE ROW LEVEL SECURITY;
