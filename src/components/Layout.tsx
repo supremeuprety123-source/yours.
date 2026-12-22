@@ -79,6 +79,17 @@ export default function Layout({ children }: { children: ReactNode }) {
   const { activePage, setActivePage, profile } = useApp();
   const shell = useShell();
   const [expanded, setExpanded] = useState(false);
+  const [showAppTime, setShowAppTime] = useState(false);
+  const [appSeconds, setAppSeconds] = useState(() => { try { return Number(localStorage.getItem('yours_app_active_seconds_v1') || 0); } catch { return 0; } });
+
+  useEffect(() => {
+    const tick = () => {
+      if (document.visibilityState !== 'visible') return;
+      setAppSeconds(value => { const next=value+1; try { localStorage.setItem('yours_app_active_seconds_v1', String(next)); } catch {} return next; });
+    };
+    const id=window.setInterval(tick,1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     if (shell === 'desktop') setExpanded(true);
@@ -147,10 +158,10 @@ export default function Layout({ children }: { children: ReactNode }) {
       <main className="y-main">
         <header className="y-topbar">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="y-mark h-8 w-8 text-sm shrink-0 rounded-xl">Y</div>
+            <button type="button" onClick={() => setShowAppTime(v => !v)} aria-label="Show total app time" className="y-mark h-8 w-8 text-sm shrink-0 rounded-xl transition-transform duration-500" style={{ transform: showAppTime ? 'rotateY(180deg)' : 'rotateY(0deg)' }}>Y</button>
             <div className="min-w-0">
-              <div className="y-wordmark text-sm">Yours</div>
-              {profile?.name && <div className="text-[10px] text-[#6E82A4] truncate">{profile.name}</div>}
+              <div className="y-wordmark text-sm">{showAppTime ? 'Total app time' : 'Yours'}</div>
+              <div className="text-[10px] text-[#6E82A4] truncate">{showAppTime ? `${Math.floor(appSeconds/3600)}h ${Math.floor(appSeconds%3600/60)}m ${appSeconds%60}s` : (profile?.name || 'Your study space')}</div>
             </div>
           </div>
           <SyncBadge />
