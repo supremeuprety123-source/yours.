@@ -5,7 +5,7 @@ import { useApp, type PageName } from '../contexts/AppContext';
 const NAV_ITEMS: { page: PageName; label: string; short: string; icon: typeof Home }[] = [
   { page: 'home', label: 'Home', short: 'Home', icon: Home },
   { page: 'study', label: 'Study', short: 'Study', icon: BookOpen },
-  { page: 'planner', label: 'Planner', short: 'Plan', icon: CalendarClock },
+  { page: 'planner', label: 'Planner', short: 'Planner', icon: CalendarClock },
   { page: 'finance', label: 'Finance', short: 'Cash', icon: Wallet },
   { page: 'diary', label: 'Diary', short: 'Diary', icon: BookHeart },
   { page: 'settings', label: 'Settings', short: 'More', icon: Settings },

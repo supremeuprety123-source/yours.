@@ -13,7 +13,20 @@ export interface PlanDay {
 /** Plan window — set when you define the new plan */
 export const PLAN_START = '';
 export const PLAN_END = '';
-export const EXAM_DATE = '2027-01-20';
+/** First CA Foundation paper — ICAI Jan 2027 session, Kathmandu centre */
+export const EXAM_DATE = '2027-01-03';
+
+/**
+ * Official CA Foundation January 2027 exams (ICAI announcement, 23 Sep 2026).
+ * Papers 1–2: 2:00–5:00 PM IST (2:15–5:15 PM Kathmandu). Papers 3–4: 2:00–4:00 PM IST (2:15–4:15 PM Kathmandu).
+ * `id`s are deterministic so seeding is idempotent across devices/cloud — never duplicates.
+ */
+export const FOUNDATION_EXAMS_JAN_2027: { id: string; name: string; date: string; marks_total: number }[] = [
+  { id: 'exam-ca-foundation-jan2027-p1', name: 'CA Foundation Paper 1 · Accounting', date: '2027-01-03', marks_total: 100 },
+  { id: 'exam-ca-foundation-jan2027-p2', name: 'CA Foundation Paper 2 · Business Laws', date: '2027-01-05', marks_total: 100 },
+  { id: 'exam-ca-foundation-jan2027-p3', name: 'CA Foundation Paper 3 · Quantitative Aptitude', date: '2027-01-07', marks_total: 100 },
+  { id: 'exam-ca-foundation-jan2027-p4', name: 'CA Foundation Paper 4 · Business Economics', date: '2027-01-09', marks_total: 100 },
+];
 
 export const PHASE1_END = '';
 export const PHASE2_START = '';

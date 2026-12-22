@@ -195,39 +195,6 @@ export interface DayLog {
   sync_status: SyncStatus;
 }
 
-/** Study plan time block for a specific calendar day (Planner → Plan) */
-export interface PlanBlock {
-  id: string;
-  date: string;
-  start_time: string;
-  end_time: string;
-  title: string;
-  paper: string;
-  paper_id?: string;
-  chapter_id?: string;
-  chapter_name?: string;
-  target_min: number;
-  completed_min: number;
-  status: 'planned' | 'in_progress' | 'completed' | 'skipped' | 'full' | 'half' | 'none' | 'custom' | '';
-  notes: string;
-  sort_order?: number;
-  created_at: string;
-  updated_at: string;
-  sync_status: SyncStatus;
-}
-
-/** Live / completed study timer sessions (Plan watch) */
-export interface TimerSession {
-  id: string;
-  block_id: string | null;
-  started_at: string;
-  ended_at: string | null;
-  duration_seconds: number;
-  created_at: string;
-  updated_at: string;
-  sync_status: SyncStatus;
-}
-
 export interface DeletedRecord {
   id: string;
   table: string;
@@ -239,4 +206,4 @@ export interface DeletedRecord {
 export type TableName =
   | 'profile' | 'papers' | 'chapters' | 'lessons' | 'revision_history'
   | 'routines' | 'focus_sessions' | 'categories' | 'transactions'
-  | 'diary_entries' | 'life_notes' | 'exams' | 'mock_scores' | 'day_logs' | 'plan_blocks' | 'timer_sessions';
+  | 'diary_entries' | 'life_notes' | 'exams' | 'mock_scores' | 'day_logs';
