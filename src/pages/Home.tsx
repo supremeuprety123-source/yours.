@@ -198,12 +198,14 @@ export default function Home() {
         <p className="text-xs text-[#8B9BB8] mb-4">
           {isLevelComplete
             ? `CA ${currentLevel} is complete. Open Settings to advance to the next level.`
+            : currentLevel === 'Foundation'
+            ? 'CA Intermediate is unlocked. Switch to it anytime in Settings.'
             : `Complete all chapters in CA ${currentLevel} to unlock the next level.`}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {curriculum.map((node, i) => {
             const nodeLevelIdx = LEVELS.indexOf(node.level);
-            const isLocked = nodeLevelIdx > currentLevelIdx;
+            const isLocked = nodeLevelIdx > currentLevelIdx && node.level !== 'Intermediate';
             const isCompleted = nodeLevelIdx < currentLevelIdx;
             const isCurrent = nodeLevelIdx === currentLevelIdx;
             // Check if this specific node can be unlocked
