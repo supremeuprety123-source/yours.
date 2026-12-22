@@ -4,8 +4,9 @@ import { getAll, addRecord, updateRecord, removeRecord } from '../lib/store';
 import { doSync, pullFromCloud, markAllPending } from '../lib/sync';
 import { supabase, supabaseUrl, supabaseKey } from '../lib/supabase';
 import { db } from '../lib/db';
-import type { Profile, Exam, MockScore, CALevel } from '../lib/types';
-import { formatDate, daysUntil, todayISO } from '../lib/utils';
+import type { Profile, Exam, MockScore, CALevel, Paper, Chapter, Lesson } from '../lib/types';
+import { formatDate, daysUntil, todayISO, levelIsReady } from '../lib/utils';
+import { ensureIntermediatePapers } from '../lib/levelUnlock';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { User, Calendar, Lock, DollarSign, Timer, Bell, RefreshCw, Download, Info, Plus, Edit2, Trash2, Check, AlertCircle, Award, Sun, Moon, Palette } from 'lucide-react';
@@ -55,14 +56,23 @@ export default function Settings() {
   const [savedMsg, setSavedMsg] = useState('');
   const [diagResult, setDiagResult] = useState<string>('');
   const [diagRunning, setDiagRunning] = useState(false);
+  const [papers, setPapers] = useState<Paper[]>([]);
+  const [chapters, setChapters] = useState<Chapter[]>([]);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
 
   const loadExamAndMocks = async () => {
-    const [e, m] = await Promise.all([
+    const [e, m, ppr, ch, ls] = await Promise.all([
       getAll<Exam>('exams'),
       getAll<MockScore>('mock_scores'),
+      getAll<Paper>('papers'),
+      getAll<Chapter>('chapters'),
+      getAll<Lesson>('lessons'),
     ]);
     setExams(e.sort((a, b) => a.date.localeCompare(b.date)));
     setMocks(m.sort((a, b) => b.date.localeCompare(a.date)));
+    setPapers(ppr);
+    setChapters(ch);
+    setLessons(ls);
   };
 
   useEffect(() => { loadExamAndMocks(); }, []);
@@ -300,13 +310,20 @@ export default function Settings() {
               {(['Foundation','Intermediate','Final'] as CALevel[]).map(l => {
                 const levelIdx = (['Foundation','Intermediate','Final'] as CALevel[]).indexOf(l);
                 const currentIdx = (['Foundation','Intermediate','Final'] as CALevel[]).indexOf(profile.ca_level as CALevel);
-                const isLocked = levelIdx > currentIdx && l !== 'Intermediate';
+                const foundationReady = levelIsReady(papers.filter(p => p.level === 'Foundation'), chapters, lessons);
+                const intermediateReady = levelIsReady(papers.filter(p => p.level === 'Intermediate'), chapters, lessons);
+                const isLocked = l === 'Intermediate'
+                  ? !(foundationReady || currentIdx >= 1)
+                  : l === 'Final'
+                  ? !(intermediateReady || currentIdx >= 2)
+                  : false;
                 const isPast = levelIdx < currentIdx;
                 return (
                   <button
                     key={l}
-                    onClick={() => {
+                    onClick={async () => {
                       if (isLocked) return;
+                      if (l === 'Intermediate') await ensureIntermediatePapers();
                       updateProfile({ ca_level: l });
                     }}
                     disabled={isLocked}
@@ -329,8 +346,10 @@ export default function Settings() {
             </div>
             <p className="text-[10px] text-[#6E82A4] mt-1">
               {profile.ca_level === 'Final'
-                ? 'You are at the final level — CA Final. All the best! 🎯'
-                : 'CA Intermediate is unlocked. Final unlocks as you progress. Switching preserves all data — papers are filtered by level.'}
+                ? 'You are at the final level — CA Final. All the best!'
+                : levelIsReady(papers.filter(p => p.level === 'Foundation'), chapters, lessons)
+                ? 'Foundation chapters and lessons are finished. Intermediate is open. Switching keeps all existing data.'
+                : 'Finish every Foundation chapter and lesson to open CA Intermediate. Your data is never deleted.'}
             </p>
           </div>
         </div>
