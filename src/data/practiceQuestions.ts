@@ -8,8 +8,8 @@ export type PracticeQuestion = {
   topic: string;
   difficulty: 'Easy' | 'Medium' | 'Hard';
   question: string;
-  options: { id: string; text: string }[];
-  correct_option: string;
+  options: { id: string; text: string }[  { id:'f-qa-03', level:'Foundation', paper_id:'found-p3', subject:'Quantitative Aptitude', chapter:'Probability', topic:'Basic probability', difficulty:'Medium', question:'A fair coin is tossed once. What is the probability of getting a head?', options:[{id:'A',text:'0'},{id:'B',text:'1/4'},{id:'C',text:'1/2'},{id:'D',text:'1'}], correct_option:'C', explanation:'There are two equally likely outcomes, head and tail. Probability of head = 1/2.' },
+];  correct_option: string;
   explanation: string;
 };
 
