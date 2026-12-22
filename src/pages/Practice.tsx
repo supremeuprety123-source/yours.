@@ -25,7 +25,7 @@ const matchesPaper = (q:PracticeQuestion,p:Paper) => {
   return key==='account' ? /account/i.test(q.subject) : key==='law' ? /law/i.test(q.subject) : key==='qa' ? /quantitative|aptitude/i.test(q.subject) : key==='eco' ? /economic/i.test(q.subject) : q.paper_id===p.id;
 };
 export default function Practice() {
-  const { profile } = useApp();
+  const { profile, registerBackHandler } = useApp();
   const level=(profile?.ca_level==='Intermediate'?'Intermediate':'Foundation') as PracticeLevel;
   const [papers,setPapers]=useState<Paper[]>([]);
   const [chapters,setChapters]=useState<Chapter[]>([]);
@@ -77,6 +77,15 @@ export default function Practice() {
   useEffect(()=>{localStorage.setItem(SAVED_KEY,JSON.stringify(revision));},[revision]);
   useEffect(()=>{localStorage.setItem('yours_practice_important_v2',JSON.stringify(important));},[important]);
   useEffect(()=>{localStorage.setItem(MISTAKES_KEY,JSON.stringify(mistakes));},[mistakes]);
+  useEffect(()=>{
+    registerBackHandler(()=>{
+      if(screen==='exam'){setScreen('setup');return true;}
+      if(screen==='result'){setScreen('home');return true;}
+      if(screen==='setup'){setScreen('home');return true;}
+      return false;
+    });
+    return ()=>registerBackHandler(null);
+  },[screen,registerBackHandler]);
 
   const begin=()=>{
     const pool=mode==='saved'?currentPool:mode==='chapter'?bankForPaper.filter(q=>q.chapter===chapterName):bankForPaper;
