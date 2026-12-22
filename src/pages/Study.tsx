@@ -9,7 +9,7 @@ import EmptyState from '../components/EmptyState';
 import { Plus, Edit2, Trash2, Star, Clock, RotateCw, BookOpen, Award, CheckCircle2, Circle, ChevronRight, ArrowUp, ArrowDown, Target } from 'lucide-react';
 
 export default function Study() {
-  const { profile, refreshKey, refreshAll } = useApp();
+  const { profile, refreshKey, refreshAll, registerBackHandler, activePage, goBackPage } = useApp();
   const [papers, setPapers] = useState<Paper[]>([]);
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -45,6 +45,22 @@ export default function Study() {
   };
 
   useEffect(() => { loadData(); }, [refreshKey]);
+
+  useEffect(() => {
+    if (activePage !== 'study') return;
+    registerBackHandler(() => {
+      if (deleteTarget) { setDeleteTarget(null); return true; }
+      if (lessonModal) { setLessonModal(false); return true; }
+      if (chapterModal) { setChapterModal(false); return true; }
+      if (paperModal) { setPaperModal(false); return true; }
+      if (view === 'chapter') { setView('paper'); return true; }
+      if (view === 'paper') { setView('list'); setSelectedPaperId(null); return true; }
+      // At the Study root, Back returns to the previous main app section.
+      goBackPage();
+      return true;
+    });
+    return () => registerBackHandler(null);
+  }, [activePage, view, deleteTarget, lessonModal, chapterModal, paperModal, registerBackHandler, goBackPage]);
 
   // ── Reorder helpers ──────────────────────────────────────────
   const reorderChapters = async (paperId: string, fromIdx: number, toIdx: number) => {

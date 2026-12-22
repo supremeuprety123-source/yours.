@@ -4,7 +4,7 @@ import { pullFromCloud, setSyncCallback, fullSync } from '../lib/sync';
 import { ensureFoundationExamsJan2027 } from '../lib/examSeed';
 import type { Profile } from '../lib/types';
 
-export type PageName = 'home' | 'study' | 'planner' | 'finance' | 'diary' | 'settings';
+export type PageName = 'home' | 'study' | 'practice' | 'planner' | 'finance' | 'diary' | 'settings';
 export type AppTheme = 'dark' | 'light';
 
 const THEME_STORAGE_KEY = 'yours_theme_preference';
@@ -69,6 +69,8 @@ interface AppContextType {
   activePage: PageName;
   refreshKey: number;
   setActivePage: (p: PageName) => void;
+  goBackPage: () => void;
+  registerBackHandler: (handler: (() => boolean) | null) => void;
   setLocked: (v: boolean) => void;
   unlockAndSync: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -88,7 +90,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [needsSetup, setNeedsSetup] = useState(false);
   const [online, setOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   const [syncStatus, setSyncStatus] = useState('idle');
-  const [activePage, setActivePage] = useState<PageName>('home');
+  const [activePage, setActivePageState] = useState<PageName>('home');
+  const backHandler = useRef<(() => boolean) | null>(null);
+  const pageHistory = useRef<PageName[]>([]);
+  const setActivePage = useCallback((next: PageName) => {
+    setActivePageState(current => {
+      if (current !== next) pageHistory.current.push(current);
+      return next;
+    });
+  }, []);
+  const goBackPage = useCallback(() => {
+    setActivePageState(current => {
+      let previous = pageHistory.current.pop();
+      while (previous === current && pageHistory.current.length) previous = pageHistory.current.pop();
+      return previous || (current !== 'home' ? 'home' : current);
+    });
+  }, []);
+  const registerBackHandler = useCallback((handler: (() => boolean) | null) => { backHandler.current = handler; }, []);
+
+  useEffect(() => {
+    const pushGuard = () => window.history.pushState({ yoursBackGuard: true }, '');
+    pushGuard();
+    const onPopState = () => {
+      if (backHandler.current?.()) { pushGuard(); return; }
+      goBackPage();
+      pushGuard();
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [activePage, goBackPage]);
   const [refreshKey, setRefreshKey] = useState(0);
   const [theme, setTheme] = useState<AppTheme>(getInitialTheme);
   useEffect(() => {
@@ -253,7 +283,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return (
     <AppContext.Provider value={{
       profile, loading, locked, needsSetup, online, syncStatus,
-      activePage, refreshKey, setActivePage, setLocked, unlockAndSync,
+      activePage, refreshKey, setActivePage, goBackPage, registerBackHandler, setLocked, unlockAndSync,
       refreshProfile, refreshAll, completeSetup, forceSync, theme, setTheme,
     }}>
       {children}

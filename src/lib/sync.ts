@@ -18,10 +18,11 @@ export const SYNC_TABLES: TableName[] = [
   'exams',
   'mock_scores',
   'day_logs',
+'practice_attempts',
 ];
 
 /** Tables that may not exist yet on older Supabase projects */
-const OPTIONAL_TABLES = new Set<TableName>(['mock_scores', 'day_logs']);
+const OPTIONAL_TABLES = new Set<TableName>(['mock_scores', 'day_logs', 'practice_attempts']);
 
 /**
  * Columns that actually exist on each Supabase table.
@@ -47,6 +48,7 @@ const TABLE_COLUMNS: Record<TableName, string[]> = {
   exams: ['id', 'name', 'date', 'marks_obtained', 'marks_total', 'created_at', 'updated_at'],
   mock_scores: ['id', 'date', 'paper', 'score', 'max_score', 'confident_attempts', 'guessed_attempts', 'wrong_guesses', 'notes', 'created_at', 'updated_at'],
   day_logs: ['id', 'date', 'title', 'category', 'start_time', 'end_time', 'duration_min', 'notes', 'created_at', 'updated_at'],
+  practice_attempts: ['id', 'user_id', 'mode', 'level', 'paper_id', 'chapter_id', 'question_count', 'answers', 'score', 'correct_count', 'wrong_count', 'skipped_count', 'duration_seconds', 'started_at', 'submitted_at', 'created_at', 'updated_at'],
 };
 
 /** Strip local-only / unknown fields so Supabase never rejects a whole batch over one bad column */
@@ -58,6 +60,7 @@ function toCloudRow(table: TableName, rec: Record<string, unknown>): Record<stri
   }
   return row;
 }
+
 
 let syncTimer: ReturnType<typeof setTimeout> | null = null;
 let syncing = false;

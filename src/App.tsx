@@ -5,6 +5,7 @@ import SetupScreen from './components/SetupScreen';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import Study from './pages/Study';
+import Practice from './pages/Practice';
 import Planner from './pages/Planner';
 import Finance from './pages/Finance';
 import Diary from './pages/Diary';
@@ -63,6 +64,7 @@ function AppContent() {
       <Layout>
         <Pane page="home" active={activePage}><Home /></Pane>
         <Pane page="study" active={activePage}><Study /></Pane>
+        <Pane page="practice" active={activePage}><Practice /></Pane>
         <Pane page="planner" active={activePage}><Planner /></Pane>
         <Pane page="finance" active={activePage}><Finance /></Pane>
         <Pane page="diary" active={activePage}><Diary /></Pane>
