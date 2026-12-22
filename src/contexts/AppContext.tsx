@@ -68,6 +68,7 @@ interface AppContextType {
   activePage: PageName;
   refreshKey: number;
   setActivePage: (p: PageName) => void;
+  goBackPage: () => void;
   registerBackHandler: (handler: (() => boolean) | null) => void;
   setLocked: (v: boolean) => void;
   unlockAndSync: () => Promise<void>;
@@ -97,6 +98,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return next;
     });
   }, []);
+  const goBackPage = useCallback(() => {
+    setActivePageState(current => {
+      let previous = pageHistory.current.pop();
+      while (previous === current && pageHistory.current.length) previous = pageHistory.current.pop();
+      return previous || (current !== 'home' ? 'home' : current);
+    });
+  }, []);
   const registerBackHandler = useCallback((handler: (() => boolean) | null) => { backHandler.current = handler; }, []);
 
   useEffect(() => {
@@ -104,14 +112,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     pushGuard();
     const onPopState = () => {
       if (backHandler.current?.()) { pushGuard(); return; }
-      const previous = pageHistory.current.pop();
-      if (previous) setActivePageState(previous);
-      else if (activePage !== 'home') setActivePageState('home');
+      goBackPage();
       pushGuard();
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [activePage]);
+  }, [activePage, goBackPage]);
   const [refreshKey, setRefreshKey] = useState(0);
   const [theme, setTheme] = useState<AppTheme>(getInitialTheme);
   useEffect(() => {
@@ -271,7 +277,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return (
     <AppContext.Provider value={{
       profile, loading, locked, needsSetup, online, syncStatus,
-      activePage, refreshKey, setActivePage, registerBackHandler, setLocked, unlockAndSync,
+      activePage, refreshKey, setActivePage, goBackPage, registerBackHandler, setLocked, unlockAndSync,
       refreshProfile, refreshAll, completeSetup, forceSync, theme, setTheme,
     }}>
       {children}
