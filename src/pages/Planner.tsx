@@ -36,8 +36,22 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 
 export default function Planner() {
-  const { profile, refreshKey, refreshAll } = useApp();
+  const { profile, refreshKey, refreshAll, registerBackHandler, activePage } = useApp();
   const [view, setView] = useState<ViewMode>('day');
+  const viewHistory = useRef<ViewMode[]>([]);
+  const changeView = (next: ViewMode) => setView(current => { if (current !== next) viewHistory.current.push(current); return next; });
+  useEffect(() => {
+    if (activePage !== 'planner') return;
+    registerBackHandler(() => {
+      if (logModal || routineModal || milestoneModal || deleteLog || deleteTarget) {
+        setLogModal(false); setRoutineModal(false); setMilestoneModal(false); setDeleteLog(null); setDeleteTarget(null); return true;
+      }
+      const previous = viewHistory.current.pop();
+      if (previous) { setView(previous); return true; }
+      return false;
+    });
+    return () => registerBackHandler(null);
+  }, [activePage, view, logModal, routineModal, milestoneModal, deleteLog, deleteTarget, registerBackHandler]);
   const [routines, setRoutines] = useState<Routine[]>([]);
   const [sessions, setSessions] = useState<FocusSession[]>([]);
   const [diary, setDiary] = useState<DiaryEntry[]>([]);
@@ -334,7 +348,7 @@ export default function Planner() {
 
       <div className="y-tabs-scroll rounded-xl border border-[rgba(210,230,255,0.07)] bg-[#10182A]/90 p-1">
         {(['day','week','month','life','plan'] as ViewMode[]).map(v => (
-          <button key={v} onClick={() => setView(v)} className={`shrink-0 rounded-lg px-4 py-2 text-sm font-medium capitalize transition-colors ${view === v ? 'bg-[#A8DFFF] text-black' : 'text-[#9AADC8] hover:text-[#F7FBFF]'}`}>{v}</button>
+          <button key={v} onClick={() => changeView(v)} className={`shrink-0 rounded-lg px-4 py-2 text-sm font-medium capitalize transition-colors ${view === v ? 'bg-[#A8DFFF] text-black' : 'text-[#9AADC8] hover:text-[#F7FBFF]'}`}>{v}</button>
         ))}
       </div>
 
@@ -500,7 +514,7 @@ export default function Planner() {
           calendarDate={calendarDate}
           setCalendarDate={setCalendarDate}
           selectedDate={selectedDate}
-          onSelectDate={(d: string) => { setSelectedDate(d); setView('day'); }}
+          onSelectDate={(d: string) => { setSelectedDate(d); changeView('day'); }}
           onEditRoutine={(r: Routine) => { setEditingRoutine(r); setRoutineModal(true); }}
           onDeleteRoutine={(r: Routine) => setDeleteTarget(r)}
           onAddRoutineForDate={(d: string) => { setEditingRoutine(null); setRoutineModal(true); }}
