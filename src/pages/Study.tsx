@@ -6,8 +6,8 @@ import { chapterProgressScore, paperProgressScore, levelProgressScore, formatTim
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
-import { Plus, Edit2, Trash2, Star, Clock, RotateCw, BookOpen, Award, CheckCircle2, Circle, ChevronRight, ArrowUp, ArrowDown, Target, FileText } from 'lucide-react';
-import { getPaperBookLinks, getChapterPdfUrl, getChapterBookPage, openBookSmart, openChapterBook } from '../lib/bookLinks';
+import { Plus, Edit2, Trash2, Star, Clock, RotateCw, BookOpen, Award, CheckCircle2, Circle, ChevronRight, ArrowUp, ArrowDown, Target, FileText, Loader2 } from 'lucide-react';
+import { getPaperBookLinks, getChapterPdfSet, getChapterBookPage, openBookSmart, openChapterBook } from '../lib/bookLinks';
 
 export default function Study() {
   const { profile, refreshKey, refreshAll, registerBackHandler, activePage, goBackPage } = useApp();
@@ -20,6 +20,28 @@ export default function Study() {
   const [view, setView] = useState<'list' | 'paper' | 'chapter'>('list');
   const [selectedPaperId, setSelectedPaperId] = useState<string | null>(null);
   const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
+  const [busyChapterId, setBusyChapterId] = useState<string | null>(null);
+  const [bookNotice, setBookNotice] = useState<string | null>(null);
+  const isAndroidDevice = /Android/i.test(navigator.userAgent || '');
+
+  // Chapter book button: on tablet this downloads the chapter PDF (units merged)
+  // and offers it to the share sheet (pick xnotes to store it there permanently).
+  const handleChapterBook = async (paper: Paper, ch: Chapter, idx?: number) => {
+    setBookNotice(null);
+    setBusyChapterId(ch.id);
+    try {
+      const result = await openChapterBook(paper, ch.name, idx);
+      if (result === 'downloaded') {
+        setBookNotice('PDF downloaded to this tablet (Downloads folder). Open that file from Downloads with xnotes (“Open with”) to save it into your xnotes library.');
+      } else if (result === 'shared') {
+        setBookNotice('Sent — if you chose xnotes, the PDF is now saved in your xnotes library for reading and writing.');
+      }
+    } catch {
+      setBookNotice('Could not download the PDF just now. Please check your internet connection and try again.');
+    } finally {
+      setBusyChapterId(null);
+    }
+  };
 
   const [paperModal, setPaperModal] = useState(false);
   const [editingPaper, setEditingPaper] = useState<Paper | null>(null);
@@ -139,6 +161,13 @@ export default function Study() {
           <span className="text-[#E6EEF8]">{selectedChapter.name}</span>
         </div>
 
+        {bookNotice && (
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-[#A8DFFF]/30 bg-[#A8DFFF]/10 px-4 py-3 text-sm text-[#E6EEF8]">
+            <span>{bookNotice}</span>
+            <button onClick={() => setBookNotice(null)} className="shrink-0 text-[#8B9BB8] hover:text-white" aria-label="Dismiss">✕</button>
+          </div>
+        )}
+
         {/* Chapter Header */}
         <div className="y-panel p-5">
           <div className="flex items-start justify-between gap-3">
@@ -164,10 +193,16 @@ export default function Study() {
               </div>
               {selectedPaper && getChapterBookPage(selectedPaper, selectedChapter.name) && (
                 <button
-                  onClick={() => openChapterBook(selectedPaper, selectedChapter.name)}
-                  title={getChapterPdfUrl(selectedPaper, selectedChapter.name) ? 'Open chapter PDF (ICAI)' : 'Open ICAI book page'}
-                  className="rounded-lg p-2 text-[#A8DFFF] hover:bg-[#A8DFFF]/10 bg-[#A8DFFF]/10"
-                ><FileText size={16} /></button>
+                  onClick={() => {
+                    const sibs = chapters
+                      .filter(c => c.paper_id === selectedPaper.id)
+                      .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
+                    void handleChapterBook(selectedPaper, selectedChapter, sibs.findIndex(c => c.id === selectedChapter.id));
+                  }}
+                  disabled={busyChapterId === selectedChapter.id}
+                  title={getChapterPdfSet(selectedPaper, selectedChapter.name) ? 'Chapter PDF — on tablet: download & send to xnotes' : 'Open ICAI book page'}
+                  className="rounded-lg p-2 text-[#A8DFFF] hover:bg-[#A8DFFF]/10 bg-[#A8DFFF]/10 disabled:opacity-60"
+                >{busyChapterId === selectedChapter.id ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />}</button>
               )}
               <button onClick={() => { setEditingChapter(selectedChapter); setChapterModal(true); }} className="rounded-lg p-2 text-[#8B9BB8] hover:text-[#E6EEF8] hover:bg-[#162033]"><Edit2 size={16} /></button>
               <button onClick={() => setDeleteTarget({ type: 'chapter', id: selectedChapter.id, name: selectedChapter.name })} className="rounded-lg p-2 text-[#8B9BB8] hover:text-[#FF8A9A] hover:bg-[#162033]"><Trash2 size={16} /></button>
@@ -398,6 +433,19 @@ export default function Study() {
           </div>
         </div>
 
+        {isAndroidDevice && getPaperBookLinks(selectedPaper).length > 0 && (
+          <p className="text-xs text-[#8B9BB8]">
+            📱 <span className="font-medium text-[#A8DFFF]">Tablet tip:</span> tap 📄 on a chapter → choose <span className="font-medium text-[#E6EEF8]">xnotes</span> in the share sheet.
+            The chapter PDF (all units merged into one file) is then saved inside your xnotes library.
+          </p>
+        )}
+        {bookNotice && (
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-[#A8DFFF]/30 bg-[#A8DFFF]/10 px-4 py-3 text-sm text-[#E6EEF8]">
+            <span>{bookNotice}</span>
+            <button onClick={() => setBookNotice(null)} className="shrink-0 text-[#8B9BB8] hover:text-white" aria-label="Dismiss">✕</button>
+          </div>
+        )}
+
         {/* Chapters */}
         <div>
           <div className="flex items-center justify-between mb-3">
@@ -461,14 +509,15 @@ export default function Study() {
                       <ChevronRight size={18} className="text-[#5A7094] shrink-0" />
                     </button>
 
-                    {/* Open ICAI book / chapter PDF */}
+                    {/* Open ICAI book / chapter PDF (tablet: download → send to xnotes) */}
                     {getChapterBookPage(selectedPaper, ch.name) && (
                       <button
-                        onClick={(e) => { e.stopPropagation(); openChapterBook(selectedPaper, ch.name); }}
-                        title={getChapterPdfUrl(selectedPaper, ch.name) ? 'Open chapter PDF (ICAI)' : 'Open ICAI book page'}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#A8DFFF]/10 text-[#A8DFFF] hover:bg-[#A8DFFF]/20 transition-colors"
+                        onClick={(e) => { e.stopPropagation(); void handleChapterBook(selectedPaper, ch, idx); }}
+                        disabled={busyChapterId === ch.id}
+                        title={getChapterPdfSet(selectedPaper, ch.name, idx) ? 'Chapter PDF — on tablet: download & send to xnotes' : 'Open ICAI book page'}
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#A8DFFF]/10 text-[#A8DFFF] hover:bg-[#A8DFFF]/20 transition-colors disabled:opacity-60"
                       >
-                        <FileText size={18} />
+                        {busyChapterId === ch.id ? <Loader2 size={18} className="animate-spin" /> : <FileText size={18} />}
                       </button>
                     )}
                   </div>
