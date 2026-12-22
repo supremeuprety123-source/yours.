@@ -1,4 +1,4 @@
-import type { Chapter, Paper, CALevel } from './types';
+import type { Chapter, Paper, Lesson, CALevel } from './types';
 
 export function chapterProgressScore(ch: Chapter): number {
   const completion = (ch.completion / 100) * 40;
@@ -115,4 +115,22 @@ export function clamp(v: number, min: number, max: number): number {
 
 export function uid(): string {
   return crypto.randomUUID();
+}
+
+export function chapterIsFinished(ch: Chapter, chapterLessons: Pick<Lesson, 'completion'>[]): boolean {
+  if (ch.status === 'completed' || (ch.completion ?? 0) >= 100) return true;
+  if (ch.phase1_done && ch.phase2_done) return true;
+  return chapterLessons.length > 0 && chapterLessons.every(l => (l.completion ?? 0) >= 100);
+}
+
+/** True when every chapter of this level is finished and every lesson under those chapters is finished. */
+export function levelIsReady(levelPapers: Paper[], chapters: Chapter[], lessons: Pick<Lesson, 'chapter_id' | 'completion'>[]): boolean {
+  const ids = new Set(levelPapers.map(p => p.id));
+  const levelChapters = chapters.filter(c => ids.has(c.paper_id));
+  if (levelChapters.length === 0) return false;
+  return levelChapters.every(ch => {
+    const ls = lessons.filter(l => l.chapter_id === ch.id);
+    const lessonsDone = ls.every(l => (l.completion ?? 0) >= 100);
+    return lessonsDone && chapterIsFinished(ch, ls);
+  });
 }
