@@ -1,14 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useApp } from '../contexts/AppContext';
-import { getAll } from '../lib/store';
+import { getAll, updateRecord } from '../lib/store';
+import { ensureIntermediatePapers } from '../lib/levelUnlock';
 import type { Paper, Chapter, Routine, Transaction, Exam, MockScore, FocusSession, DiaryEntry, Lesson } from '../lib/types';
-import { chapterProgressScore, paperProgressScore, levelProgressScore, getGreeting, getCurriculumTree, formatCurrency, daysUntil, formatTime, todayISO } from '../lib/utils';
+import { chapterProgressScore, paperProgressScore, levelProgressScore, getGreeting, getCurriculumTree, formatCurrency, daysUntil, formatTime, todayISO, levelIsReady } from '../lib/utils';
 import { CheckCircle2, Lock, Circle, Flame, Clock, TrendingUp, Calendar, BookOpen, Target, Award, FileText } from 'lucide-react';
 
 const LEVELS: ('Foundation' | 'Intermediate' | 'Final')[] = ['Foundation', 'Intermediate', 'Final'];
 
 export default function Home() {
-  const { profile, refreshKey } = useApp();
+  const { profile, refreshKey, refreshProfile, refreshAll } = useApp();
   const [papers, setPapers] = useState<Paper[]>([]);
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -57,8 +58,18 @@ export default function Home() {
   const totalRevisions = levelChapters.reduce((s, c) => s + c.revision_count, 0);
   const totalTime = levelChapters.reduce((s, c) => s + c.time_spent, 0) + levelLessons.reduce((s, l) => s + l.time_spent, 0);
 
-  // Check if current level is "complete" (all chapters completed, or score >= 80)
-  const isLevelComplete = levelChapters.length > 0 && levelChapters.every(c => c.status === 'completed');
+  const foundationPapers = papers.filter(p => p.level === 'Foundation');
+  const foundationReady = levelIsReady(foundationPapers, chapters, lessons);
+  const isLevelComplete = levelIsReady(levelPapers, chapters, lessons);
+  const canOpenIntermediate = (currentLevel === 'Foundation') && foundationReady;
+
+  const openIntermediate = async () => {
+    if (!profile || !canOpenIntermediate) return;
+    await ensureIntermediatePapers();
+    await updateRecord('profile', profile.id, { ca_level: 'Intermediate' });
+    await refreshProfile();
+    refreshAll();
+  };
 
   const today = todayISO();
   const dayOfWeek = new Date().getDay();
@@ -110,7 +121,16 @@ export default function Home() {
             <BookOpen size={18} className="text-[#A8DFFF]" />
             <h3 className="text-sm font-semibold text-[#F7FBFF]">CA {currentLevel} — Current Level Progress</h3>
           </div>
-          {isLevelComplete && (
+          {canOpenIntermediate && (
+            <button
+              type="button"
+              onClick={openIntermediate}
+              className="rounded-full bg-[#7DDFC3] px-3 py-1.5 text-xs font-semibold text-black hover:bg-[#9ae8d2]"
+            >
+              Open CA Intermediate
+            </button>
+          )}
+          {isLevelComplete && !canOpenIntermediate && (
             <span className="rounded-full bg-[#7DDFC3]/10 px-3 py-1 text-xs font-medium text-[#7DDFC3] flex items-center gap-1">
               <CheckCircle2 size={12} /> Ready to advance
             </span>
@@ -196,20 +216,31 @@ export default function Home() {
       <div className="y-panel p-5">
         <h3 className="text-sm font-semibold text-[#E6EEF8] mb-1">ICAI CA Curriculum Path</h3>
         <p className="text-xs text-[#8B9BB8] mb-4">
-          {isLevelComplete
-            ? `CA ${currentLevel} is complete. Open Settings to advance to the next level.`
-            : currentLevel === 'Foundation'
-            ? 'CA Intermediate is unlocked. Switch to it anytime in Settings.'
-            : `Complete all chapters in CA ${currentLevel} to unlock the next level.`}
+          {canOpenIntermediate
+            ? 'Every Foundation chapter and lesson is finished. Open CA Intermediate — nothing already saved will be deleted.'
+            : isLevelComplete
+            ? `CA ${currentLevel} is complete. You can move to the next level in Settings.`
+            : `Finish every chapter and lesson in CA ${currentLevel} to unlock the next level.`}
         </p>
+        {canOpenIntermediate && (
+          <button
+            type="button"
+            onClick={openIntermediate}
+            className="mb-4 rounded-xl bg-[#A8DFFF] px-4 py-2 text-sm font-semibold text-black hover:bg-[#c5ebff]"
+          >
+            Open CA Intermediate
+          </button>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           {curriculum.map((node, i) => {
             const nodeLevelIdx = LEVELS.indexOf(node.level);
-            const isLocked = nodeLevelIdx > currentLevelIdx && node.level !== 'Intermediate';
+            const intermediateOpen = currentLevelIdx >= 1 || foundationReady;
+            const isLocked = node.level === 'Intermediate'
+              ? !intermediateOpen
+              : nodeLevelIdx > currentLevelIdx;
             const isCompleted = nodeLevelIdx < currentLevelIdx;
             const isCurrent = nodeLevelIdx === currentLevelIdx;
             // Check if this specific node can be unlocked
-            const canUnlock = isCurrent && isLevelComplete && nodeLevelIdx === currentLevelIdx;
             return (
               <div key={i} className="flex items-center gap-2">
                 <div
