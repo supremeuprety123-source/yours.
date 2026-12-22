@@ -84,6 +84,24 @@ export function getChapterBookPage(paper: Pick<Paper, 'level' | 'number' | 'name
  * - Laptop/desktop/iOS: open in a new browser tab (PDF viewer there).
  * Non-PDF ICAI pages always open in a new tab.
  */
+/** Try to open in a new tab. Returns false when the popup was blocked. */
+function openInNewTab(url: string): boolean {
+  try {
+    // NOTE: no 'noopener' here — with noopener window.open always returns null,
+    // which would hide the "popup blocked" case from us.
+    return !!window.open(url, '_blank', 'noreferrer');
+  } catch {
+    return false;
+  }
+}
+
+/** Open in a new tab if possible; otherwise navigate this tab (popup blocked, e.g. app embedded in a preview frame). */
+function openInNewTabOrSameTab(url: string): void {
+  if (!openInNewTab(url)) {
+    window.location.href = url;
+  }
+}
+
 export function openBookSmart(url: string): void {
   const isPdf = /\.pdf($|[?#])/i.test(url);
   const ua = navigator.userAgent || '';
@@ -97,12 +115,24 @@ export function openBookSmart(url: string): void {
         `#Intent;scheme=https;type=application/pdf;package=com.xnotes;` +
         `S.browser_fallback_url=${encodeURIComponent(url)};end`;
       window.location.href = intentUrl;
+      // If xnotes didn't take over (intent blocked in this browser/PWA, or
+      // xnotes failed to load it), the page stays visible — after a short
+      // delay, fall back to opening the PDF here. If the user did switch to
+      // xnotes, the page hides and we cancel the fallback.
+      const timer = window.setTimeout(() => {
+        if (!document.hidden) openInNewTabOrSameTab(url);
+      }, 2500);
+      document.addEventListener(
+        'visibilitychange',
+        () => { if (document.hidden) window.clearTimeout(timer); },
+        { once: true },
+      );
       return;
     } catch {
       // fall through to browser tab
     }
   }
-  window.open(url, '_blank', 'noopener,noreferrer');
+  openInNewTabOrSameTab(url);
 }
 
 /** Open the right book for a chapter: direct chapter PDF when available, else the paper book page. */
