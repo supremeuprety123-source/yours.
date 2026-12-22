@@ -300,7 +300,7 @@ export default function Settings() {
               {(['Foundation','Intermediate','Final'] as CALevel[]).map(l => {
                 const levelIdx = (['Foundation','Intermediate','Final'] as CALevel[]).indexOf(l);
                 const currentIdx = (['Foundation','Intermediate','Final'] as CALevel[]).indexOf(profile.ca_level as CALevel);
-                const isLocked = levelIdx > currentIdx;
+                const isLocked = levelIdx > currentIdx && l !== 'Intermediate';
                 const isPast = levelIdx < currentIdx;
                 return (
                   <button
@@ -330,7 +330,7 @@ export default function Settings() {
             <p className="text-[10px] text-[#6E82A4] mt-1">
               {profile.ca_level === 'Final'
                 ? 'You are at the final level — CA Final. All the best! 🎯'
-                : 'Complete all chapters in your current level to unlock the next. Switching preserves all data — papers are filtered by level.'}
+                : 'CA Intermediate is unlocked. Final unlocks as you progress. Switching preserves all data — papers are filtered by level.'}
             </p>
           </div>
         </div>
