@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Home, BookOpen, CalendarClock, Wallet, BookHeart, Settings, WifiOff, RefreshCw, CheckCircle2, Cloud, AlertCircle, ChevronLeft, Menu } from 'lucide-react';
+import { Home, BookOpen, ClipboardCheck, CalendarClock, Wallet, BookHeart, Settings, WifiOff, RefreshCw, CheckCircle2, Cloud, AlertCircle, ChevronLeft, Menu } from 'lucide-react';
 import { useApp, type PageName } from '../contexts/AppContext';
 
 const NAV_ITEMS: { page: PageName; label: string; short: string; icon: typeof Home }[] = [
   { page: 'home', label: 'Home', short: 'Home', icon: Home },
   { page: 'study', label: 'Study', short: 'Study', icon: BookOpen },
+  { page: 'practice', label: 'Practice', short: 'Practice', icon: ClipboardCheck },
   { page: 'planner', label: 'Planner', short: 'Plan', icon: CalendarClock },
   { page: 'finance', label: 'Finance', short: 'Cash', icon: Wallet },
   { page: 'diary', label: 'Diary', short: 'Diary', icon: BookHeart },

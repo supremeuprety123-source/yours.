@@ -20,10 +20,11 @@ export const SYNC_TABLES: TableName[] = [
   'day_logs',
   'plan_blocks',
   'timer_sessions',
+  'practice_attempts',
 ];
 
 /** Tables that may not exist yet on older Supabase projects */
-const OPTIONAL_TABLES = new Set<TableName>(['mock_scores', 'day_logs', 'plan_blocks', 'timer_sessions']);
+const OPTIONAL_TABLES = new Set<TableName>(['mock_scores', 'day_logs', 'plan_blocks', 'timer_sessions', 'practice_attempts']);
 
 let syncTimer: ReturnType<typeof setTimeout> | null = null;
 let syncing = false;

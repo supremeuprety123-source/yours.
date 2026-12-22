@@ -228,6 +228,35 @@ export interface TimerSession {
   sync_status: SyncStatus;
 }
 
+export interface PracticeAnswer {
+  question_id: string;
+  selected_option: string | null;
+  is_correct: boolean | null;
+  time_spent_seconds: number;
+  flagged: boolean;
+}
+
+export interface PracticeAttempt {
+  id: string;
+  user_id: string;
+  mode: 'quick' | 'topic' | 'chapter' | 'mock';
+  level: CALevel;
+  paper_id: string | null;
+  chapter_id: string | null;
+  question_count: number;
+  answers: PracticeAnswer[];
+  score: number;
+  correct_count: number;
+  wrong_count: number;
+  skipped_count: number;
+  duration_seconds: number;
+  started_at: string;
+  submitted_at: string;
+  created_at: string;
+  updated_at: string;
+  sync_status: SyncStatus;
+}
+
 export interface DeletedRecord {
   id: string;
   table: string;
@@ -239,4 +268,4 @@ export interface DeletedRecord {
 export type TableName =
   | 'profile' | 'papers' | 'chapters' | 'lessons' | 'revision_history'
   | 'routines' | 'focus_sessions' | 'categories' | 'transactions'
-  | 'diary_entries' | 'life_notes' | 'exams' | 'mock_scores' | 'day_logs' | 'plan_blocks' | 'timer_sessions';
+  | 'diary_entries' | 'life_notes' | 'exams' | 'mock_scores' | 'day_logs' | 'plan_blocks' | 'timer_sessions' | 'practice_attempts';

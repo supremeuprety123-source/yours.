@@ -3,7 +3,7 @@ import { db } from '../lib/db';
 import { pullFromCloud, setSyncCallback, fullSync } from '../lib/sync';
 import type { Profile } from '../lib/types';
 
-export type PageName = 'home' | 'study' | 'planner' | 'finance' | 'diary' | 'settings';
+export type PageName = 'home' | 'study' | 'practice' | 'planner' | 'finance' | 'diary' | 'settings';
 export type AppTheme = 'dark' | 'light';
 
 const THEME_STORAGE_KEY = 'yours_theme_preference';
