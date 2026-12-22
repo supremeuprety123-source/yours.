@@ -1,120 +1,141 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, ArrowLeft, ArrowRight, Award, Bookmark, BookOpen, CheckCircle2, Clock3, FileText, Flame, Layers3, Play, RotateCcw, Target, Timer, Trophy, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, BookOpen, CheckCircle2, Clock3, FileText, Flag, RotateCcw, Target, Timer, Trophy, XCircle } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { addRecord, getAll } from '../lib/store';
 import type { Paper, PracticeAttempt, PracticeAnswer, Chapter } from '../lib/types';
 import { PRACTICE_QUESTIONS, type PracticeQuestion, type PracticeLevel } from '../data/practiceQuestions';
 
-type Mode = 'quick' | 'topic' | 'chapter' | 'mock';
+type Mode = 'chapter' | 'mock' | 'saved';
 type Screen = 'home' | 'setup' | 'exam' | 'result';
-const MODES: { id: Mode; title: string; description: string; icon: typeof Play; tag: string }[] = [
-  { id:'quick', title:'Quick MCQ', description:'Jump into a short mixed question set.', icon:Play, tag:'Fast practice' },
-  { id:'topic', title:'Topic-wise', description:'Focus on one concept and build accuracy.', icon:Target, tag:'Focused learning' },
-  { id:'chapter', title:'Chapter-wise', description:'Practise questions from a selected chapter.', icon:BookOpen, tag:'Chapter drill' },
-  { id:'mock', title:'Mock exam', description:'Attempt a timed paper and review your result.', icon:FileText, tag:'Exam simulation' },
-];
-const shuffle = <T,>(items:T[]) => [...items].sort(() => Math.random() - 0.5);
-const fmt = (s:number) => `${Math.floor(s/60).toString().padStart(2,'0')}:${(s%60).toString().padStart(2,'0')}`;
-
+type SavedKind = 'revision' | 'important';
+const SAVED_KEY = 'yours_practice_bookmarks_v2';
+const MISTAKES_KEY = 'yours_practice_mistakes_v2';
+const fmt = (s:number) => { const v=Math.max(0,s); return \`\${Math.floor(v/60).toString().padStart(2,'0')}:\${(v%60).toString().padStart(2,'0')}\`; };
+const shuffle = <T,>(items:T[]) => [...items].sort(() => Math.random() - .5);
+const readIds = (key:string):string[] => { try { const v=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(v)?v:[]; } catch { return []; } };
+const subjectKey = (name:string) => {
+  const n=name.toLowerCase();
+  if(n.includes('account')) return 'account';
+  if(n.includes('law')) return 'law';
+  if(n.includes('quant') || n.includes('aptitude')) return 'qa';
+  if(n.includes('economic')) return 'eco';
+  return n;
+};
+const matchesPaper = (q:PracticeQuestion,p:Paper) => {
+  const key=subjectKey(p.name);
+  return key==='account' ? /account/i.test(q.subject) : key==='law' ? /law/i.test(q.subject) : key==='qa' ? /quantitative|aptitude/i.test(q.subject) : key==='eco' ? /economic/i.test(q.subject) : q.paper_id===p.id;
+};
 export default function Practice() {
   const { profile } = useApp();
-  const [papers,setPapers] = useState<Paper[]>([]);
-  const [chapters,setChapters] = useState<Chapter[]>([]);
-  const [attempts,setAttempts] = useState<PracticeAttempt[]>([]);
-  const [mode,setMode] = useState<Mode>('quick');
-  const [screen,setScreen] = useState<Screen>('home');
-  const [level,setLevel] = useState<PracticeLevel>(profile?.ca_level === 'Intermediate' ? 'Intermediate' : 'Foundation');
-  const [paperId,setPaperId] = useState('');
-  const [chapter,setChapter] = useState('');
-  const [topic,setTopic] = useState('');
-  const [questionTimes,setQuestionTimes] = useState<Record<string,number>>({});
-  const [count,setCount] = useState(10);
-  const [questions,setQuestions] = useState<PracticeQuestion[]>([]);
-  const [index,setIndex] = useState(0);
-  const [answers,setAnswers] = useState<Record<string,string>>({});
-  const [flags,setFlags] = useState<string[]>([]);
-  const [elapsed,setElapsed] = useState(0);
-  const [questionElapsed,setQuestionElapsed] = useState(0);
-  const [submitted,setSubmitted] = useState<PracticeAttempt|null>(null);
-  const [saving,setSaving] = useState(false);
-  const [loading,setLoading] = useState(true);
-  const startedAt = useRef('');
-  const questionStarted = useRef(Date.now());
-  const question = questions[index];
+  const level=(profile?.ca_level==='Intermediate'?'Intermediate':'Foundation') as PracticeLevel;
+  const [papers,setPapers]=useState<Paper[]>([]);
+  const [chapters,setChapters]=useState<Chapter[]>([]);
+  const [attempts,setAttempts]=useState<PracticeAttempt[]>([]);
+  const [mode,setMode]=useState<Mode>('chapter');
+  const [screen,setScreen]=useState<Screen>('home');
+  const [paperId,setPaperId]=useState('');
+  const [chapterName,setChapterName]=useState('');
+  const [mockSource,setMockSource]=useState<'generated'|'past'>('generated');
+  const [autoPractice,setAutoPractice]=useState(true);
+  const [questions,setQuestions]=useState<PracticeQuestion[]>([]);
+  const [index,setIndex]=useState(0);
+  const [answers,setAnswers]=useState<Record<string,string>>({});
+  const [checked,setChecked]=useState<Record<string,boolean>>({});
+  const [flags,setFlags]=useState<string[]>([]);
+  const [revision,setRevision]=useState<string[]>(()=>readIds(SAVED_KEY));
+  const [important,setImportant]=useState<string[]>(()=>readIds('yours_practice_important_v2'));
+  const [mistakes,setMistakes]=useState<string[]>(()=>readIds(MISTAKES_KEY));
+  const [questionSeconds,setQuestionSeconds]=useState(0);
+  const [examSeconds,setExamSeconds]=useState(0);
+  const [practiceSeconds,setPracticeSeconds]=useState(0);
+  const [saving,setSaving]=useState(false);
+  const [submitted,setSubmitted]=useState<PracticeAttempt|null>(null);
+  const [loading,setLoading]=useState(true);
+  const [startedAt,setStartedAt]=useState('');
+  const question=questions[index];
+  const selectedPaper=papers.find(p=>p.id===paperId);
+  const levelPapers=papers.filter(p=>p.level===level).sort((a,b)=>a.number-b.number);
+  const bankForPaper=PRACTICE_QUESTIONS.filter(q=>q.level===level && selectedPaper && matchesPaper(q,selectedPaper));
+  const chapterChoices=useMemo(()=>{
+    if(!selectedPaper) return [];
+    const saved=chapters.filter(c=>c.paper_id===selectedPaper.id).map(c=>c.name);
+    return [...new Set([...saved,...bankForPaper.map(q=>q.chapter)])];
+  },[chapters,selectedPaper,bankForPaper]);
+  const currentPool=mode==='saved'
+    ? PRACTICE_QUESTIONS.filter(q=>q.level===level && (revision.includes(q.id)||important.includes(q.id)||mistakes.includes(q.id)))
+    : bankForPaper;
+  const correct=questions.filter(q=>answers[q.id]===q.correct_option).length;
+  const attempted=Object.keys(answers).length;
+  const currentIsChecked=!!checked[question?.id];
+  const currentCorrect=question ? answers[question.id]===question.correct_option : false;
+  const isMock=mode==='mock';
+  const timeLimit=level==='Foundation' && selectedPaper && selectedPaper.number>=3 ? 2*60*60 : 3*60*60;
 
-  const load = async () => {
-    const [p,c,a] = await Promise.all([getAll<Paper>('papers'),getAll<Chapter>('chapters'),getAll<PracticeAttempt>('practice_attempts')]);
-    setPapers(p.sort((a,b)=>a.number-b.number));
-    setChapters(c);
-    setAttempts(a.sort((a,b)=>b.started_at.localeCompare(a.started_at)));
-    setLoading(false);
+  useEffect(()=>{ (async()=>{ const [p,c,a]=await Promise.all([getAll<Paper>('papers'),getAll<Chapter>('chapters'),getAll<PracticeAttempt>('practice_attempts')]); setPapers(p.sort((x,y)=>x.number-y.number));setChapters(c);setAttempts(a.sort((x,y)=>y.started_at.localeCompare(x.started_at)));setLoading(false); })(); },[]);
+  useEffect(()=>{ if(screen!=='exam') return; const id=window.setInterval(()=>{setQuestionSeconds(v=>v+1);setPracticeSeconds(v=>v+1);if(isMock)setExamSeconds(v=>Math.max(0,v-1));},1000);return()=>window.clearInterval(id); },[screen,isMock]);
+  useEffect(()=>{localStorage.setItem(SAVED_KEY,JSON.stringify(revision));},[revision]);
+  useEffect(()=>{localStorage.setItem('yours_practice_important_v2',JSON.stringify(important));},[important]);
+  useEffect(()=>{localStorage.setItem(MISTAKES_KEY,JSON.stringify(mistakes));},[mistakes]);
+
+  const begin=()=>{
+    const pool=mode==='saved'?currentPool:mode==='chapter'?bankForPaper.filter(q=>q.chapter===chapterName):bankForPaper;
+    const ordered=mode==='mock'?(mockSource==='past'?shuffle(pool):shuffle(pool)):pool;
+    if(!ordered.length)return;
+    setQuestions(ordered);setAnswers({});setChecked({});setFlags([]);setIndex(0);setQuestionSeconds(0);setPracticeSeconds(0);setExamSeconds(timeLimit);
+    setStartedAt(new Date().toISOString());setSubmitted(null);setScreen('exam');
   };
-  useEffect(()=>{ load(); },[]);
-  useEffect(()=>{
-    if(screen!=='exam') return;
-    const id=window.setInterval(()=>{setElapsed(v=>v+1);setQuestionElapsed(v=>v+1);},1000);
-    return ()=>window.clearInterval(id);
-  },[screen]);
-
-  const levelPapers = papers.filter(p=>p.level===level);
-  const selectedPaper = levelPapers.find(p=>p.id===paperId);
-  const available = useMemo(()=>PRACTICE_QUESTIONS.filter(q=>q.level===level && (!paperId || q.paper_id===paperId) && (mode!=='chapter' || !chapter || q.chapter===chapter) && (mode!=='topic' || !topic || q.topic===topic)),[level,paperId,mode,chapter,topic]);
-  const chaptersForPaper = [...new Set(PRACTICE_QUESTIONS.filter(q=>q.level===level && (!paperId || q.paper_id===paperId)).map(q=>q.chapter))];
-  const topicsForPaper = [...new Set(PRACTICE_QUESTIONS.filter(q=>q.level===level && (!paperId || q.paper_id===paperId)).map(q=>q.topic))];
-  const correct = questions.filter(q=>answers[q.id]===q.correct_option).length;
-  const attempted = Object.keys(answers).length;
-  const wrong = attempted-correct;
-  const progress = questions.length ? ((index+1)/questions.length)*100 : 0;
-
-  const begin = () => {
-    const pool=shuffle(available).slice(0,Math.min(count,available.length));
-    if(!pool.length) return;
-    setQuestions(pool);setAnswers({});setFlags([]);setQuestionTimes({});setIndex(0);setElapsed(0);setQuestionElapsed(0);
-    startedAt.current=new Date().toISOString();questionStarted.current=Date.now();setSubmitted(null);setScreen('exam');
+  const toggleId=(setter:React.Dispatch<React.SetStateAction<string[]>>,id:string)=>setter(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id]);
+  const selectAnswer=(option:string)=>{
+    if(checked[question.id])return;
+    setAnswers(prev=>({...prev,[question.id]:option}));
+    if(!isMock && autoPractice) {
+      setChecked(prev=>({...prev,[question.id]:true}));
+      if(option!==question.correct_option)setMistakes(prev=>prev.includes(question.id)?prev:[...prev,question.id]);
+    }
   };
-  const move = (next:number) => { setQuestionTimes(prev=>({...prev,[question.id]:(prev[question.id]||0)+questionElapsed}));setIndex(Math.max(0,Math.min(questions.length-1,next)));setQuestionElapsed(0);questionStarted.current=Date.now(); };
-  const choose = (option:string) => setAnswers(prev=>({...prev,[question.id]:option}));
-  const toggleFlag = () => setFlags(prev=>prev.includes(question.id)?prev.filter(x=>x!==question.id):[...prev,question.id]);
-  const finish = async () => {
-    if(!profile?.id || saving) return;
+  const submitAnswer=()=>{
+    if(!question || !answers[question.id])return;
+    setChecked(prev=>({...prev,[question.id]:true}));
+    if(answers[question.id]!==question.correct_option)setMistakes(prev=>prev.includes(question.id)?prev:[...prev,question.id]);
+  };
+  const move=(next:number)=>{setIndex(Math.max(0,Math.min(questions.length-1,next)));setQuestionSeconds(0);};
+  const finish=async()=>{
+    if(!profile?.id||saving)return;
     setSaving(true);
     const now=new Date().toISOString();
-    const response:PracticeAnswer[]=questions.map(q=>({question_id:q.id,selected_option:answers[q.id]||null,is_correct:answers[q.id]?answers[q.id]===q.correct_option:null,time_spent_seconds:(questionTimes[q.id]||0)+(q.id===question.id?questionElapsed:0),flagged:flags.includes(q.id)}));
-    const right=response.filter(a=>a.is_correct).length;
-    const attemptedCount=response.filter(a=>a.selected_option).length;
-    const attempt=await addRecord<PracticeAttempt>('practice_attempts',{
-      user_id:profile.id,mode,level,paper_id:paperId||null,chapter_id:null,question_count:questions.length,
-      answers:response,score:right,correct_count:right,wrong_count:attemptedCount-right,skipped_count:questions.length-attemptedCount,
-      duration_seconds:elapsed,started_at:startedAt.current,submitted_at:now,created_at:now
-    });
-    setSubmitted(attempt);setScreen('result');setSaving(false);await load();
+    const response:PracticeAnswer[]=questions.map(q=>({question_id:q.id,selected_option:answers[q.id]||null,is_correct:answers[q.id]?answers[q.id]===q.correct_option:null,time_spent_seconds:0,flagged:flags.includes(q.id)}));
+    const right=response.filter(a=>a.is_correct).length,done=response.filter(a=>a.selected_option).length;
+    const attempt=await addRecord<PracticeAttempt>('practice_attempts',{user_id:profile.id,mode:mode==='saved'?'chapter':mode,level,paper_id:paperId||null,chapter_id:null,question_count:questions.length,answers:response,score:right,correct_count:right,wrong_count:done-right,skipped_count:questions.length-done,duration_seconds:practiceSeconds,started_at:startedAt,submitted_at:now,created_at:now});
+    setSubmitted(attempt);setScreen('result');setSaving(false);
+    const all=await getAll<PracticeAttempt>('practice_attempts');setAttempts(all.sort((a,b)=>b.started_at.localeCompare(a.started_at)));
   };
 
-  if(loading) return <div className="flex justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#A8DFFF] border-t-transparent"/></div>;
-
-  if(screen==='exam' && question) return <div className="mx-auto max-w-5xl space-y-5 pb-8">
-    <div className="flex flex-wrap items-center justify-between gap-3"><button onClick={()=>setScreen('setup')} className="flex items-center gap-2 text-sm text-[#9aadc8] hover:text-white"><ArrowLeft size={16}/> Exit practice</button><div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-sm"><Timer size={16} className="text-[#A8DFFF]"/> {fmt(elapsed)}</div></div>
-    <div className="y-panel rounded-3xl p-4 sm:p-6"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs uppercase tracking-[.18em] text-[#8B9BB8]">{mode==='mock'?'Mock exam':'Practice session'} · {level}</p><h1 className="mt-1 text-xl font-semibold text-white">{selectedPaper?.name||'Mixed practice'}</h1></div><span className="rounded-full bg-[#A8DFFF]/10 px-3 py-1.5 text-xs font-semibold text-[#A8DFFF]">{index+1} / {questions.length}</span></div><div className="mt-5 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#A8DFFF]" style={{width:`${progress}%`}}/></div>
-      <div className="mt-6 flex flex-wrap gap-2 text-xs text-[#8B9BB8]"><span className="rounded-full bg-white/[0.05] px-3 py-1.5">{question.chapter}</span><span className="rounded-full bg-white/[0.05] px-3 py-1.5">{question.topic}</span><span className="rounded-full bg-white/[0.05] px-3 py-1.5">{question.difficulty}</span></div>
-      <h2 className="mt-5 text-lg font-semibold leading-relaxed text-white sm:text-xl">{question.question}</h2>
-      <div className="mt-5 grid gap-3">{question.options.map(o=><button key={o.id} onClick={()=>choose(o.id)} className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${answers[question.id]===o.id?'border-[#A8DFFF]/70 bg-[#A8DFFF]/10 text-white':'border-white/10 bg-white/[0.025] text-[#c5d1e4] hover:border-white/25 hover:bg-white/[0.05]'}`}><span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-current/20 text-xs font-bold">{o.id}</span><span className="pt-0.5 text-sm leading-relaxed">{o.text}</span></button>)}</div>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4"><button onClick={toggleFlag} className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm ${flags.includes(question.id)?'text-[#A8DFFF]':'text-[#8B9BB8]'}`}><Bookmark size={16} fill={flags.includes(question.id)?'currentColor':'none'}/>{flags.includes(question.id)?'Marked for review':'Mark for review'}</button><div className="flex gap-2"><button disabled={index===0} onClick={()=>move(index-1)} className="rounded-xl border border-white/10 px-4 py-2 text-sm text-white disabled:opacity-30"><ArrowLeft size={15}/></button>{index===questions.length-1?<button onClick={finish} disabled={saving} className="rounded-xl bg-[#A8DFFF] px-5 py-2 text-sm font-bold text-[#07111e] disabled:opacity-50">{saving?'Saving…':'Submit test'}</button>:<button onClick={()=>move(index+1)} className="flex items-center gap-2 rounded-xl bg-white/[0.08] px-4 py-2 text-sm font-semibold text-white">Next <ArrowRight size={15}/></button>}</div></div>
+  if(loading)return <div className="flex justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#A8DFFF] border-t-transparent"/></div>;
+  if(screen==='exam'&&question)return <div className="mx-auto max-w-5xl space-y-4 pb-8">
+    <div className="flex flex-wrap items-center justify-between gap-3"><button onClick={()=>setScreen('setup')} className="flex items-center gap-2 text-sm text-[#627b96]"><ArrowLeft size={16}/> Exit {isMock?'mock':'practice'}</button><div className="flex items-center gap-3 text-sm"><span className="flex items-center gap-2 rounded-xl border border-current/10 px-3 py-2 text-[#247fbd]"><Timer size={15}/>{isMock?'Exam remaining':'Question'} {fmt(isMock?examSeconds:questionSeconds)}</span>{isMock&&<span className="text-xs text-[#627b96]">Question {fmt(questionSeconds)}</span>}</div></div>
+    <div className="y-panel rounded-3xl p-5 sm:p-7">
+      <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-[.16em] text-[#627b96]">{isMock?'ICAI-style mock exam':'Chapter practice'} · CA {level}</p><h1 className="mt-1 text-xl font-semibold text-[#203b55]">{selectedPaper?.name||'Saved questions'}</h1><p className="mt-1 text-xs text-[#627b96]">{question.chapter} · {question.topic}</p></div><span className="rounded-full bg-[#A8DFFF]/20 px-3 py-1.5 text-xs font-bold text-[#247fbd]">{index+1} / {questions.length}</span></div>
+      <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-slate-300/40"><div className="h-full rounded-full bg-[#159bd6]" style={{width:\`\${(index+1)/questions.length*100}%\`}}/></div>
+      <div className="mt-6 flex flex-wrap items-center gap-2"><button onClick={()=>toggleId(setRevision,question.id)} className={\`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs \${revision.includes(question.id)?'border-sky-500 bg-sky-500/10 text-sky-600':'border-current/15 text-[#627b96]'}\`}><Bookmark size={14}/> Revision</button><button onClick={()=>toggleId(setImportant,question.id)} className={\`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs \${important.includes(question.id)?'border-amber-500 bg-amber-500/10 text-amber-600':'border-current/15 text-[#627b96]'}\`}><Flag size={14}/> Important</button><span className="ml-auto text-xs text-[#627b96]">{question.difficulty}</span></div>
+      <h2 className="mt-6 text-lg font-semibold leading-relaxed text-[#203b55]">{question.question}</h2>
+      <div className="mt-5 grid gap-3">{question.options.map(o=><button key={o.id} onClick={()=>selectAnswer(o.id)} disabled={!!checked[question.id]||isMock&&!!answers[question.id]} className={\`flex items-start gap-3 rounded-2xl border p-4 text-left transition \${answers[question.id]===o.id?'border-sky-500 bg-sky-500/10 text-[#174d73]':'border-current/15 bg-white/50 text-[#294863] hover:border-sky-400'} \`}><span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-current/20 text-xs font-bold">{o.id}</span><span className="pt-0.5 text-sm leading-relaxed">{o.text}</span></button>)}</div>
+      {isMock?<p className="mt-4 text-xs text-[#627b96]">Mock mode: answers are not revealed until you submit the paper.</p>:<div className="mt-5 flex flex-wrap items-center justify-between gap-3"><label className="flex items-center gap-2 text-xs text-[#627b96]"><input type="checkbox" checked={autoPractice} onChange={e=>setAutoPractice(e.target.checked)}/> Auto-check when I choose an option</label>{!currentIsChecked&&<button onClick={submitAnswer} disabled={!answers[question.id]} className="rounded-xl bg-[#087fbd] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40">Submit answer</button>}</div>}
+      {!isMock&&currentIsChecked&&<div className={\`mt-5 rounded-2xl border p-4 \${currentCorrect?'border-emerald-500/30 bg-emerald-500/10':'border-rose-500/30 bg-rose-500/10'}\`}><div className="flex items-center gap-2 font-semibold">{currentCorrect?<CheckCircle2 size={18} className="text-emerald-600"/>:<XCircle size={18} className="text-rose-600"/>}<span className={currentCorrect?'text-emerald-700':'text-rose-700'}>{currentCorrect?'Correct answer':'Not quite — review this answer'}</span></div><p className="mt-2 text-sm font-semibold text-[#203b55]">Correct option: {question.correct_option}</p><p className="mt-2 text-sm leading-relaxed text-[#294863]">{question.explanation}</p></div>}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-current/10 pt-4"><button onClick={()=>toggleId(setFlags,question.id)} className="text-xs text-[#627b96]">{flags.includes(question.id)?'Unmark for review':'Mark for review'}</button><div className="flex gap-2"><button disabled={index===0} onClick={()=>move(index-1)} className="rounded-xl border border-current/15 px-4 py-2 text-sm text-[#294863] disabled:opacity-30"><ArrowLeft size={15}/></button>{index===questions.length-1?<button onClick={finish} disabled={saving} className="rounded-xl bg-[#087fbd] px-5 py-2 text-sm font-bold text-white disabled:opacity-40">{saving?'Saving…':'Submit paper'}</button>:<button onClick={()=>move(index+1)} className="flex items-center gap-2 rounded-xl bg-[#087fbd] px-4 py-2 text-sm font-semibold text-white">Next <ArrowRight size={15}/></button>}</div></div>
     </div>
-    <div className="y-panel rounded-2xl p-4"><div className="mb-3 flex items-center justify-between"><p className="text-sm font-semibold text-white">Question navigator</p><p className="text-xs text-[#8B9BB8]">{attempted} answered · {flags.length} marked</p></div><div className="flex flex-wrap gap-2">{questions.map((q,i)=><button key={q.id} onClick={()=>move(i)} className={`h-9 w-9 rounded-xl text-xs font-bold ${i===index?'bg-[#A8DFFF] text-[#07111e]':answers[q.id]?'bg-[#7DDFC3]/15 text-[#7DDFC3]':'bg-white/[0.06] text-[#9aadc8]'}`}>{i+1}</button>)}</div></div>
+    {isMock&&<div className="y-panel rounded-2xl p-4"><p className="mb-3 text-sm font-semibold text-[#203b55]">Question paper navigator</p><div className="flex flex-wrap gap-2">{questions.map((q,i)=><button key={q.id} onClick={()=>move(i)} className={\`h-9 w-9 rounded-lg text-xs font-bold \${i===index?'bg-sky-600 text-white':answers[q.id]?'bg-emerald-500/15 text-emerald-700':'bg-slate-400/15 text-[#627b96]'}\`}>{i+1}</button>)}</div><p className="mt-3 text-xs text-[#627b96]">{attempted} answered · {questions.length-attempted} unanswered</p></div>}
   </div>;
 
-  if(screen==='result' && submitted) return <div className="mx-auto max-w-4xl space-y-5 pb-8"><button onClick={()=>setScreen('home')} className="flex items-center gap-2 text-sm text-[#9aadc8]"><ArrowLeft size={16}/> Practice home</button><div className="y-panel rounded-3xl p-6 sm:p-8"><div className="flex items-center gap-3"><div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#7DDFC3]/10 text-[#7DDFC3]"><Trophy size={24}/></div><div><p className="text-xs uppercase tracking-[.18em] text-[#8B9BB8]">Session complete</p><h1 className="text-2xl font-semibold text-white">Your result</h1></div></div><div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">{[['Score',`${submitted.score}/${submitted.question_count}`],['Correct',String(submitted.correct_count)],['Wrong',String(submitted.wrong_count)],['Skipped',String(submitted.skipped_count)]].map(([k,v])=><div key={k} className="rounded-2xl bg-white/[0.045] p-4"><p className="text-xs text-[#8B9BB8]">{k}</p><p className="mt-1 text-2xl font-semibold text-white">{v}</p></div>)}</div><p className="mt-4 text-sm text-[#9aadc8]">Time taken: {fmt(submitted.duration_seconds)} · Answers and attempt saved to your practice history.</p></div><div className="y-panel rounded-3xl p-5"><h2 className="mb-4 font-semibold text-white">Review answers</h2><div className="space-y-4">{questions.map((q,i)=>{const picked=answers[q.id];const ok=picked===q.correct_option;return <div key={q.id} className="border-b border-white/10 pb-4 last:border-0"><div className="flex gap-2"><span className="text-xs text-[#8B9BB8]">Q{i+1}</span><p className="text-sm font-medium text-white">{q.question}</p></div><p className={`mt-2 text-xs ${ok?'text-[#7DDFC3]':'text-[#FF8A9A]'}`}>{picked?`Your answer: ${picked}`:'Not answered'} · Correct answer: {q.correct_option}</p><p className="mt-2 text-sm leading-relaxed text-[#9aadc8]">{q.explanation}</p></div>})}</div></div><button onClick={()=>setScreen('setup')} className="rounded-xl bg-[#A8DFFF] px-5 py-3 text-sm font-bold text-[#07111e]">Start another session</button></div>;
+  if(screen==='result'&&submitted)return <div className="mx-auto max-w-4xl space-y-5 pb-8"><button onClick={()=>setScreen('home')} className="flex items-center gap-2 text-sm text-[#627b96]"><ArrowLeft size={16}/> Practice home</button><div className="y-panel rounded-3xl p-6"><div className="flex items-center gap-3"><Trophy className="text-sky-600"/><div><p className="text-xs uppercase tracking-widest text-[#627b96]">Session complete</p><h1 className="text-2xl font-semibold text-[#203b55]">Your result</h1></div></div><div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{[['Score',\`\${submitted.score}/\${submitted.question_count}\`],['Correct',String(submitted.correct_count)],['Wrong',String(submitted.wrong_count)],['Skipped',String(submitted.skipped_count)]].map(([k,v])=><div key={k} className="rounded-2xl bg-sky-500/5 p-4"><p className="text-xs text-[#627b96]">{k}</p><p className="mt-1 text-2xl font-semibold text-[#203b55]">{v}</p></div>)}</div><p className="mt-4 text-sm text-[#627b96]">Time taken: {fmt(submitted.duration_seconds)} · Attempt saved.</p></div><div className="y-panel rounded-3xl p-5"><h2 className="mb-4 font-semibold text-[#203b55]">Answer review</h2><div className="space-y-4">{questions.map((q,i)=><div key={q.id} className="border-b border-current/10 pb-4 last:border-0"><p className="text-sm font-semibold text-[#203b55]">Q{i+1}. {q.question}</p><p className="mt-2 text-xs text-[#627b96]">Your answer: {answers[q.id]||'Not answered'} · Correct: {q.correct_option}</p><p className="mt-2 text-sm leading-relaxed text-[#294863]">{q.explanation}</p></div>)}</div></div><button onClick={()=>setScreen('setup')} className="rounded-xl bg-[#087fbd] px-5 py-3 text-sm font-bold text-white">Start another session</button></div>;
 
-  if(screen==='setup') return <div className="mx-auto max-w-4xl space-y-5 pb-8"><button onClick={()=>setScreen('home')} className="flex items-center gap-2 text-sm text-[#9aadc8]"><ArrowLeft size={16}/> Back</button><div><p className="text-xs uppercase tracking-[.2em] text-[#8B9BB8]">Build your session</p><h1 className="mt-1 text-2xl font-semibold text-white">Practice setup</h1></div><div className="y-panel rounded-3xl p-5 sm:p-6"><div className="grid gap-5 sm:grid-cols-2"><label className="text-xs font-semibold text-[#9aadc8]">CA LEVEL<select value={level} onChange={e=>{setLevel(e.target.value as PracticeLevel);setPaperId('');setChapter('');}} className="mt-2 w-full rounded-xl border border-white/10 bg-[#101a2b] px-3 py-3 text-sm text-white"><option>Foundation</option><option>Intermediate</option></select></label><label className="text-xs font-semibold text-[#9aadc8]">SUBJECT / PAPER<select value={paperId} onChange={e=>{setPaperId(e.target.value);setChapter('');setTopic('');}} className="mt-2 w-full rounded-xl border border-white/10 bg-[#101a2b] px-3 py-3 text-sm text-white"><option value="">All subjects</option>{levelPapers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>{mode==='topic'&&<label className="text-xs font-semibold text-[#9aadc8]">TOPIC<select value={topic} onChange={e=>setTopic(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#101a2b] px-3 py-3 text-sm text-white"><option value="">Choose a topic</option>{topicsForPaper.map(x=><option key={x}>{x}</option>)}</select></label>}{mode==='chapter'&&<label className="text-xs font-semibold text-[#9aadc8]">CHAPTER<select value={chapter} onChange={e=>setChapter(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#101a2b] px-3 py-3 text-sm text-white"><option value="">Choose a chapter</option>{chaptersForPaper.map(x=><option key={x}>{x}</option>)}</select></label>}<label className="text-xs font-semibold text-[#9aadc8]">NUMBER OF QUESTIONS<select value={count} onChange={e=>setCount(Number(e.target.value))} className="mt-2 w-full rounded-xl border border-white/10 bg-[#101a2b] px-3 py-3 text-sm text-white"><option value="5">5 questions</option><option value="10">10 questions</option><option value="20">20 questions</option><option value="30">30 questions</option></select></label></div><div className="mt-5 rounded-2xl border border-[#A8DFFF]/15 bg-[#A8DFFF]/[0.05] p-4"><p className="text-sm font-semibold text-[#C8E9FF]">{available.length} demo questions available</p><p className="mt-1 text-xs leading-relaxed text-[#8B9BB8]">The current bank is sample content to test the system. Your real ICAI Foundation and Intermediate question bank can be added later without changing your attempt history.</p></div><button disabled={!available.length || (mode==='chapter'&&!chapter)||(mode==='topic'&&!topic)} onClick={begin} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#A8DFFF] px-5 py-3.5 text-sm font-bold text-[#07111e] disabled:opacity-40"><Play size={16}/> Start {mode==='mock'?'mock exam':'practice'}</button></div></div>;
+  if(screen==='setup')return <div className="mx-auto max-w-4xl space-y-5 pb-8"><button onClick={()=>setScreen('home')} className="flex items-center gap-2 text-sm text-[#627b96]"><ArrowLeft size={16}/> Back</button><div><p className="text-xs uppercase tracking-widest text-[#627b96]">CA {level} · level loaded from Settings</p><h1 className="mt-1 text-2xl font-semibold text-[#203b55]">{mode==='chapter'?'Chapter practice':mode==='mock'?'Mock exam':'Saved practice'}</h1></div><div className="y-panel rounded-3xl p-5"><label className="block text-xs font-bold text-[#627b96]">SUBJECT<select value={paperId} onChange={e=>{setPaperId(e.target.value);setChapterName('');}} className="mt-2 w-full rounded-xl border border-current/15 bg-white/70 px-3 py-3 text-sm text-[#203b55]"><option value="">Choose subject</option>{levelPapers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>{mode==='chapter'&&<label className="mt-5 block text-xs font-bold text-[#627b96]">CHAPTER<select value={chapterName} onChange={e=>setChapterName(e.target.value)} className="mt-2 w-full rounded-xl border border-current/15 bg-white/70 px-3 py-3 text-sm text-[#203b55]"><option value="">Choose chapter</option>{chapterChoices.map(x=><option key={x}>{x}</option>)}</select></label>}{mode==='mock'&&<label className="mt-5 block text-xs font-bold text-[#627b96]">PAPER SOURCE<select value={mockSource} onChange={e=>setMockSource(e.target.value as 'generated'|'past')} className="mt-2 w-full rounded-xl border border-current/15 bg-white/70 px-3 py-3 text-sm text-[#203b55]"><option value="generated">YourCA generated mock</option><option value="past">Previous exam paper (question bank placeholder)</option></select></label>}<div className="mt-5 rounded-2xl bg-sky-500/5 p-4"><p className="text-sm font-semibold text-[#203b55]">{mode==='chapter'?bankForPaper.filter(q=>q.chapter===chapterName).length:bankForPaper.length} demo questions available</p><p className="mt-1 text-xs leading-relaxed text-[#627b96]">The question engine and flow are ready for the full verified question bank to be added later. Previous-paper mode is currently a placeholder and does not contain authentic ICAI papers.</p></div><button disabled={!paperId||(mode==='chapter'&&!chapterName)||(mode==='chapter'&&!bankForPaper.some(q=>q.chapter===chapterName))||!bankForPaper.length} onClick={begin} className="mt-5 w-full rounded-xl bg-[#087fbd] px-5 py-3.5 text-sm font-bold text-white disabled:opacity-40">Start {mode==='mock'?'mock exam':'chapter practice'}</button></div></div>;
 
-  const totalQuestions=attempts.reduce((n,a)=>n+a.question_count,0);
-  const totalCorrect=attempts.reduce((n,a)=>n+a.correct_count,0);
-  const accuracy=totalQuestions?Math.round(totalCorrect/totalQuestions*100):0;
+  const totalQuestions=attempts.reduce((n,a)=>n+a.question_count,0),totalCorrect=attempts.reduce((n,a)=>n+a.correct_count,0);
   return <div className="mx-auto max-w-6xl space-y-6 pb-8">
-    <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs uppercase tracking-[.2em] text-[#8B9BB8]">Train with purpose</p><h1 className="mt-1 text-3xl font-semibold tracking-tight text-white">Practice</h1><p className="mt-2 max-w-xl text-sm leading-relaxed text-[#9aadc8]">MCQs, chapter drills and timed mock exams — all your attempts in one place.</p></div><span className="rounded-full border border-[#7DDFC3]/20 bg-[#7DDFC3]/[0.07] px-3 py-1.5 text-xs font-semibold text-[#7DDFC3]">{profile?.ca_level||'Foundation'} workspace</span></div>
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[{label:'Attempts',value:String(attempts.length),icon:Activity},{label:'Questions tried',value:String(totalQuestions),icon:Layers3},{label:'Accuracy',value:`${accuracy}%`,icon:Target},{label:'Correct answers',value:String(totalCorrect),icon:CheckCircle2}].map(x=><div key={x.label} className="y-panel rounded-2xl p-4"><x.icon size={18} className="text-[#A8DFFF]"/><p className="mt-3 text-xs text-[#8B9BB8]">{x.label}</p><p className="mt-1 text-2xl font-semibold text-white">{x.value}</p></div>)}</div>
-    <div><div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-semibold text-white">Choose your practice</h2><span className="text-xs text-[#8B9BB8]">4 practice modes</span></div><div className="grid gap-3 sm:grid-cols-2">{MODES.map(m=><button key={m.id} onClick={()=>{setMode(m.id);setScreen('setup');}} className="y-panel group rounded-2xl p-5 text-left transition hover:-translate-y-0.5 hover:border-[#A8DFFF]/30"><div className="flex items-start justify-between"><div className="grid h-11 w-11 place-items-center rounded-xl bg-[#A8DFFF]/10 text-[#A8DFFF]"><m.icon size={21}/></div><span className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[10px] text-[#9aadc8]">{m.tag}</span></div><h3 className="mt-4 font-semibold text-white">{m.title}</h3><p className="mt-1 text-sm text-[#8B9BB8]">{m.description}</p></button>)}</div></div>
-    <div className="y-panel rounded-2xl p-5"><div className="flex items-center justify-between"><div><h2 className="font-semibold text-white">Recent attempts</h2><p className="mt-1 text-xs text-[#8B9BB8]">Your practice history is synced with Supabase.</p></div><Clock3 size={19} className="text-[#A8DFFF]"/></div>{attempts.length===0?<p className="py-8 text-center text-sm text-[#8B9BB8]">No attempts yet. Start a session to build your history.</p>:<div className="mt-4 space-y-2">{attempts.slice(0,6).map(a=><div key={a.id} className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.035] p-3"><div className="min-w-0"><p className="truncate text-sm font-medium text-white">{a.mode==='mock'?'Mock exam':a.mode==='chapter'?'Chapter practice':a.mode==='topic'?'Topic practice':'Quick MCQ'} · {a.level}</p><p className="mt-1 text-xs text-[#8B9BB8]">{new Date(a.submitted_at).toLocaleString()} · {fmt(a.duration_seconds)}</p></div><div className="shrink-0 text-right"><p className="font-semibold text-[#A8DFFF]">{a.score}/{a.question_count}</p><p className="text-[10px] text-[#8B9BB8]">{a.correct_count} correct</p></div></div>)}</div>}</div>
-    <p className="text-center text-[11px] text-[#657895]">Demo question bank · Results and timing are saved per attempt · Question content lives in Git.</p>
+    <div><p className="text-xs uppercase tracking-widest text-[#627b96]">Your CA workspace · {level}</p><h1 className="mt-1 text-3xl font-semibold text-[#203b55]">Practice</h1><p className="mt-2 text-sm text-[#627b96]">Choose a chapter to learn or sit a timed mock paper.</p></div>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[['Attempts',String(attempts.length)],['Questions',String(totalQuestions)],['Accuracy',totalQuestions?\`\${Math.round(totalCorrect/totalQuestions*100)}%\`:'0%'],['Mistakes',String(mistakes.length)]].map(([k,v])=><div key={k} className="y-panel rounded-2xl p-4"><p className="text-xs text-[#627b96]">{k}</p><p className="mt-1 text-2xl font-semibold text-[#203b55]">{v}</p></div>)}</div>
+    <div className="grid gap-3 sm:grid-cols-2"><button onClick={()=>{setMode('chapter');setPaperId('');setChapterName('');setScreen('setup');}} className="y-panel rounded-2xl p-5 text-left"><BookOpen className="text-sky-600" size={24}/><h2 className="mt-4 font-semibold text-[#203b55]">Chapter MCQ</h2><p className="mt-1 text-sm text-[#627b96]">Select subject → chapter → practise every available question with instant explanations.</p></button><button onClick={()=>{setMode('mock');setPaperId('');setScreen('setup');}} className="y-panel rounded-2xl p-5 text-left"><FileText className="text-sky-600" size={24}/><h2 className="mt-4 font-semibold text-[#203b55]">Mock Exam</h2><p className="mt-1 text-sm text-[#627b96]">Select subject and paper source, then attempt the timed paper.</p></button></div>
+    <div className="y-panel rounded-2xl p-5"><h2 className="font-semibold text-[#203b55]">Revision & mistakes</h2><p className="mt-1 text-xs text-[#627b96]">Saved questions stay available for later revision.</p><div className="mt-4 grid grid-cols-3 gap-2"><button onClick={()=>{setMode('saved');setPaperId('');setScreen('setup');}} className="rounded-xl bg-sky-500/10 p-3 text-sm font-semibold text-sky-700">Revision · {revision.length}</button><button onClick={()=>{setMode('saved');setPaperId('');setScreen('setup');}} className="rounded-xl bg-amber-500/10 p-3 text-sm font-semibold text-amber-700">Important · {important.length}</button><button onClick={()=>{setMode('saved');setPaperId('');setScreen('setup');}} className="rounded-xl bg-rose-500/10 p-3 text-sm font-semibold text-rose-700">Mistakes · {mistakes.length}</button></div></div>
+    <div className="y-panel rounded-2xl p-5"><div className="flex items-center justify-between"><div><h2 className="font-semibold text-[#203b55]">Recent attempts</h2><p className="mt-1 text-xs text-[#627b96]">Synced to your practice history.</p></div><Clock3 className="text-sky-600"/></div>{attempts.length===0?<p className="py-8 text-center text-sm text-[#627b96]">No attempts yet.</p>:<div className="mt-4 space-y-2">{attempts.slice(0,6).map(a=><div key={a.id} className="flex items-center justify-between gap-3 rounded-xl bg-sky-500/5 p-3"><div><p className="text-sm font-medium text-[#203b55]">{a.mode==='mock'?'Mock exam':'Chapter practice'} · {a.level}</p><p className="mt-1 text-xs text-[#627b96]">{new Date(a.submitted_at).toLocaleString()} · {fmt(a.duration_seconds)}</p></div><p className="font-semibold text-sky-700">{a.score}/{a.question_count}</p></div>)}</div>}</div>
   </div>;
 }
