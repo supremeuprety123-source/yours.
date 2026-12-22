@@ -3,7 +3,7 @@ import { useApp } from '../contexts/AppContext';
 import { getAll, updateRecord } from '../lib/store';
 import { ensureIntermediatePapers } from '../lib/levelUnlock';
 import type { Paper, Chapter, Routine, Transaction, Exam, MockScore, FocusSession, DiaryEntry, Lesson } from '../lib/types';
-import { chapterProgressScore, paperProgressScore, levelProgressScore, getGreeting, getCurriculumTree, formatCurrency, daysUntil, formatTime, todayISO, levelIsReady } from '../lib/utils';
+import { chapterProgressScore, paperProgressScore, levelProgressScore, getGreeting, getCurriculumTree, formatCurrency, daysUntil, formatTime, todayISO, levelIsReady, routinesOnDate } from '../lib/utils';
 import { CheckCircle2, Lock, Circle, Flame, Clock, TrendingUp, Calendar, BookOpen, Target, Award, FileText } from 'lucide-react';
 
 const LEVELS: ('Foundation' | 'Intermediate' | 'Final')[] = ['Foundation', 'Intermediate', 'Final'];
@@ -72,13 +72,8 @@ export default function Home() {
   };
 
   const today = todayISO();
-  const dayOfWeek = new Date().getDay();
-  const todayRoutines = routines.filter(r => {
-    if (r.date === today) return true;
-    if (r.repeat_type === 'daily') return !r.repeat_exceptions?.includes(today);
-    if (r.repeat_type === 'weekly') return r.repeat_days?.includes(dayOfWeek) && !r.repeat_exceptions?.includes(today);
-    return false;
-  }).sort((a, b) => a.start_time.localeCompare(b.start_time));
+  // Same shared logic as Planner Day view — Home always matches Planner for today
+  const todayRoutines = routinesOnDate(routines, today);
 
   const income = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
   const expense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);

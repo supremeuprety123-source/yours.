@@ -1,4 +1,33 @@
-import type { Chapter, Paper, Lesson, CALevel } from './types';
+import type { Chapter, Paper, Lesson, Routine, CALevel } from './types';
+
+/**
+ * Single source of truth for "does this routine occur on this date?".
+ * Used by BOTH Home (Today's Routines) and Planner (Day/Week/Month views)
+ * so the two pages can never drift out of sync.
+ * Semantics (from Planner): repeat_until is inclusive last day; a one-off
+ * `date` always occurs that day; daily honours repeat_days weekday limits
+ * and repeat_exceptions; weekly honours repeat_days + exceptions;
+ * monthly occurs on the 1st.
+ */
+export function routineOccursOn(r: Routine, date: string): boolean {
+  if (r.repeat_until && date > r.repeat_until) return false;
+  if (r.date === date) return true;
+  const dow = new Date(date + 'T00:00').getDay();
+  if (r.repeat_type === 'daily') {
+    if (r.repeat_days && r.repeat_days.length > 0 && !r.repeat_days.includes(dow)) return false;
+    return !r.repeat_exceptions?.includes(date);
+  }
+  if (r.repeat_type === 'weekly') return !!r.repeat_days?.includes(dow) && !r.repeat_exceptions?.includes(date);
+  if (r.repeat_type === 'monthly') return new Date(date + 'T00:00').getDate() === 1;
+  return false;
+}
+
+/** All routines occurring on `date` (YYYY-MM-DD), sorted by start time. */
+export function routinesOnDate(routines: Routine[], date: string): Routine[] {
+  return routines
+    .filter(r => routineOccursOn(r, date))
+    .sort((a, b) => (a.start_time || '').localeCompare(b.start_time || ''));
+}
 
 export function chapterProgressScore(ch: Chapter): number {
   const completion = (ch.completion / 100) * 40;

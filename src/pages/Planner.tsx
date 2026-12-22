@@ -9,7 +9,7 @@ import {
   GYM_WEEKLY_PLAN,
   GYM_PLAN_TAG,
 } from '../lib/revisionPlan';
-import { todayISO, formatTime, formatDate, addDays, toLocalISO } from '../lib/utils';
+import { todayISO, formatTime, formatDate, addDays, toLocalISO, routinesOnDate } from '../lib/utils';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
@@ -189,22 +189,7 @@ export default function Planner() {
     return <div className="flex items-center justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#A8DFFF] border-t-transparent" /></div>;
   }
 
-  const getRoutinesForDate = (date: string) => {
-    const dow = new Date(date + 'T00:00').getDay();
-    return routines.filter(r => {
-      // Stop after repeat_until (inclusive last day)
-      if (r.repeat_until && date > r.repeat_until) return false;
-      if (r.date === date) return true;
-      if (r.repeat_type === 'daily') {
-        // Check repeat_days if specified (allows excluding specific weekdays)
-        if (r.repeat_days && r.repeat_days.length > 0 && !r.repeat_days.includes(dow)) return false;
-        return !r.repeat_exceptions?.includes(date);
-      }
-      if (r.repeat_type === 'weekly') return r.repeat_days?.includes(dow) && !r.repeat_exceptions?.includes(date);
-      if (r.repeat_type === 'monthly') return new Date(date + 'T00:00').getDate() === 1;
-      return false;
-    }).sort((a, b) => a.start_time.localeCompare(b.start_time));
-  };
+  const getRoutinesForDate = (date: string) => routinesOnDate(routines, date);
 
   const todayRoutines = getRoutinesForDate(selectedDate);
   const todayDone = todayRoutines.filter(r => r.completed_dates?.includes(selectedDate));
