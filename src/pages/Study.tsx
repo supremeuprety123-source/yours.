@@ -6,7 +6,8 @@ import { chapterProgressScore, paperProgressScore, levelProgressScore, formatTim
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
-import { Plus, Edit2, Trash2, Star, Clock, RotateCw, BookOpen, Award, CheckCircle2, Circle, ChevronRight, ArrowUp, ArrowDown, Target } from 'lucide-react';
+import { Plus, Edit2, Trash2, Star, Clock, RotateCw, BookOpen, Award, CheckCircle2, Circle, ChevronRight, ArrowUp, ArrowDown, Target, FileText } from 'lucide-react';
+import { getPaperBookLinks, getChapterPdfUrl, getChapterBookPage, openBookSmart, openChapterBook } from '../lib/bookLinks';
 
 export default function Study() {
   const { profile, refreshKey, refreshAll, registerBackHandler, activePage, goBackPage } = useApp();
@@ -161,6 +162,13 @@ export default function Study() {
                 <div className="text-2xl font-bold text-[#A8DFFF]">{chScore}%</div>
                 <div className="text-[10px] text-[#8B9BB8]">progress</div>
               </div>
+              {selectedPaper && getChapterBookPage(selectedPaper, selectedChapter.name) && (
+                <button
+                  onClick={() => openChapterBook(selectedPaper, selectedChapter.name)}
+                  title={getChapterPdfUrl(selectedPaper, selectedChapter.name) ? 'Open chapter PDF (ICAI)' : 'Open ICAI book page'}
+                  className="rounded-lg p-2 text-[#A8DFFF] hover:bg-[#A8DFFF]/10 bg-[#A8DFFF]/10"
+                ><FileText size={16} /></button>
+              )}
               <button onClick={() => { setEditingChapter(selectedChapter); setChapterModal(true); }} className="rounded-lg p-2 text-[#8B9BB8] hover:text-[#E6EEF8] hover:bg-[#162033]"><Edit2 size={16} /></button>
               <button onClick={() => setDeleteTarget({ type: 'chapter', id: selectedChapter.id, name: selectedChapter.name })} className="rounded-lg p-2 text-[#8B9BB8] hover:text-[#FF8A9A] hover:bg-[#162033]"><Trash2 size={16} /></button>
             </div>
@@ -365,6 +373,19 @@ export default function Study() {
               </div>
               <h2 className="text-xl font-bold text-[#F4F8FF]">{selectedPaper.name}</h2>
               <p className="text-xs text-[#8B9BB8] mt-1">ICAI CA {selectedPaper.level} · {paperChapters.length} chapters · {formatTime(paperChapters.reduce((s, c) => s + c.time_spent, 0))}</p>
+              {getPaperBookLinks(selectedPaper).length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {getPaperBookLinks(selectedPaper).map((b) => (
+                    <button
+                      key={b.url}
+                      onClick={() => openBookSmart(b.url)}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#A8DFFF]/10 px-2.5 py-1.5 text-xs font-medium text-[#A8DFFF] hover:bg-[#A8DFFF]/20 transition-colors"
+                    >
+                      <FileText size={13} /> {b.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="flex items-center gap-2">
               <div className="text-right">
@@ -439,6 +460,17 @@ export default function Study() {
                       </div>
                       <ChevronRight size={18} className="text-[#5A7094] shrink-0" />
                     </button>
+
+                    {/* Open ICAI book / chapter PDF */}
+                    {getChapterBookPage(selectedPaper, ch.name) && (
+                      <button
+                        onClick={(e) => { e.stopPropagation(); openChapterBook(selectedPaper, ch.name); }}
+                        title={getChapterPdfUrl(selectedPaper, ch.name) ? 'Open chapter PDF (ICAI)' : 'Open ICAI book page'}
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#A8DFFF]/10 text-[#A8DFFF] hover:bg-[#A8DFFF]/20 transition-colors"
+                      >
+                        <FileText size={18} />
+                      </button>
+                    )}
                   </div>
                 );
               })}
@@ -484,6 +516,7 @@ export default function Study() {
               .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
             const score = paperProgressScore(paperChapters);
             const completed = paperChapters.filter(c => c.status === 'completed').length;
+            const bookLinks = getPaperBookLinks(paper);
             return (
               <button
                 key={paper.id}
@@ -510,6 +543,22 @@ export default function Study() {
                 <div className="mt-3 h-1.5 rounded-full bg-[#162033] overflow-hidden">
                   <div className="h-full bg-[#A8DFFF] rounded-full transition-all" style={{ width: `${score}%` }} />
                 </div>
+                {bookLinks.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {bookLinks.map((b) => (
+                      <span
+                        key={b.url}
+                        role="button"
+                        tabIndex={0}
+                        onClick={(e) => { e.stopPropagation(); openBookSmart(b.url); }}
+                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); openBookSmart(b.url); } }}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#A8DFFF]/10 px-2.5 py-1.5 text-xs font-medium text-[#A8DFFF] hover:bg-[#A8DFFF]/20 cursor-pointer"
+                      >
+                        <FileText size={13} /> {b.label}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </button>
             );
           })}
