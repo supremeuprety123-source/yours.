@@ -193,6 +193,7 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
     setPlanned(todayEntry?.planned || '');
     setFoods(todayEntry?.nutrition_log?.foods || []);
     setWaterMl(todayEntry?.nutrition_log?.water_ml || 0);
+    setActivities(todayEntry?.activity_log || []);
     entryId.current = todayEntry?.id || null;
     setDirty(false);
   }, [todayEntry?.id, selectedDate]);
@@ -200,7 +201,7 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
   const doSave = useCallback(async () => {
     if (isSaving.current) return;
     // Don't save if nothing meaningful has been entered and no existing entry
-    if (!journal && !learned && !planned && foods.length === 0 && waterMl === 0 && mood === 3 && tags.length === 0 && rating === 3 && !entryId.current) {
+    if (!journal && !learned && !planned && foods.length === 0 && waterMl === 0 && activities.length === 0 && mood === 3 && tags.length === 0 && rating === 3 && !entryId.current) {
       return;
     }
     isSaving.current = true;
@@ -213,15 +214,20 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
         entryId.current = rec.id;
       }
       setSaved(true);
+      setSaveError(false);
       setDirty(false);
       setTimeout(() => setSaved(false), 2000);
       onChanged();
+    } catch (error) {
+      console.error('[diary] Save failed:', error);
+      setSaveError(true);
+      setDirty(true);
     } finally {
       isSaving.current = false;
     }
   }, [selectedDate, mood, tags, rating, journal, learned, planned, foods, waterMl, activities, onChanged]);
 
-  // Auto-save every 15 seconds if dirty
+  // Auto-save shortly after edits so entries are less likely to be lost
   useEffect(() => {
     if (!dirty) return;
     const timer = setTimeout(() => {
