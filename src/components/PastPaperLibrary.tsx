@@ -27,6 +27,13 @@ const papers: PastPaper[] = sessions.flatMap(([session,year],i)=>ids[i].map((fil
   url:`https://resource.cdn.icai.org/${file}`,
 })));
 
+type ExtraResource = { year:string; session:string; kind:'MTP'|'RTP'; series?:string; subject:string; group:string; paperUrl:string; answerUrl?:string };
+const extraResources: ExtraResource[] = [
+...[['Advanced Accounting','https://resource.cdn.icai.org/88953bos-aps2810-p1.pdf','Group I'],['Corporate and Other Laws','https://resource.cdn.icai.org/88954bos-aps2810-p2.pdf','Group I'],['Taxation','https://resource.cdn.icai.org/88955bos-aps2810-p3.pdf','Group I'],['Cost and Management Accounting','https://resource.cdn.icai.org/88956bos-aps2810-p4.pdf','Group II'],['Auditing and Ethics','https://resource.cdn.icai.org/88957bos-aps2810-p5.pdf','Group II'],['Financial Management and Strategic Management','https://resource.cdn.icai.org/88958bos-aps2810-p6.pdf','Group II']].map(([subject,paperUrl,group])=>({year:'2026',session:'January 2026',kind:'RTP' as const,subject,group,paperUrl})),
+...[['Advanced Accounting','https://resource.cdn.icai.org/86537rtp-int-g1-sep2025-1.pdf','Group I'],['Corporate and Other Laws','https://resource.cdn.icai.org/86538rtp-int-g1-sep2025-2.pdf','Group I'],['Taxation','https://resource.cdn.icai.org/86539rtp-int-g1-sep2025-3.pdf','Group I'],['Cost and Management Accounting','https://resource.cdn.icai.org/86540rtp-int-g2-sep2025-4.pdf','Group II'],['Auditing and Ethics','https://resource.cdn.icai.org/86541rtp-int-g2-sep2025-5.pdf','Group II'],['Financial Management and Strategic Management','https://resource.cdn.icai.org/86542rtp-int-g2-sep2025-6.pdf','Group II']].map(([subject,paperUrl,group])=>({year:'2025',session:'September 2025',kind:'RTP' as const,subject,group,paperUrl})),
+{year:'2025',session:'March 2025',kind:'MTP',series:'Series I · 15 March',subject:'Cost and Management Accounting',group:'Group II',paperUrl:'https://boslive.icai.org/mock_test_paper/MTP_44_51_QUESTIONS_1741871839.pdf',answerUrl:'https://boslive.icai.org/mock_test_paper/MTP_44_51_ANSWERS_1742270731.pdf'},
+{year:'2025',session:'July 2025',kind:'MTP',series:'Series I · 21 July',subject:'Advanced Accounting',group:'Group I',paperUrl:'https://boslive.icai.org/mock_test_paper/MTP_51_48_QUESTIONS_1752990730.pdf',answerUrl:'https://boslive.icai.org/mock_test_paper/MTP_51_48_ANSWERS_1753159591.pdf'},
+];
 export default function PastPaperLibrary({ onBack }: { onBack: () => void }) {
   const [year,setYear]=useState('All years');
   const [session,setSession]=useState('All sessions');
@@ -58,39 +65,25 @@ export default function PastPaperLibrary({ onBack }: { onBack: () => void }) {
     </div>
     {(resourceType==='All types'||resourceType==='Past Question Papers')&&(grouped.length===0?<div className="y-panel rounded-2xl p-8 text-center text-sm text-[#627b96]">No papers match these filters.</div>:grouped.map(g=><section key={g.name} className="y-panel rounded-2xl p-4 sm:p-5"><div className="mb-3 flex items-center justify-between"><h2 className="font-semibold text-[#203b55]">{g.name}</h2><span className="text-xs text-[#627b96]">{g.items.length} papers</span></div><div className="grid gap-2 sm:grid-cols-2">{g.items.map(p=><div key={p.url} className="flex items-center gap-3 rounded-xl border border-current/10 bg-white/35 p-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-500/10 text-sky-700"><FileText size={19}/></div><div className="min-w-0 flex-1"><p className="text-xs text-[#627b96]">{p.group} · Paper {p.paper}</p><p className="text-sm font-semibold text-[#203b55]">{p.subject}</p></div><a href={p.url} target="_blank" rel="noreferrer" aria-label={`Open ${p.session} ${p.subject} PDF`} className="rounded-lg bg-sky-600 px-3 py-2 text-xs font-bold text-white"><ExternalLink size={14}/></a></div>)}</div></section>)
     )}
-    {resourceType!=='Past Question Papers'&&<section className="space-y-5">
-      <div>
-        <p className="text-xs uppercase tracking-widest text-[#627b96]">Official ICAI practice resources</p>
-        <h2 className="mt-1 text-xl font-semibold text-[#203b55]">MTPs, RTPs & Suggested Answers</h2>
-        <p className="mt-2 text-sm text-[#627b96]">Arranged in the same year → exam session → resource format as the past-paper list. Open the official ICAI collection for the selected resource; choose the exact subject and PDF there.</p>
-      </div>
-      {[
-        {year:'2026',sessions:['January 2026','May 2026','September 2026']},
-        {year:'2025',sessions:['January 2025','May 2025','September 2025']},
-        {year:'2024',sessions:['May 2024','September 2024']},
-      ].filter(y=>year==='All years'||y.year===year).map(y=><section key={y.year} className="y-panel rounded-2xl p-4 sm:p-5">
-        <div className="mb-4 flex items-center justify-between"><h3 className="text-lg font-semibold text-[#203b55]">{y.year}</h3><span className="text-xs text-[#627b96]">{y.sessions.length} exam sessions</span></div>
-        <div className="space-y-3">
-          {y.sessions.filter(s=>session==='All sessions'||s===session).map(s=><div key={s} className="rounded-xl border border-current/10 bg-white/30 p-3 sm:p-4">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-semibold text-[#203b55]">{s}</h4><span className="text-xs text-[#627b96]">CA Intermediate</span></div>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {[
-                {name:'Mock Test Papers (MTP)',url:'https://boslive.icai.org/education_content.php?p=Mock%20Test%20Paper%20Series&c=intermediate',answer:'https://boslive.icai.org/education_content.php?p=Suggested%20Answers&c=intermediate'},
-                {name:'Revision Test Papers (RTP)',url:'https://boslive.icai.org/education_content.php?p=Revision%20Test%20Papers&c=intermediate',answer:'https://boslive.icai.org/education_content.php?p=Suggested%20Answers&c=intermediate'},
-                {name:'Previous Year Suggested Answers',url:'https://boslive.icai.org/education_content.php?p=Previous%20Year%20Question%20Papers%20-%20New%20Scheme&c=intermediate',answer:'https://boslive.icai.org/education_content.php?p=Previous%20Year%20Suggested%20Answers&c=intermediate'},
-                {name:'Model Test Papers',url:'https://boslive.icai.org/education_content.php?p=Model%20Test%20Papers&c=intermediate',answer:'https://boslive.icai.org/education_content.php?p=Suggested%20Answers&c=intermediate'},
-              ].filter(item=>resourceType==='All types'||item.name===resourceType||(resourceType==='Suggested Answers'&&item.name==='Previous Year Suggested Answers')).map(item=><div key={item.name} className="rounded-xl border border-current/10 bg-white/40 p-3">
-                <p className="text-sm font-semibold text-[#203b55]">{item.name}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <a href={item.url} target="_blank" rel="noreferrer" className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-3 py-2.5 text-xs font-bold text-white"><FileText size={14}/> Question / Paper list <ExternalLink size={12}/></a>
-                  <a href={item.answer} target="_blank" rel="noreferrer" className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-sky-600/30 px-3 py-2.5 text-xs font-bold text-sky-700"><CheckCircle2 size={14}/> Answer list <ExternalLink size={12}/></a>
-                </div>
-              </div>)}
-            </div>
-          </div>)}
-        </div>
-      </section>)}
-    </section>}
-    <div className="rounded-2xl border border-current/10 p-4"><p className="text-xs leading-relaxed text-[#627b96]">Important: the past-examination section contains individual paper PDFs. MTP/RTP and answer buttons open the official ICAI collections, not a guessed individual PDF. ICAI may publish different subjects and series under each exam cycle.</p><a href="https://boslive.icai.org/index.php" target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-sky-700">Open ICAI BoS Knowledge Portal <ExternalLink size={14}/></a></div>
+    {(resourceType==='All types'||resourceType==='Mock Test Papers (MTP)'||resourceType==='Revision Test Papers (RTP)')&&(()=>{
+      const chosen=extraResources.filter(r=>(year==='All years'||r.year===year)&&(session==='All sessions'||r.session===session)&&(subject==='All subjects'||r.subject===subject)&&(group==='All groups'||r.group===group)&&(resourceType==='All types'||(resourceType==='Mock Test Papers (MTP)'&&r.kind==='MTP')||(resourceType==='Revision Test Papers (RTP)'&&r.kind==='RTP'))&&(!query||(r.year+' '+r.session+' '+r.kind+' '+(r.series||'')+' '+r.subject).toLowerCase().includes(query.toLowerCase())));
+      const buckets=Array.from(new Set(chosen.map(r=>r.year+'|'+r.session+'|'+r.kind)));
+      return <section className="space-y-4">
+        <div><p className="text-xs uppercase tracking-widest text-[#627b96]">Direct PDF links · verified individually</p><h2 className="mt-1 text-xl font-semibold text-[#203b55]">MTP & RTP Papers</h2><p className="mt-2 text-sm text-[#627b96]">Each entry opens its own PDF. RTP PDFs contain their questions and solutions; MTP question papers and suggested answers have separate links where both were verified.</p></div>
+        {buckets.length===0?<div className="y-panel rounded-2xl p-6 text-sm text-[#627b96]">No individually verified PDFs match these filters yet. More papers will appear as their exact links are verified.</div>:buckets.map(bucket=>{
+          const parts=bucket.split('|'); const yr=parts[0], sess=parts[1], kind=parts[2];
+          const items=chosen.filter(r=>r.year===yr&&r.session===sess&&r.kind===kind);
+          return <section key={bucket} className="y-panel rounded-2xl p-4 sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-semibold text-[#203b55]">{yr} · {sess}</h3><p className="text-xs text-[#627b96]">{kind==='MTP'?'Mock Test Papers':'Revision Test Papers'} · {items[0]?.series||'ICAI publication'}</p></div><span className="text-xs text-[#627b96]">{items.length} subject PDFs</span></div>
+            <div className="grid gap-2 sm:grid-cols-2">{items.map(r=><div key={r.paperUrl} className="rounded-xl border border-current/10 bg-white/40 p-3">
+              <div className="flex items-start justify-between gap-2"><div><p className="text-xs text-[#627b96]">{r.group} · {kind}</p><p className="text-sm font-semibold text-[#203b55]">{r.subject}</p></div><span className="rounded-md bg-sky-500/10 px-2 py-1 text-[10px] font-semibold text-sky-700">PDF verified</span></div>
+              <div className="mt-3 flex flex-wrap gap-2"><a href={r.paperUrl} target="_blank" rel="noreferrer" className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-3 py-2.5 text-xs font-bold text-white"><FileText size={14}/>{kind==='RTP'?'Open RTP PDF':'Question PDF'}<ExternalLink size={12}/></a>
+              {r.answerUrl?<a href={r.answerUrl} target="_blank" rel="noreferrer" className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-sky-600/30 px-3 py-2.5 text-xs font-bold text-sky-700"><CheckCircle2 size={14}/>Suggested Answer<ExternalLink size={12}/></a>:<span className="inline-flex flex-1 items-center justify-center rounded-lg border border-current/10 px-2 py-2 text-center text-[11px] text-[#627b96]">Solutions included in RTP PDF</span>}</div>
+            </div>)}</div>
+          </section>;
+        })}
+      </section>;
+    })()}
+    <div className="rounded-2xl border border-current/10 p-4"><p className="text-xs leading-relaxed text-[#627b96]">Only individually verified PDF URLs are shown here. This is a growing verified index, not a claim that every ICAI attempt and series has been collected yet. Past examination papers remain in their separate section.</p><a href="https://www.icai.org/post/about-bos-knowledge-portal" target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-sky-700">ICAI BoS Knowledge Portal <ExternalLink size={14}/></a></div>
   </div>;
 }
