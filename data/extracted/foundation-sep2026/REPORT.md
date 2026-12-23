@@ -69,3 +69,18 @@ P1/P2 are descriptive papers (Q1 compulsory + any 4 of Q2–Q6): stored with `op
 2. Decide items 8–14 (esp. Q25 dual key, Q99, Q96).
 3. Only then: convert the MCQ records (P3 + P4, minus excluded items) to the app's `PracticeQuestion` format in `src/data/practiceQuestions.ts`; keep P1/P2 descriptive sets as a separate PYQ bank (not MCQ-compatible).
 4. Production merge only after your approval, per standing rule.
+
+## 7. Addendum (2026-12-23): imported into the app
+
+Per user decision, the MCQs were imported into the app's practice bank
+(`src/data/practiceQuestions.ts`, via `scripts/import_foundation_sep2026.py`)
+and the descriptive sets were wired into a new **PYQ Papers** page
+(`src/pages/PyqViewer.tsx` + generated `src/data/descriptivePyq.ts`).
+
+- P3: 97 imported (Q25 → A per user decision; Q99 kept per ICAI key).
+  **Excluded: Q10, Q19, Q35** — ICAI's own key declares no correct option, so
+  they cannot be graded honestly in the MCQ bank; they remain in
+  `quantitative-aptitude.json`.
+- P4: 100 imported (Q96 kept per ICAI key; Q1 diagram caveat stands).
+- P1/P2: 47 descriptive questions shown in the PYQ viewer with answer
+  outlines where extracted; Q5–Q6 (P1) and Q6b/c (P2) still pending.
