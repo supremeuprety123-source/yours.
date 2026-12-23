@@ -1042,8 +1042,8 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
 
   useEffect(() => {
     const pauseWhenHidden = () => {
-      if (document.visibilityState === 'hidden' && running) {
-        setRunning(false);
+      if (document.visibilityState === 'hidden') {
+        if (running) setRunning(false);
         void saveSegment(elapsed, phase !== 'break');
       }
     };
@@ -1088,7 +1088,7 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
         <div className={`grid w-full gap-3 ${large ? 'sm:grid-cols-2' : 'max-w-xs'}`}>
           <label className="text-xs text-[#8B9BB8]">
             Chapter / subject
-            <select disabled={running} value={chapterId} onChange={event => setChapterId(event.target.value)} className="mt-1.5 w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-3 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF] disabled:opacity-60">
+            <select disabled={running || elapsed > 0} value={chapterId} onChange={event => setChapterId(event.target.value)} className="mt-1.5 w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-3 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF] disabled:opacity-60">
               <option value="">No chapter linked</option>
               {papers.map(paper => (
                 <optgroup key={paper.id} label={paper.name}>
@@ -1104,7 +1104,7 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
           </label>
           <label className="text-xs text-[#8B9BB8]">
             Session purpose
-            <select disabled={running} value={activityType} onChange={event => setActivityType(event.target.value as 'study' | 'revision' | 'practice')} className="mt-1.5 w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-3 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF] disabled:opacity-60">
+            <select disabled={running || elapsed > 0} value={activityType} onChange={event => setActivityType(event.target.value as 'study' | 'revision' | 'practice')} className="mt-1.5 w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-3 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF] disabled:opacity-60">
               <option value="study">Study</option>
               <option value="revision">Revision</option>
               <option value="practice">Question practice</option>
@@ -1119,7 +1119,7 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
         )}
 
         <div className="flex items-center gap-3">
-          <button onClick={() => void toggleRunning()} className={`flex items-center justify-center gap-2 rounded-2xl bg-[#A8DFFF] font-semibold text-black hover:bg-[#C9ECFF] ${large ? 'min-w-44 px-8 py-4 text-base' : 'px-6 py-2.5 text-sm'}`}>
+          <button disabled={savingRef.current || (!running && mode !== 'stopwatch' && elapsed >= target * 60)} onClick={() => void toggleRunning()} className={`flex items-center justify-center gap-2 rounded-2xl bg-[#A8DFFF] font-semibold text-black hover:bg-[#C9ECFF] ${large ? 'min-w-44 px-8 py-4 text-base' : 'px-6 py-2.5 text-sm'}`}>
             {running ? <><Pause size={large ? 20 : 16} /> Pause & Save</> : <><Play size={large ? 20 : 16} /> Start</>}
           </button>
           <button onClick={() => void reset()} aria-label="Stop and reset timer" title="Stop and reset" className={`rounded-2xl border border-[rgba(210,230,255,0.12)] text-[#E6EEF8] hover:bg-[#162033] ${large ? 'p-4' : 'px-4 py-2.5'}`}>
@@ -1145,7 +1145,7 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
         </div>
         <div className="mb-4 flex gap-1 rounded-xl border border-[rgba(210,230,255,0.07)] p-1">
           {([['pomodoro', Timer], ['countdown', Clock], ['stopwatch', Clock]] as [TimerMode, any][]).map(([m, Icon]) => (
-            <button key={m} disabled={running} onClick={() => setMode(m)} className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium capitalize transition-colors disabled:opacity-40 ${mode === m ? 'bg-[#A8DFFF] text-black' : 'text-[#9AADC8]'}`}>
+            <button key={m} disabled={running || elapsed > 0} onClick={() => setMode(m)} className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium capitalize transition-colors disabled:opacity-40 ${mode === m ? 'bg-[#A8DFFF] text-black' : 'text-[#9AADC8]'}`}>
               <Icon size={14} /> {m}
             </button>
           ))}
@@ -1174,7 +1174,7 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
             </div>
             <div className="mb-8 flex gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-1.5">
               {([['pomodoro', Timer], ['countdown', Clock], ['stopwatch', Clock]] as [TimerMode, any][]).map(([m, Icon]) => (
-                <button key={m} disabled={running} onClick={() => setMode(m)} className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-medium capitalize disabled:opacity-40 ${mode === m ? 'bg-[#A8DFFF] text-[#07111D]' : 'text-[#9AADC8]'}`}>
+                <button key={m} disabled={running || elapsed > 0} onClick={() => setMode(m)} className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-medium capitalize disabled:opacity-40 ${mode === m ? 'bg-[#A8DFFF] text-[#07111D]' : 'text-[#9AADC8]'}`}>
                   <Icon size={15} /> {m}
                 </button>
               ))}
