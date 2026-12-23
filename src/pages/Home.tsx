@@ -88,8 +88,8 @@ export default function Home() {
   const routinePlannedTotal = routineProgress.reduce((sum, r) => sum + r.planned, 0);
   const routineActualTotal = linkedRoutineLogs.reduce((sum, log) => sum + log.duration_min, 0);
   const manualStudyMinutes = todayDayLogs.filter(log => !log.routine_id && ['Study', 'Coaching'].includes(log.category)).reduce((sum, log) => sum + log.duration_min, 0);
+  const studyTimeLogged = linkedRoutineLogs.filter(log => ['Study', 'Coaching'].includes(log.category)).reduce((sum, log) => sum + log.duration_min, 0) + manualStudyMinutes;
   const todayStudyFocusMinutes = todaySessions.filter(session => /study|account|law|quant|economic/i.test(session.subject || '')).reduce((sum, session) => sum + session.duration, 0);
-  const actualStudyMinutes = linkedRoutineLogs.filter(log => ['Study', 'Coaching'].includes(log.category)).reduce((sum, log) => sum + log.duration_min, 0) + manualStudyMinutes + todayStudyFocusMinutes;
   const routineWeekData = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const date = todayISODate(d); const dayR = routinesOnDate(routines, date); const done = dayR.filter(r => r.completed_dates?.includes(date)).length; return { label: d.toLocaleDateString('en-US', { weekday: 'short' }), percent: dayR.length ? Math.round(done / dayR.length * 100) : 0, done, total: dayR.length }; });
 
   const income = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
