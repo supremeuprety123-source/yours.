@@ -223,7 +223,7 @@ export default function Study() {
               <div className="flex gap-2">
                 {([
                   { key: 'red' as ConfidenceLevel, label: '🔴 Weak', color: '#FF8A9A' },
-                  { key: 'yellow' as ConfidenceLevel, label: '🟡 OK', color: '#FF8A9A' },
+                  { key: 'yellow' as ConfidenceLevel, label: '🟡 OK', color: '#F5C451' },
                   { key: 'green' as ConfidenceLevel, label: '🟢 Solid', color: '#7DDFC3' },
                 ]).map(c => (
                   <button
