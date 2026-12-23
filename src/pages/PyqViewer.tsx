@@ -61,8 +61,12 @@ export default function PyqViewer() {
                 Suggested-answer outline for this question has not been extracted yet (it sits beyond the fetched pages of the ICAI suggested answers). The question itself is complete — check the official PDF in Past Paper Library.
               </p>
             )}
-            {item.verification_status === 'unmatched' && (
-              <p className="mt-2 text-xs font-medium text-amber-600">Status: answer pending verification against ICAI suggested answers.</p>
+            {item.verification_status !== 'verified' && (
+              <p className="mt-2 text-xs font-medium text-amber-600">
+                {item.verification_status === 'matched'
+                  ? 'Status: matched to the suggested answer, but still flagged for manual review.'
+                  : 'Status: answer pending verification against ICAI suggested answers.'}
+              </p>
             )}
           </div>
         )}
