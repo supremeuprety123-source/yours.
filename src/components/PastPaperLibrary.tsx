@@ -37,6 +37,9 @@ const extraResources: ExtraResource[] = [
 {year:'2025',session:'July 2025',kind:'MTP',series:'Series I · 23 July',subject:'Taxation',group:'Group I',paperUrl:'https://boslive.icai.org/mock_test_paper/MTP_51_50_QUESTIONS_1753172741.pdf',answerUrl:'https://boslive.icai.org/mock_test_paper/MTP_51_50_ANSWERS_1753338915.pdf'},
 {year:'2025',session:'July 2025',kind:'MTP',series:'Series I · 24 July',subject:'Cost and Management Accounting',group:'Group II',paperUrl:'https://boslive.icai.org/mock_test_paper/MTP_51_51_QUESTIONS_1753276780.pdf',answerUrl:'https://boslive.icai.org/mock_test_paper/MTP_51_51_ANSWERS_1753420099.pdf'},
 {year:'2025',session:'August 2025',kind:'MTP',series:'Series II · 8 August',subject:'Auditing and Ethics',group:'Group II',paperUrl:'https://boslive.icai.org/mock_test_paper/MTP_52_52_QUESTIONS_1754571014.pdf',answerUrl:'https://boslive.icai.org/mock_test_paper/MTP_52_52_ANSWERS_1754886395.pdf'},
+{year:'2025',session:'August 2025',kind:'MTP',series:'Series II · 4 August',subject:'Advanced Accounting',group:'Group I',paperUrl:'https://boslive.icai.org/mock_test_paper/MTP_52_48_QUESTIONS_1754050421.pdf',answerUrl:'https://boslive.icai.org/mock_test_paper/MTP_52_48_ANSWERS_1754298414.pdf'},
+{year:'2025',session:'August 2025',kind:'MTP',series:'Series II · 5 August',subject:'Corporate and Other Laws',group:'Group I',paperUrl:'https://boslive.icai.org/mock_test_paper/MTP_52_49_QUESTIONS_1754310017.pdf',answerUrl:'https://boslive.icai.org/mock_test_paper/MTP_52_49_ANSWERS_1754387550.pdf'},
+{year:'2025',session:'August 2025',kind:'MTP',series:'Series II · 6 August',subject:'Taxation',group:'Group I',paperUrl:'https://boslive.icai.org/mock_test_paper/MTP_52_50_QUESTIONS_1754375777.pdf',answerUrl:'https://boslive.icai.org/mock_test_paper/MTP_52_50_ANSWERS_1754470581.pdf'},
 ];
 export default function PastPaperLibrary({ onBack }: { onBack: () => void }) {
   const [year,setYear]=useState('All years');
