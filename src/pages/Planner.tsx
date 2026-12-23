@@ -875,6 +875,7 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
   const segmentStartedAtRef = useRef<string | null>(null);
   const segmentBaseElapsedRef = useRef(0);
   const completionLockRef = useRef(false);
+  const savingRef = useRef(false);
 
   const selectedChapter = chapters.find(chapter => chapter.id === chapterId);
   const selectedPaper = papers.find(paper => paper.id === selectedChapter?.paper_id);
@@ -902,40 +903,45 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
   const saveSegment = useCallback(async (totalElapsed: number) => {
     const startAt = segmentStartedAtRef.current;
     const seconds = Math.max(0, totalElapsed - segmentBaseElapsedRef.current);
-    if (!startAt || seconds < 1 || (mode === 'pomodoro' && phase === 'break')) return;
-    const finishedAt = new Date();
-    const startedAt = new Date(startAt);
-    const chapter = chapters.find(item => item.id === chapterId);
-    const minutes = Math.floor(seconds / 60);
+    if (!startAt || seconds < 1 || (mode === 'pomodoro' && phase === 'break') || savingRef.current) return;
+    savingRef.current = true;
+    try {
+      const finishedAt = new Date();
+      const startedAt = new Date(startAt);
+      const chapter = chapters.find(item => item.id === chapterId);
+      const minutes = Math.floor(seconds / 60);
 
-    await addRecord('focus_sessions', {
-      type: mode,
-      duration: minutes,
-      duration_sec: seconds,
-      subject: chapter?.name || '',
-      date: `${startedAt.getFullYear()}-${String(startedAt.getMonth() + 1).padStart(2, '0')}-${String(startedAt.getDate()).padStart(2, '0')}`,
-      started_at: startedAt.toISOString(),
-      completed_at: finishedAt.toISOString(),
-      paper_id: chapter?.paper_id || null,
-      chapter_id: chapter?.id || null,
-      activity_type: activityType,
-    });
+      await addRecord('focus_sessions', {
+        type: mode,
+        duration: minutes,
+        duration_sec: seconds,
+        subject: chapter?.name || '',
+        date: `${startedAt.getFullYear()}-${String(startedAt.getMonth() + 1).padStart(2, '0')}-${String(startedAt.getDate()).padStart(2, '0')}`,
+        started_at: startedAt.toISOString(),
+        completed_at: finishedAt.toISOString(),
+        paper_id: chapter?.paper_id || null,
+        chapter_id: chapter?.id || null,
+        activity_type: activityType,
+      });
 
-    if (chapter && minutes > 0) {
-      const patch: Partial<Chapter> = { time_spent: (chapter.time_spent || 0) + minutes };
-      if (activityType === 'revision') {
-        patch.revision_count = (chapter.revision_count || 0) + 1;
-        patch.last_revised = finishedAt.toISOString();
+      if (chapter && minutes > 0) {
+        const patch: Partial<Chapter> = { time_spent: (chapter.time_spent || 0) + minutes };
+        if (activityType === 'revision') {
+          patch.revision_count = (chapter.revision_count || 0) + 1;
+          patch.last_revised = finishedAt.toISOString();
+        }
+        await updateRecord('chapters', chapter.id, patch);
       }
-      await updateRecord('chapters', chapter.id, patch);
-    }
-    if (chapter && activityType === 'revision') {
-      await addRecord('revision_history', { chapter_id: chapter.id, revised_at: finishedAt.toISOString() });
-    }
+      if (chapter && activityType === 'revision') {
+        await addRecord('revision_history', { chapter_id: chapter.id, revised_at: finishedAt.toISOString() });
+      }
 
-    segmentStartedAtRef.current = null;
-    segmentBaseElapsedRef.current = totalElapsed;
-    onSessionComplete();
+      segmentStartedAtRef.current = null;
+      segmentBaseElapsedRef.current = totalElapsed;
+      onSessionComplete();
+    } finally {
+      savingRef.current = false;
+    }
   }, [mode, phase, chapters, chapterId, activityType, onSessionComplete]);
 
   const completeSession = useCallback(async () => {
@@ -962,6 +968,7 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
   }, [elapsed, running, mode, target, completeSession]);
 
   const toggleRunning = async () => {
+    if (savingRef.current) return;
     if (running) {
       setRunning(false);
       await saveSegment(elapsed);
@@ -975,6 +982,7 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
   };
 
   const reset = async () => {
+    if (savingRef.current) return;
     if (running) {
       setRunning(false);
       await saveSegment(elapsed);
