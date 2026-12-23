@@ -153,6 +153,8 @@ export default function Practice() {
     const now=new Date().toISOString();
     const response:PracticeAnswer[]=questions.map(q=>({question_id:q.id,selected_option:answers[q.id]||null,is_correct:answers[q.id]?answers[q.id]===q.correct_option:null,time_spent_seconds:(questionTimes[q.id]||0)+(q.id===question?.id?questionSeconds:0),flagged:flags.includes(q.id)}));
     const right=response.filter(a=>a.is_correct).length,done=response.filter(a=>a.selected_option).length;
+    const wrongQuestionIds=response.filter(a=>a.is_correct===false).map(a=>a.question_id);
+    if(wrongQuestionIds.length)setMistakes(prev=>Array.from(new Set([...prev,...wrongQuestionIds])));
     const matchedChapter = mode === 'chapter' ? chapters.find(c => c.paper_id === paperId && (c.name===chapterName||normChapter(c.name)===normChapter(chapterName)||CHAPTER_ALIASES.get(normChapter(c.name))===chapterName||CHAPTER_ALIASES.get(normChapter(chapterName))===c.name)) : undefined;
     const attempt=await addRecord<PracticeAttempt>('practice_attempts',{user_id:profile.id,mode:mode==='saved'?'chapter':mode,level,paper_id:paperId||null,chapter_id:matchedChapter?.id || null,question_count:questions.length,answers:response,score:right,correct_count:right,wrong_count:done-right,skipped_count:questions.length-done,duration_seconds:practiceSeconds,started_at:startedAt,submitted_at:now,created_at:now});
     setSubmitted(attempt);setScreen('result');setSaving(false);
