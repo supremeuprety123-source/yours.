@@ -637,8 +637,9 @@ export default function Planner() {
           open={logModal}
           editing={editingLog}
           defaultDate={selectedDate}
-          onClose={() => { setLogModal(false); setEditingLog(null); }}
-          onSaved={() => { setLogModal(false); setEditingLog(null); loadData(); refreshAll(); }}
+          onClose={() => { setLogModal(false); setEditingLog(null); setLoggingRoutine(null); }}
+          onSaved={() => { setLogModal(false); setEditingLog(null); setLoggingRoutine(null); loadData(); refreshAll(); }}
+          routine={loggingRoutine}
         />
       )}
 
