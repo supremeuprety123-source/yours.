@@ -101,9 +101,17 @@ export interface Routine {
 export interface FocusSession {
   id: string;
   type: 'stopwatch' | 'countdown' | 'pomodoro';
+  /** Whole minutes kept for compatibility with existing records. */
   duration: number;
+  /** Exact elapsed focus seconds; preferred for all new calculations. */
+  duration_sec?: number;
   subject: string;
+  date?: string;
+  started_at?: string;
   completed_at: string;
+  paper_id?: string | null;
+  chapter_id?: string | null;
+  activity_type?: 'study' | 'revision' | 'practice';
   sync_status: SyncStatus;
 }
 
