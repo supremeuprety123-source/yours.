@@ -76,6 +76,9 @@ export default function Settings() {
   useEffect(() => { loadExamAndMocks(); }, []);
 
   if (!profile) return null;
+  const levelExams = exams.filter(ex => (ex.level || 'Foundation') === profile.ca_level);
+  const levelMocks = mocks.filter(mock => (mock.level || 'Foundation') === profile.ca_level);
+  const levelPaperOptions = papers.filter(p => p.level === profile.ca_level).sort((a,b)=>a.number-b.number).map(p => `Paper ${p.number} ${p.name}`);
 
   const showSaved = (msg: string) => {
     setSavedMsg(msg);
@@ -91,9 +94,9 @@ export default function Settings() {
 
   const handleSaveExam = async (name: string, date: string) => {
     if (editingExam) {
-      await updateRecord('exams', editingExam.id, { name, date });
+      await updateRecord('exams', editingExam.id, { name, date, level: profile.ca_level });
     } else {
-      await addRecord('exams', { name, date, marks_obtained: 0, marks_total: 0 });
+      await addRecord('exams', { name, date, level: profile.ca_level, marks_obtained: 0, marks_total: 0 });
     }
     setExamModal(false);
     setEditingExam(null);
@@ -111,6 +114,7 @@ export default function Settings() {
 
   const handleSaveMock = async (data: Partial<MockScore>) => {
     const payload = {
+      level: profile.ca_level,
       date: data.date || todayISO(),
       paper: data.paper || '',
       score: data.score ?? 0,
@@ -322,7 +326,7 @@ export default function Settings() {
                     onClick={async () => {
                       if (isLocked) return;
                       if (l === 'Intermediate') await ensureIntermediatePapers();
-                      updateProfile({ ca_level: l });
+                      await updateProfile({ ca_level: l });
                     }}
                     disabled={isLocked}
                     className={`rounded-xl border px-3 py-2 text-sm font-medium flex items-center justify-center gap-1.5 ${
@@ -357,10 +361,10 @@ export default function Settings() {
       <SettingsCard icon={<Calendar size={18} />} title="Official Exam Dates">
         <p className="text-xs text-[#8B9BB8] mb-3">Shown as countdown on Home. Syncs with Supabase.</p>
         <div className="space-y-2">
-          {exams.length === 0 ? (
+          {levelExams.length === 0 ? (
             <p className="text-sm text-[#6E82A4] py-1">No exam dates yet.</p>
           ) : (
-            exams.map(ex => (
+            levelExams.map(ex => (
               <div key={ex.id} className="flex items-center gap-3 rounded-lg bg-black/25 px-3 py-2">
                 <div className="flex-1 min-w-0">
                   <div className="text-sm text-[#F7FBFF]">{ex.name}</div>
@@ -383,10 +387,10 @@ export default function Settings() {
       <SettingsCard icon={<Award size={18} />} title="Mock Score Log">
         <p className="text-xs text-[#8B9BB8] mb-3">Syncs to Supabase.</p>
         <div className="space-y-2">
-          {mocks.length === 0 ? (
+          {levelMocks.length === 0 ? (
             <p className="text-sm text-[#6E82A4] py-1">No mocks logged yet.</p>
           ) : (
-            mocks.map(m => {
+            levelMocks.map(m => {
               const negCost = (m.wrong_guesses || 0) * 0.25;
               return (
                 <div key={m.id} className="rounded-xl border border-[rgba(210,230,255,0.07)] bg-black/25 px-3 py-2.5">
@@ -572,6 +576,8 @@ export default function Settings() {
           editing={editingMock}
           onClose={() => { setMockModal(false); setEditingMock(null); }}
           onSave={handleSaveMock}
+          level={profile.ca_level}
+          paperOptions={levelPaperOptions}
         />
       )}
 
@@ -666,14 +672,16 @@ function ExamDateModal({ open, editing, onClose, onSave }: {
   );
 }
 
-function SettingsMockModal({ open, editing, onClose, onSave }: {
+function SettingsMockModal({ open, editing, onClose, onSave, level, paperOptions }: {
   open: boolean;
   editing: MockScore | null;
   onClose: () => void;
   onSave: (d: Partial<MockScore>) => void;
+  level: CALevel;
+  paperOptions: string[];
 }) {
   const [date, setDate] = useState(todayISO());
-  const [paper, setPaper] = useState('Paper 1 Accounting');
+  const [paper, setPaper] = useState(paperOptions[0] || '');
   const [score, setScore] = useState(0);
   const [maxScore, setMaxScore] = useState(100);
   const [confident, setConfident] = useState(0);
@@ -684,7 +692,7 @@ function SettingsMockModal({ open, editing, onClose, onSave }: {
   useEffect(() => {
     if (open) {
       setDate(editing?.date || todayISO());
-      setPaper(editing?.paper || 'Paper 1 Accounting');
+      setPaper(editing?.paper || paperOptions[0] || '');
       setScore(editing?.score ?? 0);
       setMaxScore(editing?.max_score ?? 100);
       setConfident(editing?.confident_attempts ?? 0);
@@ -692,14 +700,9 @@ function SettingsMockModal({ open, editing, onClose, onSave }: {
       setWrong(editing?.wrong_guesses ?? 0);
       setNotes(editing?.notes || '');
     }
-  }, [open, editing]);
+  }, [open, editing, paperOptions]);
 
-  const papers = [
-    'Paper 1 Accounting',
-    'Paper 2 Business Laws',
-    'Paper 3 Quant Aptitude',
-    'Paper 4 Business Economics',
-  ];
+  const papers = [...new Set([...(paperOptions || []), ...(editing?.paper ? [editing.paper] : [])])];
 
   return (
     <Modal open={open} onClose={onClose} title={editing ? 'Edit Mock Score' : 'Log Mock Score'}>
@@ -743,7 +746,7 @@ function SettingsMockModal({ open, editing, onClose, onSave }: {
           <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF] resize-none" />
         </div>
         <button
-          onClick={() => onSave({ date, paper, score, max_score: maxScore, confident_attempts: confident, guessed_attempts: guessed, wrong_guesses: wrong, notes })}
+          onClick={() => onSave({ level, date, paper, score, max_score: maxScore, confident_attempts: confident, guessed_attempts: guessed, wrong_guesses: wrong, notes })}
           className="y-btn y-btn-primary w-full"
         >
           {editing ? 'Save Changes' : 'Save Mock'}
