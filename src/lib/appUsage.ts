@@ -113,20 +113,35 @@ export function useAppUsage(profileId?: string): number {
     const rolloverIfNeeded = (now: number) => {
       const state = stateRef.current;
       if (!state) return;
-      const date = localDateKey(new Date(now));
-      if (date === state.date) return;
-      flushActiveTime(now);
+      const nextDate = localDateKey(new Date(now));
+      if (nextDate === state.date) return;
+
+      const midnight = new Date(now);
+      midnight.setHours(0, 0, 0, 0);
+      const midnightMs = midnight.getTime();
+      flushActiveTime(midnightMs);
       persist(true);
+
       const tabId = getOrCreateId(sessionStorage, 'yours_app_usage_tab_v1');
       const deviceId = getOrCreateId(localStorage, DEVICE_KEY);
-      const id = `${state.profile_id}_${deviceId}_${tabId}_${date}`;
-      const iso = new Date(now).toISOString();
+      const id = `${state.profile_id}_${deviceId}_${tabId}_${nextDate}`;
+      const midnightIso = midnight.toISOString();
+      const stillActive = state.active && document.visibilityState === 'visible' && now < state.lastActivityMs + IDLE_LIMIT_MS;
       stateRef.current = {
-        id, profile_id: state.profile_id, date, device_id: `${deviceId}:${tabId}`, active_seconds: 0,
-        open_count: 1, first_open_at: iso, last_active_at: iso,
-        lastActivityMs: now, lastTickMs: now, active: document.visibilityState === 'visible',
+        id,
+        profile_id: state.profile_id,
+        date: nextDate,
+        device_id: `${deviceId}:${tabId}`,
+        active_seconds: 0,
+        open_count: 1,
+        first_open_at: midnightIso,
+        last_active_at: state.last_active_at,
+        lastActivityMs: state.lastActivityMs,
+        lastTickMs: midnightMs,
+        active: stillActive,
       };
       setTodaySeconds(0);
+      if (stillActive) flushActiveTime(now);
       persist(true);
     };
 
