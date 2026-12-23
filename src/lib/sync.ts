@@ -47,7 +47,7 @@ const TABLE_COLUMNS: Record<TableName, string[]> = {
   life_notes: ['id', 'title', 'content', 'category', 'tags', 'pinned', 'created_at', 'updated_at'],
   exams: ['id', 'name', 'date', 'marks_obtained', 'marks_total', 'created_at', 'updated_at'],
   mock_scores: ['id', 'date', 'paper', 'score', 'max_score', 'confident_attempts', 'guessed_attempts', 'wrong_guesses', 'notes', 'created_at', 'updated_at'],
-  day_logs: ['id', 'date', 'title', 'category', 'start_time', 'end_time', 'duration_min', 'notes', 'created_at', 'updated_at'],
+  day_logs: ['id', 'date', 'title', 'category', 'start_time', 'end_time', 'duration_min', 'notes', 'routine_id', 'created_at', 'updated_at'],
   practice_attempts: ['id', 'user_id', 'mode', 'level', 'paper_id', 'chapter_id', 'question_count', 'answers', 'score', 'correct_count', 'wrong_count', 'skipped_count', 'duration_seconds', 'started_at', 'submitted_at', 'created_at', 'updated_at'],
 };
 
