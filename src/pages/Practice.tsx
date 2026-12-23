@@ -4,9 +4,10 @@ import { useApp } from '../contexts/AppContext';
 import { addRecord, getAll } from '../lib/store';
 import type { Paper, PracticeAttempt, PracticeAnswer, Chapter } from '../lib/types';
 import { PRACTICE_QUESTIONS, type PracticeQuestion, type PracticeLevel } from '../data/practiceQuestions';
+import PastPaperLibrary from '../components/PastPaperLibrary';
 
 type Mode = 'chapter' | 'mock' | 'saved';
-type Screen = 'home' | 'setup' | 'exam' | 'result';
+type Screen = 'home' | 'setup' | 'exam' | 'result' | 'papers';
 const SAVED_KEY = 'yours_practice_bookmarks_v2';
 const MISTAKES_KEY = 'yours_practice_mistakes_v2';
 const fmt = (s:number) => { const v=Math.max(0,s); return `${Math.floor(v/60).toString().padStart(2,'0')}:${(v%60).toString().padStart(2,'0')}`; };
@@ -81,6 +82,7 @@ export default function Practice() {
     if(activePage!=='practice') return;
     registerBackHandler(()=>{
       if(screen==='exam'){setScreen('setup');return true;}
+      if(screen==='papers'){setScreen('home');return true;}
       if(screen==='result'){setScreen('home');return true;}
       if(screen==='setup'){setScreen('home');return true;}
       return false;
@@ -123,6 +125,7 @@ export default function Practice() {
   useEffect(()=>{ if(screen==='exam'&&isMock&&examSeconds===0&&questions.length>0&&!saving) void finish(); },[screen,isMock,examSeconds,questions.length,saving]);
 
   if(loading)return <div className="flex justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#A8DFFF] border-t-transparent"/></div>;
+  if(screen==='papers')return <PastPaperLibrary onBack={()=>setScreen('home')}/>;
   if(screen==='exam'&&question)return <div className="mx-auto max-w-5xl space-y-4 pb-8">
     <div className="flex flex-wrap items-center justify-between gap-3"><button onClick={()=>setScreen('setup')} className="flex items-center gap-2 text-sm text-[#627b96]"><ArrowLeft size={16}/> Exit {isMock?'mock':'practice'}</button><div className="flex items-center gap-3 text-sm"><span className="flex items-center gap-2 rounded-xl border border-current/10 px-3 py-2 text-[#247fbd]"><Timer size={15}/>{isMock?'Exam remaining':'Question'} {fmt(isMock?examSeconds:questionSeconds)}</span>{isMock&&<span className="text-xs text-[#627b96]">Question {fmt(questionSeconds)}</span>}</div></div>
     <div className="y-panel rounded-3xl p-5 sm:p-7">
@@ -146,7 +149,7 @@ export default function Practice() {
   return <div className="mx-auto max-w-6xl space-y-6 pb-8">
     <div><p className="text-xs uppercase tracking-widest text-[#627b96]">Your CA workspace · {level}</p><h1 className="mt-1 text-3xl font-semibold text-[#203b55]">Practice</h1><p className="mt-2 text-sm text-[#627b96]">Choose a chapter to learn or sit a timed mock paper.</p></div>
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[['Attempts',String(attempts.length)],['Questions',String(totalQuestions)],['Accuracy',totalQuestions?`${Math.round(totalCorrect/totalQuestions*100)}%`:'0%'],['Mistakes',String(mistakes.length)]].map(([k,v])=><div key={k} className="y-panel rounded-2xl p-4"><p className="text-xs text-[#627b96]">{k}</p><p className="mt-1 text-2xl font-semibold text-[#203b55]">{v}</p></div>)}</div>
-    <div className="grid gap-3 sm:grid-cols-2"><button onClick={()=>{setMode('chapter');setPaperId('');setChapterName('');setScreen('setup');}} className="y-panel rounded-2xl p-5 text-left"><BookOpen className="text-sky-600" size={24}/><h2 className="mt-4 font-semibold text-[#203b55]">Chapter MCQ</h2><p className="mt-1 text-sm text-[#627b96]">Select subject → chapter → practise every available question with instant explanations.</p></button><button onClick={()=>{setMode('mock');setPaperId('');setScreen('setup');}} className="y-panel rounded-2xl p-5 text-left"><FileText className="text-sky-600" size={24}/><h2 className="mt-4 font-semibold text-[#203b55]">Mock Exam</h2><p className="mt-1 text-sm text-[#627b96]">Select subject and paper source, then attempt the timed paper.</p></button></div>
+    <div className="grid gap-3 sm:grid-cols-2"><button onClick={()=>{setMode('chapter');setPaperId('');setChapterName('');setScreen('setup');}} className="y-panel rounded-2xl p-5 text-left"><BookOpen className="text-sky-600" size={24}/><h2 className="mt-4 font-semibold text-[#203b55]">Chapter MCQ</h2><p className="mt-1 text-sm text-[#627b96]">Select subject → chapter → practise every available question with instant explanations.</p></button><button onClick={()=>{setMode('mock');setPaperId('');setScreen('setup');}} className="y-panel rounded-2xl p-5 text-left"><FileText className="text-sky-600" size={24}/><h2 className="mt-4 font-semibold text-[#203b55]">Mock Exam</h2><p className="mt-1 text-sm text-[#627b96]">Select subject and paper source, then attempt the timed paper.</p></button><button onClick={()=>setScreen('papers')} className="y-panel rounded-2xl p-5 text-left sm:col-span-2"><FileText className="text-sky-600" size={24}/><h2 className="mt-4 font-semibold text-[#203b55]">Past Question PDFs</h2><p className="mt-1 text-sm text-[#627b96]">Browse official CA Intermediate papers by year, exam session, subject and group. PDF links only — no MCQ conversion.</p></button></div>
     <div className="y-panel rounded-2xl p-5"><h2 className="font-semibold text-[#203b55]">Revision & mistakes</h2><p className="mt-1 text-xs text-[#627b96]">Saved questions stay available for later revision.</p><div className="mt-4 grid grid-cols-3 gap-2"><button onClick={()=>{setMode('saved');setSavedFilter('revision');setPaperId('');setScreen('setup');}} className="rounded-xl bg-sky-500/10 p-3 text-sm font-semibold text-sky-700">Revision · {revision.length}</button><button onClick={()=>{setMode('saved');setSavedFilter('important');setPaperId('');setScreen('setup');}} className="rounded-xl bg-amber-500/10 p-3 text-sm font-semibold text-amber-700">Important · {important.length}</button><button onClick={()=>{setMode('saved');setSavedFilter('mistakes');setPaperId('');setScreen('setup');}} className="rounded-xl bg-rose-500/10 p-3 text-sm font-semibold text-rose-700">Mistakes · {mistakes.length}</button></div></div>
     <div className="y-panel rounded-2xl p-5"><div className="flex items-center justify-between"><div><h2 className="font-semibold text-[#203b55]">Recent attempts</h2><p className="mt-1 text-xs text-[#627b96]">Synced to your practice history.</p></div><Clock3 className="text-sky-600"/></div>{attempts.length===0?<p className="py-8 text-center text-sm text-[#627b96]">No attempts yet.</p>:<div className="mt-4 space-y-2">{attempts.slice(0,6).map(a=><div key={a.id} className="flex items-center justify-between gap-3 rounded-xl bg-sky-500/5 p-3"><div><p className="text-sm font-medium text-[#203b55]">{a.mode==='mock'?'Mock exam':'Chapter practice'} · {a.level}</p><p className="mt-1 text-xs text-[#627b96]">{new Date(a.submitted_at).toLocaleString()} · {fmt(a.duration_seconds)}</p></div><p className="font-semibold text-sky-700">{a.score}/{a.question_count}</p></div>)}</div>}</div>
   </div>;
