@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Home, BookOpen, ClipboardCheck, CalendarClock, Wallet, BookHeart, Settings, WifiOff, RefreshCw, CheckCircle2, Cloud, AlertCircle, ChevronLeft, Menu } from 'lucide-react';
+import { Home, BookOpen, ClipboardCheck, FileText, CalendarClock, Wallet, BookHeart, Settings, WifiOff, RefreshCw, CheckCircle2, Cloud, AlertCircle, ChevronLeft, Menu } from 'lucide-react';
 import { useApp, type PageName } from '../contexts/AppContext';
 
 const NAV_ITEMS: { page: PageName; label: string; short: string; icon: typeof Home }[] = [
