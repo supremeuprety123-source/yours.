@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ExternalLink, FileText, Search } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ExternalLink, FileText, Search } from 'lucide-react';
 
 type PastPaper = { session: string; year: string; group: 'Group I' | 'Group II'; paper: number; subject: string; url: string };
 const sessions = [
@@ -55,6 +55,27 @@ export default function PastPaperLibrary({ onBack }: { onBack: () => void }) {
       <div className="mt-3 flex items-center justify-between text-xs text-[#627b96]"><span>{filtered.length} of {papers.length} papers</span><button onClick={()=>{setYear('All years');setSession('All sessions');setSubject('All subjects');setGroup('All groups');setQuery('')}} className="font-semibold text-sky-700">Clear filters</button></div>
     </div>
     {grouped.length===0?<div className="y-panel rounded-2xl p-8 text-center text-sm text-[#627b96]">No papers match these filters.</div>:grouped.map(g=><section key={g.name} className="y-panel rounded-2xl p-4 sm:p-5"><div className="mb-3 flex items-center justify-between"><h2 className="font-semibold text-[#203b55]">{g.name}</h2><span className="text-xs text-[#627b96]">{g.items.length} papers</span></div><div className="grid gap-2 sm:grid-cols-2">{g.items.map(p=><div key={p.url} className="flex items-center gap-3 rounded-xl border border-current/10 bg-white/35 p-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-500/10 text-sky-700"><FileText size={19}/></div><div className="min-w-0 flex-1"><p className="text-xs text-[#627b96]">{p.group} · Paper {p.paper}</p><p className="text-sm font-semibold text-[#203b55]">{p.subject}</p></div><a href={p.url} target="_blank" rel="noreferrer" aria-label={`Open ${p.session} ${p.subject} PDF`} className="rounded-lg bg-sky-600 px-3 py-2 text-xs font-bold text-white"><ExternalLink size={14}/></a></div>)}</div></section>)}
-    <div className="rounded-2xl border border-current/10 p-4"><p className="text-xs leading-relaxed text-[#627b96]">Source: ICAI official Intermediate question-paper archive. This library covers the current six-paper scheme from May 2024 onward. Older syllabus papers are not mixed into this list.</p><a href="https://www.icai.org/post/question-papers-intermediate-course" target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-sky-700">Open ICAI question-paper archive <ExternalLink size={14}/></a></div>
+    <section className="space-y-4">
+      <div>
+        <p className="text-xs uppercase tracking-widest text-[#627b96]">More official practice material</p>
+        <h2 className="mt-1 text-xl font-semibold text-[#203b55]">MTPs, RTPs & Suggested Answers</h2>
+        <p className="mt-2 text-sm text-[#627b96]">These are ICAI's official Intermediate resource archives. Open the relevant archive to choose the available year, examination session and paper. Question papers and suggested answers are kept separate.</p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {[
+          {title:'Mock Test Papers (MTP)',detail:'Series I, II and other available mock papers',questions:'https://boslive.icai.org/education_content.php?p=Mock%20Test%20Paper%20Series&c=intermediate',answers:'https://boslive.icai.org/education_content.php?p=Suggested%20Answers&c=intermediate'},
+          {title:'Revision Test Papers (RTP)',detail:'Subject-wise revision papers for each available examination',questions:'https://boslive.icai.org/education_content.php?p=Revision%20Test%20Papers&c=intermediate',answers:'https://boslive.icai.org/education_content.php?p=Suggested%20Answers&c=intermediate'},
+          {title:'Suggested Answers',detail:'Official answers to examination question papers',questions:'https://boslive.icai.org/education_content.php?p=Previous%20Year%20Question%20Papers%20-%20New%20Scheme&c=intermediate',answers:'https://boslive.icai.org/education_content.php?p=Previous%20Year%20Suggested%20Answers&c=intermediate'},
+          {title:'Model Test Papers',detail:'Additional model papers published by ICAI',questions:'https://boslive.icai.org/education_content.php?p=Model%20Test%20Papers&c=intermediate',answers:'https://boslive.icai.org/education_content.php?p=Suggested%20Answers&c=intermediate'},
+        ].map(item=><div key={item.title} className="y-panel rounded-2xl p-4">
+          <div className="flex items-start gap-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-500/10 text-sky-700"><FileText size={19}/></div><div className="min-w-0"><h3 className="font-semibold text-[#203b55]">{item.title}</h3><p className="mt-1 text-xs leading-relaxed text-[#627b96]">{item.detail}</p></div></div>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <a href={item.questions} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-3 py-2.5 text-xs font-bold text-white"><FileText size={14}/> Question PDFs <ExternalLink size={12}/></a>
+            <a href={item.answers} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-sky-600/30 px-3 py-2.5 text-xs font-bold text-sky-700"><CheckCircle2 size={14}/> Answer PDFs <ExternalLink size={12}/></a>
+          </div>
+        </div>)}
+      </div>
+    </section>
+    <div className="rounded-2xl border border-current/10 p-4"><p className="text-xs leading-relaxed text-[#627b96]">Past examination question PDFs listed above are individual paper links. MTP, RTP, Model Test Paper and suggested-answer links open the corresponding official ICAI archive because the institute hosts these collections by publication/session; this avoids pairing an unverified answer PDF with the wrong question paper.</p><a href="https://boslive.icai.org/index.php" target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-sky-700">Open ICAI BoS Knowledge Portal <ExternalLink size={14}/></a></div>
   </div>;
 }
