@@ -87,7 +87,8 @@ export default function PastPaperLibrary({ onBack }: { onBack?: () => void } = {
   const grouped=useMemo(()=>sessions.map(([name])=>({name,items:filtered.filter(p=>p.session===name)})).filter(g=>g.items.length),[filtered]);
   return <div className="mx-auto max-w-6xl space-y-5 pb-8">
     {onBack && <button onClick={onBack} className="flex items-center gap-2 text-sm text-[#627b96]"><ArrowLeft size={16}/> Back to Mock Test</button>}
-    <div><p className="text-xs uppercase tracking-widest text-[#627b96]">CA Intermediate · Official question papers</p><h1 className="mt-1 text-2xl sm:text-3xl font-semibold text-[#203b55]">Past Question Papers</h1><p className="mt-2 text-sm text-[#627b96]">Attempt-wise PDFs from May 2024 to September 2026. Open the original ICAI PDF or download it from the PDF viewer.</p></div>
+    <div><p className="text-xs uppercase tracking-widest text-[#627b96]">CA Intermediate · ICAI/BOS resource catalogue</p><h1 className="mt-1 text-2xl sm:text-3xl font-semibold text-[#203b55]">Past Question Papers</h1><p className="mt-2 text-sm text-[#627b96]">Attempt-wise resource links from May 2024 to September 2026, including suggested answers, RTPs and MTPs.</p></div>
+    <div className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4 text-xs leading-relaxed text-[#8b6b35]"><strong>Verification notice:</strong> this is a link catalogue, not a fully downloaded-and-checked PDF archive. Most entries have not yet been individually opened and matched to their listed session. Check the source PDF before relying on a link; missing or unverified resources are not represented as verified.</div>
 
     <div className="y-panel rounded-3xl p-4 sm:p-5">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
