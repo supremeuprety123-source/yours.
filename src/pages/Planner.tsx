@@ -228,7 +228,7 @@ export default function Planner() {
   // Real productivity (transparent weights)
   // 35% routine checkoffs · 40% productive logged time vs target · 25% focus timer vs target
   const routineScore = todayRoutines.length > 0 ? (todayDone.length / todayRoutines.length) * 35 : 0;
-  const productiveScore = Math.min((productiveLoggedMin + todayFocusMin) / focusTarget, 1) * 40;
+  const productiveScore = Math.min(productiveLoggedMin / focusTarget, 1) * 40;
   const focusScore = Math.min(todayFocusMin / focusTarget, 1) * 25;
   const productivityScore = Math.round(routineScore + productiveScore + focusScore);
 
@@ -242,7 +242,7 @@ export default function Planner() {
     const dayFocus = Math.round(daySessions.reduce((sum, sess) => sum + (sess.duration_sec ?? sess.duration * 60), 0) / 60);
     const dayProdLog = dayLogs.filter(l => l.date === dateStr && PRODUCTIVE_CATS.has(l.category)).reduce((s, l) => s + (l.duration_min || 0), 0);
     const rScore = dayRoutines.length > 0 ? (dayDone.length / dayRoutines.length) * 35 : 0;
-    const pScore = Math.min((dayProdLog + dayFocus) / focusTarget, 1) * 40;
+    const pScore = Math.min(dayProdLog / focusTarget, 1) * 40;
     const fScore = Math.min(dayFocus / focusTarget, 1) * 25;
     return { day: d.toLocaleDateString('en-US', { weekday: 'short' }), score: Math.round(rScore + pScore + fScore) };
   });
@@ -257,7 +257,7 @@ export default function Planner() {
     const dayFocus = Math.round(daySessions.reduce((sum, sess) => sum + (sess.duration_sec ?? sess.duration * 60), 0) / 60);
     const dayProdLog = dayLogs.filter(l => l.date === dateStr && PRODUCTIVE_CATS.has(l.category)).reduce((s, l) => s + (l.duration_min || 0), 0);
     const rScore = dayRoutines.length > 0 ? (dayDone.length / dayRoutines.length) * 35 : 0;
-    const pScore = Math.min((dayProdLog + dayFocus) / focusTarget, 1) * 40;
+    const pScore = Math.min(dayProdLog / focusTarget, 1) * 40;
     const fScore = Math.min(dayFocus / focusTarget, 1) * 25;
     return { day: `${d.getDate()}`, score: Math.round(rScore + pScore + fScore) };
   });
@@ -426,7 +426,7 @@ export default function Planner() {
           {plannedStudyMin > 0 && (
             <div className="rounded-xl border border-[rgba(210,230,255,0.06)] bg-black/20 px-3 py-2 text-xs text-[#8B9BB8]">
               Planned study blocks: <span className="text-[#E6EEF8]">{formatTime(plannedStudyMin)}</span>
-              {' · '}Actual study time logged:{' '}
+              {' · '}Manually logged study time:{' '}
               <span className="text-[#7DDFC3]">{formatTime(studyLoggedMin)}</span>
               {plannedStudyMin > 0 && (
                 <span className="ml-1">
@@ -966,7 +966,7 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
       setRunning(false);
       await saveSegment(elapsed);
     } else {
-      if (!segmentStartedAtRef.current) {
+      if (!(mode === 'pomodoro' && phase === 'break') && !segmentStartedAtRef.current) {
         segmentStartedAtRef.current = new Date().toISOString();
         segmentBaseElapsedRef.current = elapsed;
       }
@@ -986,12 +986,12 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
     segmentBaseElapsedRef.current = 0;
   };
 
-  const openFullscreen = async () => {
+  const openFullscreen = () => {
     setFullscreen(true);
-    window.setTimeout(() => {
-      const element = fullscreenRef.current;
-      if (element?.requestFullscreen) void element.requestFullscreen().catch(() => undefined);
-    }, 50);
+    // Invoke synchronously in the button gesture so browsers preserve permission.
+    if (document.documentElement.requestFullscreen) {
+      void document.documentElement.requestFullscreen().catch(() => undefined);
+    }
   };
 
   const closeFullscreen = async () => {
