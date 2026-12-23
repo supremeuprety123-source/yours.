@@ -314,11 +314,7 @@ export default function Settings() {
                 const currentIdx = (['Foundation','Intermediate','Final'] as CALevel[]).indexOf(profile.ca_level as CALevel);
                 const foundationReady = levelIsReady(papers.filter(p => p.level === 'Foundation'), chapters, lessons);
                 const intermediateReady = levelIsReady(papers.filter(p => p.level === 'Intermediate'), chapters, lessons);
-                const isLocked = l === 'Intermediate'
-                  ? !(foundationReady || currentIdx >= 1)
-                  : l === 'Final'
-                  ? !(intermediateReady || currentIdx >= 2)
-                  : false;
+                const isLocked = false;
                 const isPast = levelIdx < currentIdx;
                 return (
                   <button
