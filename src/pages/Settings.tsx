@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useApp } from '../contexts/AppContext';
 import { getAll, addRecord, updateRecord, removeRecord } from '../lib/store';
 import { doSync, pullFromCloud, markAllPending } from '../lib/sync';
 import { supabase, supabaseUrl, supabaseKey } from '../lib/supabase';
+import { getLegacyAppSeconds } from '../lib/appUsage';
 import { db } from '../lib/db';
-import type { Profile, Exam, MockScore, CALevel, Paper, Chapter, Lesson } from '../lib/types';
+import type { Profile, Exam, MockScore, CALevel, Paper, Chapter, Lesson, FocusSession } from '../lib/types';
 import { formatDate, daysUntil, todayISO, levelIsReady } from '../lib/utils';
 import { ensureIntermediatePapers } from '../lib/levelUnlock';
 import Modal from '../components/Modal';
@@ -37,7 +38,7 @@ const SECTIONS = [
 ];
 
 export default function Settings() {
-  const { profile, refreshProfile, refreshAll, online, syncStatus, forceSync, theme, setTheme } = useApp();
+  const { profile, refreshProfile, refreshAll, refreshKey, online, syncStatus, forceSync, theme, setTheme } = useApp();
   const [exams, setExams] = useState<Exam[]>([]);
   const [examModal, setExamModal] = useState(false);
   const [editingExam, setEditingExam] = useState<Exam | null>(null);
@@ -490,6 +491,9 @@ export default function Settings() {
         </div>
       </SettingsCard>
 
+      <FocusSessionHistory refreshKey={refreshKey} />
+      <AppUsageHistory profileId={profile.id} />
+
       {/* Sync */}
       <SettingsCard icon={<RefreshCw size={18} />} title="Sync Status">
         <div className="space-y-3">
@@ -607,6 +611,145 @@ export default function Settings() {
       <ConfirmDialog open={!!deleteExam} title="Delete Exam Date" message={`Delete "${deleteExam?.name}"?`} onConfirm={handleDeleteExam} onCancel={() => setDeleteExam(null)} />
       <ConfirmDialog open={!!deleteMock} title="Delete Mock" message={`Delete mock for "${deleteMock?.paper}" on ${deleteMock ? formatDate(deleteMock.date) : ''}?`} onConfirm={handleDeleteMock} onCancel={() => setDeleteMock(null)} />
     </div>
+  );
+}
+
+
+function FocusSessionHistory({ refreshKey }: { refreshKey: number }) {
+  const [sessions, setSessions] = useState<FocusSession[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    getAll<FocusSession>('focus_sessions').then(rows => {
+      if (cancelled) return;
+      setSessions(rows.sort((a, b) => b.completed_at.localeCompare(a.completed_at)));
+      setLoading(false);
+    }).catch(() => {
+      if (!cancelled) setLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [refreshKey]);
+
+  const durationLabel = (session: FocusSession) => {
+    const seconds = Math.max(0, session.duration_sec ?? session.duration * 60);
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remaining = seconds % 60;
+    return hours ? `${hours}h ${minutes}m` : minutes ? `${minutes}m ${remaining}s` : `${remaining}s`;
+  };
+
+  return (
+    <SettingsCard icon={<Timer size={18} />} title="Focus Session History">
+      <p className="mb-3 text-xs text-[#8B9BB8]">Saved focus timer work segments, linked to their selected chapter and purpose.</p>
+      {loading ? (
+        <p className="text-xs text-[#8B9BB8]">Loading sessions…</p>
+      ) : sessions.length === 0 ? (
+        <p className="rounded-xl bg-black/20 p-3 text-xs text-[#8B9BB8]">No focus sessions saved yet.</p>
+      ) : (
+        <div className="max-h-80 space-y-1 overflow-y-auto">
+          {sessions.slice(0, 30).map(session => (
+            <div key={session.id} className="rounded-lg bg-black/20 px-3 py-2.5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-medium text-[#E6EEF8]">{session.subject || 'Unlinked study session'}</div>
+                  <div className="mt-0.5 text-[10px] text-[#7185A7]">
+                    {session.date || session.completed_at.slice(0, 10)} · {session.activity_type || 'legacy session'} · {session.type}
+                  </div>
+                </div>
+                <div className="shrink-0 text-sm font-semibold tabular-nums text-[#A8DFFF]">{durationLabel(session)}</div>
+              </div>
+              <div className="mt-1 text-[10px] text-[#7185A7]">{new Date(session.completed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </SettingsCard>
+  );
+}
+
+function AppUsageHistory({ profileId }: { profileId: string }) {
+  const [rows, setRows] = useState<Array<{ date: string; seconds: number; opens: number }>>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    const { data, error: queryError } = await supabase
+      .from('app_usage')
+      .select('date,active_seconds,open_count')
+      .eq('profile_id', profileId)
+      .order('date', { ascending: false })
+      .limit(1000);
+    if (queryError) {
+      setError(queryError.message);
+      setRows([]);
+      setLoading(false);
+      return;
+    }
+    const byDate = new Map<string, { date: string; seconds: number; opens: number }>();
+    for (const row of data || []) {
+      const existing = byDate.get(row.date) || { date: row.date, seconds: 0, opens: 0 };
+      existing.seconds += Math.max(0, Number(row.active_seconds) || 0);
+      existing.opens += Math.max(0, Number(row.open_count) || 0);
+      byDate.set(row.date, existing);
+    }
+    setRows([...byDate.values()].sort((a, b) => b.date.localeCompare(a.date)));
+    setLoading(false);
+  }, [profileId]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const formatDuration = (seconds: number) => {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remaining = seconds % 60;
+    return hours > 0 ? `${hours}h ${minutes}m` : minutes > 0 ? `${minutes}m ${remaining}s` : `${remaining}s`;
+  };
+  const totalSeconds = rows.reduce((sum, row) => sum + row.seconds, 0);
+  const legacySeconds = getLegacyAppSeconds();
+
+  return (
+    <SettingsCard icon={<Timer size={18} />} title="App Usage History">
+      <div className="space-y-3">
+        <p className="text-xs text-[#8B9BB8]">Foreground app time only. It pauses when the app is hidden or there has been no activity for 15 seconds.</p>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-xl bg-black/25 p-3">
+            <div className="text-[10px] text-[#8B9BB8]">Recorded active time</div>
+            <div className="mt-1 text-lg font-semibold text-[#A8DFFF]">{formatDuration(totalSeconds)}</div>
+          </div>
+          <div className="rounded-xl bg-black/25 p-3">
+            <div className="text-[10px] text-[#8B9BB8]">Days recorded</div>
+            <div className="mt-1 text-lg font-semibold text-[#E6EEF8]">{rows.length}</div>
+          </div>
+        </div>
+        {legacySeconds > 0 && <p className="rounded-lg border border-white/5 bg-black/15 px-3 py-2 text-[10px] text-[#7185A7]">Earlier app-time estimate preserved: {formatDuration(legacySeconds)}. It is kept separate because the old counter had no daily dates or inactivity detection.</p>}
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-medium text-[#9AADC8]">Daily history</span>
+          <button onClick={() => void load()} className="text-xs text-[#A8DFFF] hover:underline">Refresh</button>
+        </div>
+        {loading ? (
+          <p className="text-xs text-[#8B9BB8]">Loading usage history…</p>
+        ) : error ? (
+          <p className="text-xs text-[#FF8A9A]">Could not load app usage: {error}</p>
+        ) : rows.length === 0 ? (
+          <p className="rounded-xl bg-black/20 p-3 text-xs text-[#8B9BB8]">No app usage history has been recorded yet. Your daily totals will appear here.</p>
+        ) : (
+          <div className="max-h-72 space-y-1 overflow-y-auto">
+            {rows.slice(0, 30).map(row => (
+              <div key={row.date} className="flex items-center justify-between rounded-lg bg-black/20 px-3 py-2.5">
+                <div>
+                  <div className="text-sm text-[#E6EEF8]">{new Date(`${row.date}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                  <div className="text-[10px] text-[#7185A7]">{row.opens} app opens</div>
+                </div>
+                <div className="text-sm font-semibold tabular-nums text-[#A8DFFF]">{formatDuration(row.seconds)}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </SettingsCard>
   );
 }
 

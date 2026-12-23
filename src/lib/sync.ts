@@ -40,7 +40,7 @@ const TABLE_COLUMNS: Record<TableName, string[]> = {
   lessons: ['id', 'chapter_id', 'name', 'completion', 'time_spent', 'notes', 'sort_order', 'created_at', 'updated_at'],
   revision_history: ['id', 'chapter_id', 'revised_at', 'created_at', 'updated_at'],
   routines: ['id', 'title', 'category', 'start_time', 'end_time', 'linked_subject', 'repeat_type', 'repeat_days', 'repeat_exceptions', 'repeat_until', 'completed_dates', 'date', 'notes', 'plan_tag', 'created_at', 'updated_at'],
-  focus_sessions: ['id', 'type', 'duration', 'subject', 'completed_at', 'created_at', 'updated_at'],
+  focus_sessions: ['id', 'type', 'duration', 'duration_sec', 'subject', 'date', 'started_at', 'completed_at', 'paper_id', 'chapter_id', 'activity_type', 'created_at', 'updated_at'],
   categories: ['id', 'name', 'type', 'budget', 'created_at', 'updated_at'],
   transactions: ['id', 'type', 'amount', 'currency', 'category', 'description', 'date', 'from_to', 'payment_method', 'notes', 'created_at', 'updated_at'],
   diary_entries: ['id', 'date', 'mood', 'mental_tags', 'performance_rating', 'journal_text', 'learned', 'planned', 'nutrition_log', 'activity_log', 'created_at', 'updated_at'],

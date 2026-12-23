@@ -170,6 +170,26 @@ export class YoursDB extends Dexie {
       practice_attempts: 'id, user_id, mode, level, started_at, sync_status',
       deleted_records: 'id, table, sync_status',
     });
+
+    // v9 adds precise focus-session indexes without deleting or transforming existing rows.
+    this.version(9).stores({
+      profile: 'id, sync_status',
+      papers: 'id, level, group, sync_status',
+      chapters: 'id, paper_id, status, sync_status',
+      lessons: 'id, chapter_id, sync_status',
+      revision_history: 'id, chapter_id, revised_at, sync_status',
+      routines: 'id, date, repeat_type, sync_status',
+      focus_sessions: 'id, completed_at, date, started_at, subject, paper_id, chapter_id, activity_type, sync_status',
+      categories: 'id, type, sync_status',
+      transactions: 'id, date, type, category, sync_status',
+      diary_entries: 'id, date, sync_status',
+      life_notes: 'id, category, pinned, sync_status',
+      exams: 'id, date, sync_status',
+      mock_scores: 'id, date, paper, sync_status',
+      day_logs: 'id, date, category, sync_status',
+      practice_attempts: 'id, user_id, mode, level, started_at, sync_status',
+      deleted_records: 'id, table, sync_status',
+    });
   }
 }
 

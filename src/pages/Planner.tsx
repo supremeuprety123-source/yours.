@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useApp } from '../contexts/AppContext';
 import { getAll, addRecord, updateRecord, removeRecord } from '../lib/store';
-import type { Routine, FocusSession, DiaryEntry, Chapter, DayLog } from '../lib/types';
+import type { Routine, FocusSession, DiaryEntry, Chapter, DayLog, Paper } from '../lib/types';
 import {
   DAILY_FIXED_SLOTS,
   DAILY_ROUTINE_TAG,
@@ -13,7 +13,7 @@ import { todayISO, formatTime, formatDate, addDays, toLocalISO, routinesOnDate }
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
-import { Plus, Edit2, Trash2, Play, Pause, Square, Timer, Clock, Flame, TrendingUp, Calendar, Check, ChevronLeft, ChevronRight, Target, Milestone, CalendarX, XCircle } from 'lucide-react';
+import { Plus, Edit2, Trash2, Play, Pause, Square, Timer, Clock, Flame, TrendingUp, Calendar, Check, ChevronLeft, ChevronRight, Target, Milestone, CalendarX, XCircle, Maximize2, X } from 'lucide-react';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts';
 
 type ViewMode = 'day' | 'week' | 'month' | 'life';
@@ -43,6 +43,7 @@ export default function Planner() {
   const [sessions, setSessions] = useState<FocusSession[]>([]);
   const [diary, setDiary] = useState<DiaryEntry[]>([]);
   const [chapters, setChapters] = useState<Chapter[]>([]);
+  const [papers, setPapers] = useState<Paper[]>([]);
   const [dayLogs, setDayLogs] = useState<DayLog[]>([]);
   const [logModal, setLogModal] = useState(false);
   const [editingLog, setEditingLog] = useState<DayLog | null>(null);
@@ -71,14 +72,15 @@ export default function Planner() {
   }, [activePage, view, logModal, routineModal, milestoneModal, deleteLog, deleteTarget, registerBackHandler]);
 
   const loadData = async () => {
-    const [r, s, d, c, logs] = await Promise.all([
+    const [r, s, d, c, p, logs] = await Promise.all([
       getAll<Routine>('routines'),
       getAll<FocusSession>('focus_sessions'),
       getAll<DiaryEntry>('diary_entries'),
       getAll<Chapter>('chapters'),
+      getAll<Paper>('papers'),
       getAll<DayLog>('day_logs'),
     ]);
-    setRoutines(r); setSessions(s); setDiary(d); setChapters(c); setDayLogs(logs);
+    setRoutines(r); setSessions(s); setDiary(d); setChapters(c); setPapers(p); setDayLogs(logs);
     setLoading(false);
   };
 
@@ -195,8 +197,9 @@ export default function Planner() {
   const todayRoutines = getRoutinesForDate(selectedDate);
   const todayDone = todayRoutines.filter(r => r.completed_dates?.includes(selectedDate));
 
-  const todaySessions = sessions.filter(s => s.completed_at.startsWith(selectedDate));
-  const todayFocusMin = todaySessions.reduce((s, sess) => s + sess.duration, 0);
+  const todaySessions = sessions.filter(s => (s.date || s.completed_at.slice(0, 10)) === selectedDate && !!s.activity_type);
+  const todayFocusSeconds = todaySessions.reduce((sum, sess) => sum + (sess.duration_sec ?? sess.duration * 60), 0);
+  const todayFocusMin = Math.round(todayFocusSeconds / 60);
   const focusTarget = profile?.focus_target || 120;
 
   const todayLogs = dayLogs
@@ -208,7 +211,7 @@ export default function Planner() {
     .filter(l => PRODUCTIVE_CATS.has(l.category))
     .reduce((s, l) => s + (l.duration_min || 0), 0);
   const studyLoggedMin = todayLogs
-    .filter(l => l.category === 'Study' || l.category === 'Coaching')
+    .filter(l => l.category === 'Study')
     .reduce((s, l) => s + (l.duration_min || 0), 0);
 
   // Planned study minutes from routines (Study category) for selected day
@@ -225,7 +228,7 @@ export default function Planner() {
   // Real productivity (transparent weights)
   // 35% routine checkoffs · 40% productive logged time vs target · 25% focus timer vs target
   const routineScore = todayRoutines.length > 0 ? (todayDone.length / todayRoutines.length) * 35 : 0;
-  const productiveScore = Math.min((productiveLoggedMin + todayFocusMin) / focusTarget, 1) * 40;
+  const productiveScore = Math.min(productiveLoggedMin / focusTarget, 1) * 40;
   const focusScore = Math.min(todayFocusMin / focusTarget, 1) * 25;
   const productivityScore = Math.round(routineScore + productiveScore + focusScore);
 
@@ -235,11 +238,11 @@ export default function Planner() {
     const dateStr = toLocalISO(d);
     const dayRoutines = getRoutinesForDate(dateStr);
     const dayDone = dayRoutines.filter(r => r.completed_dates?.includes(dateStr));
-    const daySessions = sessions.filter(s => s.completed_at.startsWith(dateStr));
-    const dayFocus = daySessions.reduce((s, sess) => s + sess.duration, 0);
+    const daySessions = sessions.filter(s => (s.date || s.completed_at.slice(0, 10)) === dateStr && !!s.activity_type);
+    const dayFocus = Math.round(daySessions.reduce((sum, sess) => sum + (sess.duration_sec ?? sess.duration * 60), 0) / 60);
     const dayProdLog = dayLogs.filter(l => l.date === dateStr && PRODUCTIVE_CATS.has(l.category)).reduce((s, l) => s + (l.duration_min || 0), 0);
     const rScore = dayRoutines.length > 0 ? (dayDone.length / dayRoutines.length) * 35 : 0;
-    const pScore = Math.min((dayProdLog + dayFocus) / focusTarget, 1) * 40;
+    const pScore = Math.min(dayProdLog / focusTarget, 1) * 40;
     const fScore = Math.min(dayFocus / focusTarget, 1) * 25;
     return { day: d.toLocaleDateString('en-US', { weekday: 'short' }), score: Math.round(rScore + pScore + fScore) };
   });
@@ -250,11 +253,11 @@ export default function Planner() {
     const dateStr = toLocalISO(d);
     const dayRoutines = getRoutinesForDate(dateStr);
     const dayDone = dayRoutines.filter(r => r.completed_dates?.includes(dateStr));
-    const daySessions = sessions.filter(s => s.completed_at.startsWith(dateStr));
-    const dayFocus = daySessions.reduce((s, sess) => s + sess.duration, 0);
+    const daySessions = sessions.filter(s => (s.date || s.completed_at.slice(0, 10)) === dateStr);
+    const dayFocus = Math.round(daySessions.reduce((sum, sess) => sum + (sess.duration_sec ?? sess.duration * 60), 0) / 60);
     const dayProdLog = dayLogs.filter(l => l.date === dateStr && PRODUCTIVE_CATS.has(l.category)).reduce((s, l) => s + (l.duration_min || 0), 0);
     const rScore = dayRoutines.length > 0 ? (dayDone.length / dayRoutines.length) * 35 : 0;
-    const pScore = Math.min((dayProdLog + dayFocus) / focusTarget, 1) * 40;
+    const pScore = Math.min(dayProdLog / focusTarget, 1) * 40;
     const fScore = Math.min(dayFocus / focusTarget, 1) * 25;
     return { day: `${d.getDate()}`, score: Math.round(rScore + pScore + fScore) };
   });
@@ -266,7 +269,7 @@ export default function Planner() {
     const dateStr = toLocalISO(d);
     const dayRoutines = getRoutinesForDate(dateStr);
     const dayDone = dayRoutines.filter(r => r.completed_dates?.includes(dateStr));
-    const daySessions = sessions.filter(s => s.completed_at.startsWith(dateStr));
+    const daySessions = sessions.filter(s => (s.date || s.completed_at.slice(0, 10)) === dateStr && !!s.activity_type);
     const dayHasLog = dayLogs.some(l => l.date === dateStr);
     if (dayDone.length > 0 || daySessions.length > 0 || dayHasLog) {
       streak++;
@@ -322,7 +325,7 @@ export default function Planner() {
           <p className="text-sm text-[#8B9BB8] mt-1">
             Productivity: <span className="text-[#A8DFFF] font-semibold">{productivityScore}/100</span>
             {' · '}Logged: <span className="text-[#E6EEF8] font-semibold">{formatTime(totalLoggedMin)}</span>
-            {' · '}Study: <span className="text-[#7DDFC3] font-semibold">{formatTime(studyLoggedMin + todayFocusMin)}</span>
+            {' · '}Study: <span className="text-[#7DDFC3] font-semibold">{formatTime(studyLoggedMin)}</span>
             {' · '}Streak: <span className="text-[#FF8A9A] font-semibold">{streak}d</span>
             {streak >= 7 && <Flame size={14} className="inline text-[#FF8A9A] ml-1" />}
           </p>
@@ -407,7 +410,7 @@ export default function Planner() {
               <div className="text-lg font-bold text-[#F4F8FF]">{formatTime(totalLoggedMin)}</div>
             </div>
             <div className="rounded-xl bg-black/25 px-3 py-2.5">
-              <div className="text-[10px] text-[#8B9BB8]">Study + coaching</div>
+              <div className="text-[10px] text-[#8B9BB8]">Study time logged</div>
               <div className="text-lg font-bold text-[#7DDFC3]">{formatTime(studyLoggedMin)}</div>
             </div>
             <div className="rounded-xl bg-black/25 px-3 py-2.5">
@@ -423,11 +426,11 @@ export default function Planner() {
           {plannedStudyMin > 0 && (
             <div className="rounded-xl border border-[rgba(210,230,255,0.06)] bg-black/20 px-3 py-2 text-xs text-[#8B9BB8]">
               Planned study blocks: <span className="text-[#E6EEF8]">{formatTime(plannedStudyMin)}</span>
-              {' · '}Actual study/coaching + timer:{' '}
-              <span className="text-[#7DDFC3]">{formatTime(studyLoggedMin + todayFocusMin)}</span>
+              {' · '}Manually logged study time:{' '}
+              <span className="text-[#7DDFC3]">{formatTime(studyLoggedMin)}</span>
               {plannedStudyMin > 0 && (
                 <span className="ml-1">
-                  ({Math.round(((studyLoggedMin + todayFocusMin) / plannedStudyMin) * 100)}% of routines)
+                  ({Math.round((studyLoggedMin / plannedStudyMin) * 100)}% of planned study time logged)
                 </span>
               )}
             </div>
@@ -520,7 +523,7 @@ export default function Planner() {
 
       {/* Focus Timer + Productivity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <FocusTimerWidget profile={profile} chapters={chapters} onSessionComplete={() => { loadData(); refreshAll(); }} />
+        <FocusTimerWidget profile={profile} chapters={chapters} papers={papers} onSessionComplete={() => { loadData(); refreshAll(); }} />
         <ProductivityWidget weekData={weekData} monthData={monthData} streak={streak} productivityScore={productivityScore} todayDiary={diary.find(d => d.date === selectedDate)} />
       </div>
 
@@ -858,15 +861,25 @@ function LifeTimeline({ routines, onEdit, onDelete, onAdd }: { routines: Routine
   );
 }
 
-function FocusTimerWidget({ profile, chapters, onSessionComplete }: { profile: any; chapters: Chapter[]; onSessionComplete: () => void }) {
+function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { profile: any; chapters: Chapter[]; papers: Paper[]; onSessionComplete: () => void }) {
   const [mode, setMode] = useState<TimerMode>('pomodoro');
   const [running, setRunning] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [target, setTarget] = useState(profile?.focus_pomodoro || 25);
-  const [subject, setSubject] = useState('');
+  const [chapterId, setChapterId] = useState('');
+  const [activityType, setActivityType] = useState<'study' | 'revision' | 'practice'>('study');
   const [phase, setPhase] = useState<'work' | 'break'>('work');
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const fullscreenRef = useRef<HTMLDivElement>(null);
+  const intervalRef = useRef<number | null>(null);
+  const segmentStartedAtRef = useRef<string | null>(null);
+  const segmentBaseElapsedRef = useRef(0);
+  const completionLockRef = useRef(false);
+  const savingRef = useRef(false);
+  const revisionCountedRef = useRef(false);
 
+  const selectedChapter = chapters.find(chapter => chapter.id === chapterId);
+  const selectedPaper = papers.find(paper => paper.id === selectedChapter?.paper_id);
   const defaultTarget = mode === 'pomodoro' ? (profile?.focus_pomodoro || 25) : mode === 'countdown' ? 30 : 0;
 
   useEffect(() => {
@@ -874,83 +887,183 @@ function FocusTimerWidget({ profile, chapters, onSessionComplete }: { profile: a
     setElapsed(0);
     setRunning(false);
     setPhase('work');
+    segmentStartedAtRef.current = null;
+    segmentBaseElapsedRef.current = 0;
   }, [mode]);
 
   useEffect(() => {
     if (running) {
-      intervalRef.current = setInterval(() => { setElapsed(e => e + 1); }, 1000);
+      intervalRef.current = window.setInterval(() => setElapsed(value => value + 1), 1000);
     } else if (intervalRef.current) {
       clearInterval(intervalRef.current);
+      intervalRef.current = null;
     }
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, [running]);
 
-  const displaySeconds = mode === 'stopwatch' ? elapsed : Math.max(0, target * 60 - elapsed);
-  const progress = mode === 'stopwatch' ? 0 : (elapsed / (target * 60)) * 100;
+  const saveSegment = useCallback(async (totalElapsed: number, finalizeRevision = false) => {
+    const startAt = segmentStartedAtRef.current;
+    const seconds = Math.max(0, totalElapsed - segmentBaseElapsedRef.current);
+    const isBreak = mode === 'pomodoro' && phase === 'break';
+    if (savingRef.current || isBreak) return;
+    if ((!startAt || seconds < 1) && !finalizeRevision) return;
 
-  useEffect(() => {
-    if (mode !== 'stopwatch' && running && elapsed >= target * 60) {
-      completeSession();
+    savingRef.current = true;
+    try {
+      const finishedAt = new Date();
+      const startedAt = startAt ? new Date(startAt) : finishedAt;
+      const chapter = chapters.find(item => item.id === chapterId);
+      const minutes = Math.floor(seconds / 60);
+
+      if (startAt && seconds > 0) {
+        await addRecord('focus_sessions', {
+          type: mode,
+          duration: minutes,
+          duration_sec: seconds,
+          subject: chapter?.name || '',
+          date: `${startedAt.getFullYear()}-${String(startedAt.getMonth() + 1).padStart(2, '0')}-${String(startedAt.getDate()).padStart(2, '0')}`,
+          started_at: startedAt.toISOString(),
+          completed_at: finishedAt.toISOString(),
+          paper_id: chapter?.paper_id || null,
+          chapter_id: chapter?.id || null,
+          activity_type: activityType,
+        });
+      }
+
+      if (chapter && minutes > 0) {
+        await updateRecord('chapters', chapter.id, {
+          time_spent: (chapter.time_spent || 0) + minutes,
+        });
+      }
+
+      if (finalizeRevision && activityType === 'revision' && chapter && totalElapsed > 0 && !revisionCountedRef.current) {
+        await updateRecord('chapters', chapter.id, {
+          revision_count: (chapter.revision_count || 0) + 1,
+          last_revised: finishedAt.toISOString(),
+        });
+        await addRecord('revision_history', { chapter_id: chapter.id, revised_at: finishedAt.toISOString() });
+        revisionCountedRef.current = true;
+      }
+
+      if (startAt && seconds > 0) {
+        segmentStartedAtRef.current = null;
+        segmentBaseElapsedRef.current = totalElapsed;
+      }
+      onSessionComplete();
+    } finally {
+      savingRef.current = false;
     }
-  }, [elapsed, running, mode, target]);
+  }, [mode, phase, chapters, chapterId, activityType, onSessionComplete]);
 
   const completeSession = useCallback(async () => {
+    if (completionLockRef.current) return;
+    completionLockRef.current = true;
     setRunning(false);
-    const minutes = mode === 'stopwatch' ? Math.round(elapsed / 60) : target;
-    await addRecord('focus_sessions', { type: mode, duration: minutes, subject, completed_at: new Date().toISOString() });
-
-    if (subject) {
-      const chapter = chapters.find(c => c.name === subject);
-      if (chapter) {
-        await updateRecord('chapters', chapter.id, {
-          time_spent: chapter.time_spent + minutes,
-          last_revised: new Date().toISOString(),
-          revision_count: chapter.revision_count + 1,
-        });
-        await addRecord('revision_history', { chapter_id: chapter.id, revised_at: new Date().toISOString() });
-      }
-    }
-
+    await saveSegment(elapsed, phase === 'work');
     if (mode === 'pomodoro' && phase === 'work') {
       setPhase('break');
       setTarget(profile?.focus_short_break || 5);
       setElapsed(0);
+      segmentBaseElapsedRef.current = 0;
     } else if (mode === 'pomodoro' && phase === 'break') {
       setPhase('work');
       setTarget(profile?.focus_pomodoro || 25);
       setElapsed(0);
+      segmentBaseElapsedRef.current = 0;
+      revisionCountedRef.current = false;
     }
-    onSessionComplete();
-  }, [mode, elapsed, target, subject, chapters, phase, profile, onSessionComplete]);
+    completionLockRef.current = false;
+  }, [saveSegment, elapsed, mode, phase, profile]);
 
-  const reset = () => {
-    setRunning(false);
+  useEffect(() => {
+    if (mode !== 'stopwatch' && running && elapsed >= target * 60) void completeSession();
+  }, [elapsed, running, mode, target, completeSession]);
+
+  const toggleRunning = async () => {
+    if (savingRef.current) return;
+    if (running) {
+      setRunning(false);
+      await saveSegment(elapsed, false);
+    } else {
+      if (!(mode === 'pomodoro' && phase === 'break') && !segmentStartedAtRef.current) {
+        segmentStartedAtRef.current = new Date().toISOString();
+        segmentBaseElapsedRef.current = elapsed;
+      }
+      setRunning(true);
+    }
+  };
+
+  const reset = async () => {
+    if (savingRef.current) return;
+    if (running) {
+      setRunning(false);
+      await saveSegment(elapsed, phase !== 'break');
+    } else if (phase !== 'break') {
+      await saveSegment(elapsed, true);
+    }
     setElapsed(0);
     setPhase('work');
     setTarget(mode === 'pomodoro' ? (profile?.focus_pomodoro || 25) : mode === 'countdown' ? 30 : 0);
+    segmentStartedAtRef.current = null;
+    segmentBaseElapsedRef.current = 0;
+    revisionCountedRef.current = false;
   };
 
+  const openFullscreen = () => {
+    setFullscreen(true);
+    // Invoke synchronously in the button gesture so browsers preserve permission.
+    if (document.documentElement.requestFullscreen) {
+      void document.documentElement.requestFullscreen().catch(() => undefined);
+    }
+  };
+
+  const closeFullscreen = async () => {
+    setFullscreen(false);
+    if (document.fullscreenElement) {
+      try { await document.exitFullscreen(); } catch { /* CSS fullscreen fallback remains available */ }
+    }
+  };
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.fullscreenElement) setFullscreen(false);
+    };
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement) setFullscreen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+    };
+  }, [fullscreen]);
+
+  useEffect(() => {
+    const pauseWhenHidden = () => {
+      if (document.visibilityState === 'hidden') {
+        if (running) setRunning(false);
+        void saveSegment(elapsed, phase !== 'break');
+      }
+    };
+    document.addEventListener('visibilitychange', pauseWhenHidden);
+    return () => document.removeEventListener('visibilitychange', pauseWhenHidden);
+  }, [running, elapsed, phase, saveSegment]);
+
+  const displaySeconds = mode === 'stopwatch' ? elapsed : Math.max(0, target * 60 - elapsed);
+  const progress = mode === 'stopwatch' ? 0 : Math.min(100, (elapsed / (target * 60)) * 100);
   const mins = Math.floor(displaySeconds / 60);
   const secs = displaySeconds % 60;
 
-  const ringSize = 140;
-  const ringStroke = 8;
-  const ringRadius = (ringSize - ringStroke) / 2;
-  const ringCirc = 2 * Math.PI * ringRadius;
-  const ringOffset = ringCirc - (progress / 100) * ringCirc;
-
-  return (
-    <div className="y-panel p-5">
-      <h3 className="text-sm font-semibold text-[#E6EEF8] mb-4">Focus Timer</h3>
-      <div className="flex gap-1 rounded-xl border border-[rgba(210,230,255,0.07)] p-1 mb-4">
-        {([['pomodoro', Timer], ['countdown', Clock], ['stopwatch', Clock]] as [TimerMode, any][]).map(([m, Icon]) => (
-          <button key={m} onClick={() => setMode(m)} className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium capitalize transition-colors ${mode === m ? 'bg-[#A8DFFF] text-black' : 'text-[#9AADC8]'}`}>
-            <Icon size={14} /> {m}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-col items-center gap-4">
+  const renderTimerControls = (large: boolean) => {
+    const ringSize = large ? 280 : 140;
+    const ringStroke = large ? 12 : 8;
+    const ringRadius = (ringSize - ringStroke) / 2;
+    const ringCirc = 2 * Math.PI * ringRadius;
+    const ringOffset = ringCirc - (progress / 100) * ringCirc;
+    return (
+      <div className={`flex flex-col items-center ${large ? 'gap-8 w-full max-w-xl' : 'gap-4'}`}>
         <div className="relative" style={{ width: ringSize, height: ringSize }}>
           {mode !== 'stopwatch' && (
             <svg width={ringSize} height={ringSize} className="-rotate-90">
@@ -959,34 +1072,119 @@ function FocusTimerWidget({ profile, chapters, onSessionComplete }: { profile: a
             </svg>
           )}
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-3xl font-bold text-[#F4F8FF] tabular-nums">{String(mins).padStart(2,'0')}:{String(secs).padStart(2,'0')}</span>
-            <span className="text-[10px] text-[#8B9BB8] mt-1">{phase === 'break' ? 'break' : mode}</span>
+            <span className={`${large ? 'text-6xl sm:text-7xl' : 'text-3xl'} font-bold text-[#F4F8FF] tabular-nums tracking-tight`}>{String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}</span>
+            <span className={`${large ? 'text-sm' : 'text-[10px]'} text-[#8B9BB8] mt-2 uppercase tracking-[0.2em]`}>{phase === 'break' ? 'Break' : mode}</span>
           </div>
         </div>
 
         {mode === 'countdown' && !running && (
-          <div className="flex items-center gap-2">
-            <button onClick={() => setTarget(Math.max(1, target - 5))} className="rounded-lg border border-[rgba(210,230,255,0.1)] px-3 py-1 text-sm text-[#E6EEF8]">-5</button>
-            <span className="text-sm text-[#9AADC8]">{target} min</span>
-            <button onClick={() => setTarget(target + 5)} className="rounded-lg border border-[rgba(210,230,255,0.1)] px-3 py-1 text-sm text-[#E6EEF8]">+5</button>
+          <div className="flex items-center gap-3">
+            <button onClick={() => setTarget(Math.max(1, target - 5))} className="rounded-xl border border-[rgba(210,230,255,0.12)] px-4 py-2 text-sm text-[#E6EEF8]">−5 min</button>
+            <span className="text-sm text-[#9AADC8]">{target} minutes</span>
+            <button onClick={() => setTarget(target + 5)} className="rounded-xl border border-[rgba(210,230,255,0.12)] px-4 py-2 text-sm text-[#E6EEF8]">+5 min</button>
           </div>
         )}
 
-        <select value={subject} onChange={e => setSubject(e.target.value)} className="w-full max-w-xs rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF]">
-          <option value="">No subject linked</option>
-          {chapters.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
-        </select>
+        <div className={`grid w-full gap-3 ${large ? 'sm:grid-cols-2' : 'max-w-xs'}`}>
+          <label className="text-xs text-[#8B9BB8]">
+            Chapter / subject
+            <select disabled={running || elapsed > 0} value={chapterId} onChange={event => setChapterId(event.target.value)} className="mt-1.5 w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-3 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF] disabled:opacity-60">
+              <option value="">No chapter linked</option>
+              {papers.map(paper => (
+                <optgroup key={paper.id} label={paper.name}>
+                  {chapters.filter(chapter => chapter.paper_id === paper.id).map(chapter => (
+                    <option key={chapter.id} value={chapter.id}>{chapter.name}</option>
+                  ))}
+                </optgroup>
+              ))}
+              {chapters.filter(chapter => !papers.some(paper => paper.id === chapter.paper_id)).map(chapter => (
+                <option key={chapter.id} value={chapter.id}>{chapter.name}</option>
+              ))}
+            </select>
+          </label>
+          <label className="text-xs text-[#8B9BB8]">
+            Session purpose
+            <select disabled={running || elapsed > 0} value={activityType} onChange={event => setActivityType(event.target.value as 'study' | 'revision' | 'practice')} className="mt-1.5 w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-3 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF] disabled:opacity-60">
+              <option value="study">Study</option>
+              <option value="revision">Revision</option>
+              <option value="practice">Question practice</option>
+            </select>
+          </label>
+        </div>
+        {selectedChapter && (
+          <div className="w-full rounded-xl border border-[#A8DFFF]/15 bg-[#A8DFFF]/5 px-4 py-3 text-center">
+            <div className="text-xs text-[#8B9BB8]">{selectedPaper?.name || 'Selected chapter'}</div>
+            <div className="mt-1 text-sm font-semibold text-[#E6EEF8]">{selectedChapter.name}</div>
+          </div>
+        )}
 
-        <div className="flex gap-2">
-          <button onClick={() => setRunning(!running)} className="flex items-center gap-2 rounded-xl bg-[#A8DFFF] px-6 py-2.5 text-sm font-semibold text-black hover:bg-[#C9ECFF]">
-            {running ? <><Pause size={16} /> Pause</> : <><Play size={16} /> Start</>}
+        <div className="flex items-center gap-3">
+          <button disabled={savingRef.current || (!running && mode !== 'stopwatch' && elapsed >= target * 60)} onClick={() => void toggleRunning()} className={`flex items-center justify-center gap-2 rounded-2xl bg-[#A8DFFF] font-semibold text-black hover:bg-[#C9ECFF] ${large ? 'min-w-44 px-8 py-4 text-base' : 'px-6 py-2.5 text-sm'}`}>
+            {running ? <><Pause size={large ? 20 : 16} /> Pause & Save</> : <><Play size={large ? 20 : 16} /> Start</>}
           </button>
-          <button onClick={reset} className="rounded-xl border border-[rgba(210,230,255,0.1)] px-4 py-2.5 text-sm text-[#E6EEF8] hover:bg-[#162033]">
-            <Square size={16} />
+          <button onClick={() => void reset()} aria-label="Stop and reset timer" title="Stop and reset" className={`rounded-2xl border border-[rgba(210,230,255,0.12)] text-[#E6EEF8] hover:bg-[#162033] ${large ? 'p-4' : 'px-4 py-2.5'}`}>
+            <Square size={large ? 20 : 16} />
           </button>
         </div>
+        <p className="text-center text-[11px] text-[#6E82A4]">Study time is saved when you pause, stop or complete a work session. Break time is excluded.</p>
       </div>
-    </div>
+    );
+  };
+
+  return (
+    <>
+      <div className="y-panel p-5">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold text-[#E6EEF8]">Focus Timer</h3>
+            <p className="mt-1 text-[10px] text-[#8B9BB8]">Track real study, revision and practice time</p>
+          </div>
+          <button onClick={() => void openFullscreen()} className="flex items-center gap-2 rounded-xl border border-[#A8DFFF]/25 px-3 py-2 text-xs font-semibold text-[#A8DFFF] hover:bg-[#A8DFFF]/10">
+            <Maximize2 size={15} /> Focus Studio
+          </button>
+        </div>
+        <div className="mb-4 flex gap-1 rounded-xl border border-[rgba(210,230,255,0.07)] p-1">
+          {([['pomodoro', Timer], ['countdown', Clock], ['stopwatch', Clock]] as [TimerMode, any][]).map(([m, Icon]) => (
+            <button key={m} disabled={running || elapsed > 0} onClick={() => setMode(m)} className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium capitalize transition-colors disabled:opacity-40 ${mode === m ? 'bg-[#A8DFFF] text-black' : 'text-[#9AADC8]'}`}>
+              <Icon size={14} /> {m}
+            </button>
+          ))}
+        </div>
+        {renderTimerControls(false)}
+      </div>
+
+      {fullscreen && (
+        <div ref={fullscreenRef} className="fixed inset-0 z-[9999] flex min-h-[100dvh] w-screen flex-col overflow-y-auto bg-[#070B14] text-[#F4F8FF]" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+          <div className="flex items-center justify-between border-b border-white/5 px-5 py-4 sm:px-8">
+            <div className="flex items-center gap-3">
+              <div className="y-mark flex h-10 w-10 items-center justify-center rounded-xl">Y</div>
+              <div>
+                <div className="text-sm font-semibold tracking-wide">Yours Focus Studio</div>
+                <div className="text-[10px] text-[#7185A7]">Your study session</div>
+              </div>
+            </div>
+            <button onClick={() => void closeFullscreen()} aria-label="Close Focus Studio" className="rounded-xl border border-white/10 p-2.5 text-[#A8B7CF] hover:bg-white/5">
+              <X size={20} />
+            </button>
+          </div>
+          <div className="flex flex-1 flex-col items-center justify-center px-5 py-8 sm:px-10">
+            <div className="mb-8 text-center">
+              <div className="text-xs uppercase tracking-[0.35em] text-[#7E93B8]">Stay focused</div>
+              <h2 className="mt-2 text-2xl font-semibold text-[#EAF3FF] sm:text-3xl">{phase === 'break' ? 'Take a short break' : 'One session at a time'}</h2>
+            </div>
+            <div className="mb-8 flex gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-1.5">
+              {([['pomodoro', Timer], ['countdown', Clock], ['stopwatch', Clock]] as [TimerMode, any][]).map(([m, Icon]) => (
+                <button key={m} disabled={running || elapsed > 0} onClick={() => setMode(m)} className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-medium capitalize disabled:opacity-40 ${mode === m ? 'bg-[#A8DFFF] text-[#07111D]' : 'text-[#9AADC8]'}`}>
+                  <Icon size={15} /> {m}
+                </button>
+              ))}
+            </div>
+            {renderTimerControls(true)}
+          </div>
+          <div className="px-5 pb-5 text-center text-[10px] text-[#526684]">Yours · Focus Studio</div>
+        </div>
+      )}
+    </>
   );
 }
 

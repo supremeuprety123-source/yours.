@@ -87,9 +87,9 @@ export default function Home() {
   const routineCompletionPercent = todayRoutines.length ? Math.round(todayRoutineDone.length / todayRoutines.length * 100) : 0;
   const routinePlannedTotal = routineProgress.reduce((sum, r) => sum + r.planned, 0);
   const routineActualTotal = linkedRoutineLogs.reduce((sum, log) => sum + log.duration_min, 0);
-  const manualStudyMinutes = todayDayLogs.filter(log => !log.routine_id && ['Study', 'Coaching'].includes(log.category)).reduce((sum, log) => sum + log.duration_min, 0);
-  const studyTimeLogged = linkedRoutineLogs.filter(log => ['Study', 'Coaching'].includes(log.category)).reduce((sum, log) => sum + log.duration_min, 0) + manualStudyMinutes;
-  const todayStudyFocusMinutes = sessions.filter(session => session.completed_at.startsWith(today) && /study|account|law|quant|economic/i.test(session.subject || '')).reduce((sum, session) => sum + session.duration, 0);
+  const manualStudyMinutes = todayDayLogs.filter(log => !log.routine_id && log.category === 'Study').reduce((sum, log) => sum + log.duration_min, 0);
+  const studyTimeLogged = linkedRoutineLogs.filter(log => log.category === 'Study').reduce((sum, log) => sum + log.duration_min, 0) + manualStudyMinutes;
+  const todayStudyFocusMinutes = Math.round(sessions.filter(session => (session.date || session.completed_at.slice(0, 10)) === today && ['study', 'revision', 'practice'].includes(session.activity_type || '')).reduce((sum, session) => sum + (session.duration_sec ?? session.duration * 60), 0) / 60);
   const routineWeekData = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const date = todayISODate(d); const dayR = routinesOnDate(routines, date); const done = dayR.filter(r => r.completed_dates?.includes(date)).length; return { label: d.toLocaleDateString('en-US', { weekday: 'short' }), percent: dayR.length ? Math.round(done / dayR.length * 100) : 0, done, total: dayR.length }; });
 
   const income = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
@@ -103,8 +103,8 @@ export default function Home() {
   const examDateLabel = nextExam ? nextExam.date : null;
   const recentMocks = mocks.slice(0, 6);
 
-  const todaySessions = sessions.filter(s => s.completed_at.startsWith(today));
-  const todayFocusMin = todaySessions.reduce((s, sess) => s + sess.duration, 0);
+  const todaySessions = sessions.filter(s => (s.date || s.completed_at.slice(0, 10)) === today && !!s.activity_type);
+  const todayFocusMin = Math.round(todaySessions.reduce((sum, sess) => sum + (sess.duration_sec ?? sess.duration * 60), 0) / 60);
   const todayDiary = diary.find(d => d.date === today);
   const todayActivities = todayDiary?.activity_log || [];
   const todayFoods = todayDiary?.nutrition_log?.foods || [];
@@ -121,7 +121,7 @@ export default function Home() {
   const muscleGroupsToday = [...new Set(todayGym.map(a => a.muscle_group).filter(Boolean))];
   const questionsPresented = practiceAttempts.reduce((sum, a) => sum + a.question_count, 0);
   const questionsSkipped = practiceAttempts.reduce((sum, a) => sum + a.skipped_count, 0);
-  const subjectFocus = levelPapers.map(paper => ({ name: paper.name, minutes: sessions.filter(session => session.subject === paper.name).reduce((sum, session) => sum + session.duration, 0) }));
+  const subjectFocus = levelPapers.map(paper => ({ name: paper.name, minutes: Math.round(sessions.filter(session => !!session.activity_type && session.paper_id === paper.id).reduce((sum, session) => sum + (session.duration_sec ?? session.duration * 60), 0) / 60) }));
   const totalQuestionsAttempted = practiceAttempts.reduce((sum, a) => sum + a.answers.filter(answer => answer.selected_option !== null).length, 0);
   const totalQuestionsCorrect = practiceAttempts.reduce((sum, a) => sum + a.correct_count, 0);
   const totalMockAttempts = practiceAttempts.filter(a => a.mode === 'mock').length;
