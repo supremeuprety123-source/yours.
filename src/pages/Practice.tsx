@@ -8,8 +8,22 @@ import PastPaperLibrary from '../components/PastPaperLibrary';
 
 type Mode = 'chapter' | 'mock' | 'saved';
 type Screen = 'home' | 'setup' | 'exam' | 'result' | 'papers';
-const SAVED_KEY = 'yours_practice_bookmarks_v2';
-const MISTAKES_KEY = 'yours_practice_mistakes_v2';
+const LEGACY_SAVED_KEY = 'yours_practice_bookmarks_v2';
+const LEGACY_IMPORTANT_KEY = 'yours_practice_important_v2';
+const LEGACY_MISTAKES_KEY = 'yours_practice_mistakes_v2';
+const LEVELS: PracticeLevel[] = ['Foundation', 'Intermediate', 'Final'];
+const scopedKey = (kind: string, level: PracticeLevel) => `yours_practice_${kind}_${level.toLowerCase()}_v3`;
+const readScopedIds = (kind: string, level: PracticeLevel, legacyKey: string) => {
+  const key = scopedKey(kind, level);
+  try {
+    if (localStorage.getItem(key) !== null) return readIds(key);
+    return level === 'Foundation' ? readIds(legacyKey) : [];
+  } catch { return []; }
+};
+const readAllLevelIds = (kind: string, legacyKey: string) => Object.fromEntries(LEVELS.map(level => [level, readScopedIds(kind, level, legacyKey)])) as Record<PracticeLevel, string[]>;
+const saveAllLevelIds = (kind: string, values: Record<PracticeLevel, string[]>) => {
+  try { LEVELS.forEach(level => localStorage.setItem(scopedKey(kind, level), JSON.stringify(values[level] || []))); } catch { /* local storage may be unavailable */ }
+};
 const fmt = (s:number) => { const v=Math.max(0,s); return `${Math.floor(v/60).toString().padStart(2,'0')}:${(v%60).toString().padStart(2,'0')}`; };
 const shuffle = <T,>(items:T[]) => [...items].sort(() => Math.random() - .5);
 const readIds = (key:string):string[] => { try { const v=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(v)?v:[]; } catch { return []; } };
@@ -40,7 +54,7 @@ const matchesChapterName=(bankChapter:string,selected:string)=>{
 };
 export default function Practice() {
   const { profile, registerBackHandler, activePage } = useApp();
-  const level=(profile?.ca_level==='Intermediate'?'Intermediate':'Foundation') as PracticeLevel;
+  const level=(profile?.ca_level || 'Foundation') as PracticeLevel;
   const [papers,setPapers]=useState<Paper[]>([]);
   const [chapters,setChapters]=useState<Chapter[]>([]);
   const [attempts,setAttempts]=useState<PracticeAttempt[]>([]);
@@ -55,9 +69,15 @@ export default function Practice() {
   const [answers,setAnswers]=useState<Record<string,string>>({});
   const [checked,setChecked]=useState<Record<string,boolean>>({});
   const [flags,setFlags]=useState<string[]>([]);
-  const [revision,setRevision]=useState<string[]>(()=>readIds(SAVED_KEY));
-  const [important,setImportant]=useState<string[]>(()=>readIds('yours_practice_important_v2'));
-  const [mistakes,setMistakes]=useState<string[]>(()=>readIds(MISTAKES_KEY));
+  const [revisionByLevel,setRevisionByLevel]=useState<Record<PracticeLevel,string[]>>(()=>readAllLevelIds('bookmarks',LEGACY_SAVED_KEY));
+  const [importantByLevel,setImportantByLevel]=useState<Record<PracticeLevel,string[]>>(()=>readAllLevelIds('important',LEGACY_IMPORTANT_KEY));
+  const [mistakesByLevel,setMistakesByLevel]=useState<Record<PracticeLevel,string[]>>(()=>readAllLevelIds('mistakes',LEGACY_MISTAKES_KEY));
+  const revision=revisionByLevel[level]||[];
+  const important=importantByLevel[level]||[];
+  const mistakes=mistakesByLevel[level]||[];
+  const setRevision=(next:React.SetStateAction<string[]>)=>setRevisionByLevel(prev=>({...prev,[level]:typeof next==='function'?next(prev[level]||[]):next}));
+  const setImportant=(next:React.SetStateAction<string[]>)=>setImportantByLevel(prev=>({...prev,[level]:typeof next==='function'?next(prev[level]||[]):next}));
+  const setMistakes=(next:React.SetStateAction<string[]>)=>setMistakesByLevel(prev=>({...prev,[level]:typeof next==='function'?next(prev[level]||[]):next}));
   const [questionSeconds,setQuestionSeconds]=useState(0);
   const [questionTimes,setQuestionTimes]=useState<Record<string,number>>({});
   const [examSeconds,setExamSeconds]=useState(0);
@@ -67,7 +87,8 @@ export default function Practice() {
   const [loading,setLoading]=useState(true);
   const [startedAt,setStartedAt]=useState('');
   const question=questions[index];
-  const selectedPaper=papers.find(p=>p.id===paperId);
+  const levelAttempts=attempts.filter(a=>a.level===level);
+  const selectedPaper=papers.find(p=>p.id===paperId && p.level===level);
   const levelPapers=papers.filter(p=>p.level===level).sort((a,b)=>a.number-b.number);
   const bankForPaper=PRACTICE_QUESTIONS.filter(q=>q.level===level && selectedPaper && matchesPaper(q,selectedPaper));
   const chapterChoices=useMemo(()=>{
@@ -76,7 +97,7 @@ export default function Practice() {
     return [...new Set([...saved,...bankForPaper.map(q=>q.chapter)])];
   },[chapters,selectedPaper,bankForPaper]);
   const currentPool=mode==='saved'
-    ? PRACTICE_QUESTIONS.filter(q=>q.level===level && selectedPaper && matchesPaper(q,selectedPaper) && (savedFilter==='revision'?revision.includes(q.id):savedFilter==='important'?important.includes(q.id):mistakes.includes(q.id)))
+    ? PRACTICE_QUESTIONS.filter(q=>q.level===level && (savedFilter==='revision'?revision.includes(q.id):savedFilter==='important'?important.includes(q.id):mistakes.includes(q.id)))
     : bankForPaper;
   const chapterPool=chapterName==='__all__'?bankForPaper:bankForPaper.filter(q=>matchesChapterName(q.chapter,chapterName));
   const correct=questions.filter(q=>answers[q.id]===q.correct_option).length;
@@ -88,9 +109,10 @@ export default function Practice() {
 
   useEffect(()=>{ (async()=>{ const [p,c,a]=await Promise.all([getAll<Paper>('papers'),getAll<Chapter>('chapters'),getAll<PracticeAttempt>('practice_attempts')]); setPapers(p.sort((x,y)=>x.number-y.number));setChapters(c);setAttempts(a.sort((x,y)=>y.started_at.localeCompare(x.started_at)));setLoading(false); })(); },[]);
   useEffect(()=>{ if(screen!=='exam') return; const id=window.setInterval(()=>{setQuestionSeconds(v=>v+1);setPracticeSeconds(v=>v+1);if(isMock)setExamSeconds(v=>Math.max(0,v-1));},1000);return()=>window.clearInterval(id); },[screen,isMock]);
-  useEffect(()=>{localStorage.setItem(SAVED_KEY,JSON.stringify(revision));},[revision]);
-  useEffect(()=>{localStorage.setItem('yours_practice_important_v2',JSON.stringify(important));},[important]);
-  useEffect(()=>{localStorage.setItem(MISTAKES_KEY,JSON.stringify(mistakes));},[mistakes]);
+  useEffect(()=>{saveAllLevelIds('bookmarks',revisionByLevel);},[revisionByLevel]);
+  useEffect(()=>{saveAllLevelIds('important',importantByLevel);},[importantByLevel]);
+  useEffect(()=>{saveAllLevelIds('mistakes',mistakesByLevel);},[mistakesByLevel]);
+  useEffect(()=>{setScreen('home');setPaperId('');setChapterName('');setQuestions([]);setSubmitted(null);},[level]);
   useEffect(()=>{
     if(activePage!=='practice') return;
     registerBackHandler(()=>{
@@ -157,14 +179,14 @@ export default function Practice() {
 
   if(screen==='result'&&submitted)return <div className="mx-auto max-w-4xl space-y-5 pb-8"><button onClick={()=>setScreen('home')} className="flex items-center gap-2 text-sm text-[#627b96]"><ArrowLeft size={16}/> Practice home</button><div className="y-panel rounded-3xl p-6"><div className="flex items-center gap-3"><Trophy className="text-sky-600"/><div><p className="text-xs uppercase tracking-widest text-[#627b96]">Session complete</p><h1 className="text-2xl font-semibold text-[#203b55]">Your result</h1></div></div><div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{[['Score',`${submitted.score}/${submitted.question_count}`],['Correct',String(submitted.correct_count)],['Wrong',String(submitted.wrong_count)],['Skipped',String(submitted.skipped_count)]].map(([k,v])=><div key={k} className="rounded-2xl bg-sky-500/5 p-4"><p className="text-xs text-[#627b96]">{k}</p><p className="mt-1 text-2xl font-semibold text-[#203b55]">{v}</p></div>)}</div><p className="mt-4 text-sm text-[#627b96]">Time taken: {fmt(submitted.duration_seconds)} · Attempt saved.</p></div><div className="y-panel rounded-3xl p-5"><h2 className="mb-4 font-semibold text-[#203b55]">Answer review</h2><div className="space-y-4">{questions.map((q,i)=><div key={q.id} className="border-b border-current/10 pb-4 last:border-0"><p className="text-sm font-semibold text-[#203b55]">Q{i+1}. {q.question}</p><p className="mt-2 text-xs text-[#627b96]">Your answer: {answers[q.id]||'Not answered'} · Correct: {q.correct_option}</p><p className="mt-2 text-sm leading-relaxed text-[#294863]">{q.explanation}</p></div>)}</div></div><button onClick={()=>setScreen('setup')} className="rounded-xl bg-[#087fbd] px-5 py-3 text-sm font-bold text-white">Start another session</button></div>;
 
-  if(screen==='setup')return <div className="mx-auto max-w-4xl space-y-5 pb-8"><button onClick={()=>setScreen('home')} className="flex items-center gap-2 text-sm text-[#627b96]"><ArrowLeft size={16}/> Back</button><div><p className="text-xs uppercase tracking-widest text-[#627b96]">CA {level} · level loaded from Settings</p><h1 className="mt-1 text-2xl font-semibold text-[#203b55]">{mode==='chapter'?'Chapter practice':mode==='mock'?'Mock exam':savedFilter==='revision'?'Revision practice':savedFilter==='important'?'Important questions':'Mistake practice'}</h1></div><div className="y-panel rounded-3xl p-5">{mode==='mock'&&<button onClick={()=>setScreen('papers')} className="mb-5 flex w-full items-center justify-between gap-3 rounded-2xl border border-sky-500/25 bg-sky-500/5 p-4 text-left"><span><span className="block text-sm font-semibold text-[#203b55]">Browse official past question PDFs</span><span className="mt-1 block text-xs text-[#627b96]">Filter by year, session, subject and group · PDF only</span></span><FileText className="shrink-0 text-sky-600" size={21}/></button>}<label className="block text-xs font-bold text-[#627b96]">SUBJECT<select value={paperId} onChange={e=>{setPaperId(e.target.value);setChapterName('');}} className="mt-2 w-full rounded-xl border border-current/15 bg-white/70 px-3 py-3 text-sm text-[#203b55]"><option value="">Choose subject</option>{levelPapers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>{mode==='chapter'&&<label className="mt-5 block text-xs font-bold text-[#627b96]">CHAPTER<select value={chapterName} onChange={e=>setChapterName(e.target.value)} className="mt-2 w-full rounded-xl border border-current/15 bg-white/70 px-3 py-3 text-sm text-[#203b55]"><option value="">Choose chapter</option><option value="__all__">All chapters · {bankForPaper.length} questions</option>{chapterChoices.map(x=><option key={x}>{x}</option>)}</select></label>}<div className="mt-5 rounded-2xl bg-sky-500/5 p-4"><p className="text-sm font-semibold text-[#203b55]">{mode==='chapter'?(chapterName==='__all__'?bankForPaper.length+' questions · all chapters':chapterName?chapterPool.length+' questions in this chapter':bankForPaper.length+' questions in this subject — choose a chapter'):mode==='saved'?currentPool.length+' demo questions available':bankForPaper.length+' demo questions available'}</p><p className="mt-1 text-xs leading-relaxed text-[#627b96]">This timed session uses the app's practice question bank. For actual ICAI past examination papers, open the PDF library above; those are original PDFs, not MCQ conversions.</p></div><button disabled={!paperId||(mode==='chapter'&&!chapterName)||(mode==='chapter'&&!chapterPool.length)||(mode==='saved'&&!currentPool.length)||!bankForPaper.length} onClick={begin} className="mt-5 w-full rounded-xl bg-[#087fbd] px-5 py-3.5 text-sm font-bold text-white disabled:opacity-40">Start {mode==='mock'?'mock exam':mode==='saved'?'revision':'chapter practice'}</button></div></div>;
+  if(screen==='setup')return <div className="mx-auto max-w-4xl space-y-5 pb-8"><button onClick={()=>setScreen('home')} className="flex items-center gap-2 text-sm text-[#627b96]"><ArrowLeft size={16}/> Back</button><div><p className="text-xs uppercase tracking-widest text-[#627b96]">CA {level} · level loaded from Settings</p><h1 className="mt-1 text-2xl font-semibold text-[#203b55]">{mode==='chapter'?'Chapter practice':mode==='mock'?'Mock exam':savedFilter==='revision'?'Revision practice':savedFilter==='important'?'Important questions':'Mistake practice'}</h1></div><div className="y-panel rounded-3xl p-5">{mode==='mock'&&level==='Intermediate'&&<button onClick={()=>setScreen('papers')} className="mb-5 flex w-full items-center justify-between gap-3 rounded-2xl border border-sky-500/25 bg-sky-500/5 p-4 text-left"><span><span className="block text-sm font-semibold text-[#203b55]">Browse official past question PDFs</span><span className="mt-1 block text-xs text-[#627b96]">Filter by year, session, subject and group · PDF only</span></span><FileText className="shrink-0 text-sky-600" size={21}/></button>}<label className="block text-xs font-bold text-[#627b96]">SUBJECT<select value={paperId} onChange={e=>{setPaperId(e.target.value);setChapterName('');}} className="mt-2 w-full rounded-xl border border-current/15 bg-white/70 px-3 py-3 text-sm text-[#203b55]"><option value="">Choose subject</option>{levelPapers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>{mode==='chapter'&&<label className="mt-5 block text-xs font-bold text-[#627b96]">CHAPTER<select value={chapterName} onChange={e=>setChapterName(e.target.value)} className="mt-2 w-full rounded-xl border border-current/15 bg-white/70 px-3 py-3 text-sm text-[#203b55]"><option value="">Choose chapter</option><option value="__all__">All chapters · {bankForPaper.length} questions</option>{chapterChoices.map(x=><option key={x}>{x}</option>)}</select></label>}<div className="mt-5 rounded-2xl bg-sky-500/5 p-4"><p className="text-sm font-semibold text-[#203b55]">{mode==='chapter'?(chapterName==='__all__'?bankForPaper.length+' questions · all chapters':chapterName?chapterPool.length+' questions in this chapter':bankForPaper.length+' questions in this subject — choose a chapter'):mode==='saved'?currentPool.length+' demo questions available':bankForPaper.length+' demo questions available'}</p><p className="mt-1 text-xs leading-relaxed text-[#627b96]">This timed session uses only the CA {level} question bank. For actual ICAI past examination papers, open the PDF library above; those are original PDFs, not MCQ conversions.</p></div><button disabled={!paperId||(mode==='chapter'&&!chapterName)||(mode==='chapter'&&!chapterPool.length)||(mode==='saved'&&!currentPool.length)||!bankForPaper.length} onClick={begin} className="mt-5 w-full rounded-xl bg-[#087fbd] px-5 py-3.5 text-sm font-bold text-white disabled:opacity-40">Start {mode==='mock'?'mock exam':mode==='saved'?'revision':'chapter practice'}</button></div></div>;
 
-  const totalQuestions=attempts.reduce((n,a)=>n+a.question_count,0),totalCorrect=attempts.reduce((n,a)=>n+a.correct_count,0);
+  const totalQuestions=levelAttempts.reduce((n,a)=>n+a.question_count,0),totalCorrect=levelAttempts.reduce((n,a)=>n+a.correct_count,0);
   return <div className="mx-auto max-w-6xl space-y-6 pb-8">
     <div><p className="text-xs uppercase tracking-widest text-[#627b96]">Your CA workspace · {level}</p><h1 className="mt-1 text-3xl font-semibold text-[#203b55]">Practice</h1><p className="mt-2 text-sm text-[#627b96]">Choose a chapter to learn or sit a timed mock paper.</p></div>
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[['Attempts',String(attempts.length)],['Questions',String(totalQuestions)],['Accuracy',totalQuestions?`${Math.round(totalCorrect/totalQuestions*100)}%`:'0%'],['Mistakes',String(mistakes.length)]].map(([k,v])=><div key={k} className="y-panel rounded-2xl p-4"><p className="text-xs text-[#627b96]">{k}</p><p className="mt-1 text-2xl font-semibold text-[#203b55]">{v}</p></div>)}</div>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[['Attempts',String(levelAttempts.length)],['Questions',String(totalQuestions)],['Accuracy',totalQuestions?`${Math.round(totalCorrect/totalQuestions*100)}%`:'0%'],['Mistakes',String(mistakes.length)]].map(([k,v])=><div key={k} className="y-panel rounded-2xl p-4"><p className="text-xs text-[#627b96]">{k}</p><p className="mt-1 text-2xl font-semibold text-[#203b55]">{v}</p></div>)}</div>
     <div className="grid gap-3 sm:grid-cols-2"><button onClick={()=>{setMode('chapter');setPaperId('');setChapterName('');setScreen('setup');}} className="y-panel rounded-2xl p-5 text-left"><BookOpen className="text-sky-600" size={24}/><h2 className="mt-4 font-semibold text-[#203b55]">Chapter MCQ</h2><p className="mt-1 text-sm text-[#627b96]">Select subject → chapter → practise every available question with instant explanations.</p></button><button onClick={()=>{setMode('mock');setPaperId('');setScreen('setup');}} className="y-panel rounded-2xl p-5 text-left"><FileText className="text-sky-600" size={24}/><h2 className="mt-4 font-semibold text-[#203b55]">Mock Exam</h2><p className="mt-1 text-sm text-[#627b96]">Select subject and paper source, then attempt the timed paper.</p></button></div>
     <div className="y-panel rounded-2xl p-5"><h2 className="font-semibold text-[#203b55]">Revision & mistakes</h2><p className="mt-1 text-xs text-[#627b96]">Saved questions stay available for later revision.</p><div className="mt-4 grid grid-cols-3 gap-2"><button onClick={()=>{setMode('saved');setSavedFilter('revision');setPaperId('');setScreen('setup');}} className="rounded-xl bg-sky-500/10 p-3 text-sm font-semibold text-sky-700">Revision · {revision.length}</button><button onClick={()=>{setMode('saved');setSavedFilter('important');setPaperId('');setScreen('setup');}} className="rounded-xl bg-amber-500/10 p-3 text-sm font-semibold text-amber-700">Important · {important.length}</button><button onClick={()=>{setMode('saved');setSavedFilter('mistakes');setPaperId('');setScreen('setup');}} className="rounded-xl bg-rose-500/10 p-3 text-sm font-semibold text-rose-700">Mistakes · {mistakes.length}</button></div></div>
-    <div className="y-panel rounded-2xl p-5"><div className="flex items-center justify-between"><div><h2 className="font-semibold text-[#203b55]">Recent attempts</h2><p className="mt-1 text-xs text-[#627b96]">Synced to your practice history.</p></div><Clock3 className="text-sky-600"/></div>{attempts.length===0?<p className="py-8 text-center text-sm text-[#627b96]">No attempts yet.</p>:<div className="mt-4 space-y-2">{attempts.slice(0,6).map(a=><div key={a.id} className="flex items-center justify-between gap-3 rounded-xl bg-sky-500/5 p-3"><div><p className="text-sm font-medium text-[#203b55]">{a.mode==='mock'?'Mock exam':'Chapter practice'} · {a.level}</p><p className="mt-1 text-xs text-[#627b96]">{new Date(a.submitted_at).toLocaleString()} · {fmt(a.duration_seconds)}</p></div><p className="font-semibold text-sky-700">{a.score}/{a.question_count}</p></div>)}</div>}</div>
+    <div className="y-panel rounded-2xl p-5"><div className="flex items-center justify-between"><div><h2 className="font-semibold text-[#203b55]">Recent attempts</h2><p className="mt-1 text-xs text-[#627b96]">Synced to your practice history.</p></div><Clock3 className="text-sky-600"/></div>{attempts.length===0?<p className="py-8 text-center text-sm text-[#627b96]">No attempts yet.</p>:<div className="mt-4 space-y-2">{levelAttempts.slice(0,6).map(a=><div key={a.id} className="flex items-center justify-between gap-3 rounded-xl bg-sky-500/5 p-3"><div><p className="text-sm font-medium text-[#203b55]">{a.mode==='mock'?'Mock exam':'Chapter practice'} · {a.level}</p><p className="mt-1 text-xs text-[#627b96]">{new Date(a.submitted_at).toLocaleString()} · {fmt(a.duration_seconds)}</p></div><p className="font-semibold text-sky-700">{a.score}/{a.question_count}</p></div>)}</div>}</div>
   </div>;
 }
