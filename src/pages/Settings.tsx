@@ -37,7 +37,7 @@ const SECTIONS = [
 ];
 
 export default function Settings() {
-  const { profile, refreshProfile, refreshAll, online, syncStatus, forceSync, theme, setTheme } = useApp();
+  const { profile, refreshProfile, refreshAll, refreshKey, online, syncStatus, forceSync, theme, setTheme } = useApp();
   const [exams, setExams] = useState<Exam[]>([]);
   const [examModal, setExamModal] = useState(false);
   const [editingExam, setEditingExam] = useState<Exam | null>(null);
@@ -73,7 +73,7 @@ export default function Settings() {
     setLessons(ls);
   };
 
-  useEffect(() => { loadExamAndMocks(); }, []);
+  useEffect(() => { loadExamAndMocks(); }, [refreshKey]);
 
   if (!profile) return null;
   const levelExams = exams.filter(ex => (ex.level || 'Foundation') === profile.ca_level);
