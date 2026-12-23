@@ -2,11 +2,12 @@ import { useState, useEffect } from 'react';
 import { useApp } from '../contexts/AppContext';
 import { getAll, updateRecord } from '../lib/store';
 import { ensureIntermediatePapers } from '../lib/levelUnlock';
-import type { Paper, Chapter, Routine, Transaction, Exam, MockScore, FocusSession, DiaryEntry, Lesson, PracticeAttempt } from '../lib/types';
+import type { Paper, Chapter, Routine, Transaction, Exam, MockScore, FocusSession, DiaryEntry, Lesson, PracticeAttempt, DayLog } from '../lib/types';
 import { chapterProgressScore, paperProgressScore, levelProgressScore, getGreeting, getCurriculumTree, formatCurrency, daysUntil, formatTime, todayISO, levelIsReady, routinesOnDate } from '../lib/utils';
 import { CheckCircle2, Lock, Circle, Flame, Clock, TrendingUp, Calendar, BookOpen, Target, Award, FileText, Dumbbell } from 'lucide-react';
 
 const LEVELS: ('Foundation' | 'Intermediate' | 'Final')[] = ['Foundation', 'Intermediate', 'Final'];
+const todayISODate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 export default function Home() {
   const { profile, refreshKey, refreshProfile, refreshAll } = useApp();
@@ -20,11 +21,12 @@ export default function Home() {
   const [sessions, setSessions] = useState<FocusSession[]>([]);
   const [diary, setDiary] = useState<DiaryEntry[]>([]);
   const [practiceAttempts, setPracticeAttempts] = useState<PracticeAttempt[]>([]);
+  const [dayLogs, setDayLogs] = useState<DayLog[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
-      const [p, c, l, r, t, e, s, d, m, pa] = await Promise.all([
+      const [p, c, l, r, t, e, s, d, m, pa, dl] = await Promise.all([
         getAll<Paper>('papers'),
         getAll<Chapter>('chapters'),
         getAll<Lesson>('lessons'),
@@ -35,9 +37,10 @@ export default function Home() {
         getAll<DiaryEntry>('diary_entries'),
         getAll<MockScore>('mock_scores'),
         getAll<PracticeAttempt>('practice_attempts'),
+        getAll<DayLog>('day_logs'),
       ]);
       setPapers(p); setChapters(c); setLessons(l); setRoutines(r); setTransactions(t);
-      setExams(e); setSessions(s); setDiary(d); setMocks(m.sort((a, b) => b.date.localeCompare(a.date))); setPracticeAttempts(pa);
+      setExams(e); setSessions(s); setDiary(d); setMocks(m.sort((a, b) => b.date.localeCompare(a.date))); setPracticeAttempts(pa); setDayLogs(dl);
       setLoading(false);
     })();
   }, [refreshKey]);
@@ -76,6 +79,18 @@ export default function Home() {
   const today = todayISO();
   // Same shared logic as Planner Day view — Home always matches Planner for today
   const todayRoutines = routinesOnDate(routines, today);
+  const todayRoutineDone = todayRoutines.filter(r => r.completed_dates?.includes(today));
+  const routinePlannedMinutes = (r: Routine) => { const [sh, sm] = (r.start_time || '0:0').split(':').map(Number); const [eh, em] = (r.end_time || '0:0').split(':').map(Number); const diff = eh * 60 + em - (sh * 60 + sm); return Math.max(0, diff < 0 ? diff + 1440 : diff); };
+  const todayDayLogs = dayLogs.filter(log => log.date === today);
+  const linkedRoutineLogs = todayDayLogs.filter(log => !!log.routine_id);
+  const routineProgress = todayRoutines.map(r => { const actual = linkedRoutineLogs.filter(log => log.routine_id === r.id).reduce((sum, log) => sum + log.duration_min, 0); const planned = routinePlannedMinutes(r); return { routine: r, planned, actual, done: r.completed_dates?.includes(today) || actual > 0, percent: planned > 0 ? Math.min(100, Math.round(actual / planned * 100)) : 0 }; });
+  const routineCompletionPercent = todayRoutines.length ? Math.round(todayRoutineDone.length / todayRoutines.length * 100) : 0;
+  const routinePlannedTotal = routineProgress.reduce((sum, r) => sum + r.planned, 0);
+  const routineActualTotal = linkedRoutineLogs.reduce((sum, log) => sum + log.duration_min, 0);
+  const manualStudyMinutes = todayDayLogs.filter(log => !log.routine_id && ['Study', 'Coaching'].includes(log.category)).reduce((sum, log) => sum + log.duration_min, 0);
+  const studyTimeLogged = linkedRoutineLogs.filter(log => ['Study', 'Coaching'].includes(log.category)).reduce((sum, log) => sum + log.duration_min, 0) + manualStudyMinutes;
+  const todayStudyFocusMinutes = sessions.filter(session => session.completed_at.startsWith(today) && /study|account|law|quant|economic/i.test(session.subject || '')).reduce((sum, session) => sum + session.duration, 0);
+  const routineWeekData = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const date = todayISODate(d); const dayR = routinesOnDate(routines, date); const done = dayR.filter(r => r.completed_dates?.includes(date)).length; return { label: d.toLocaleDateString('en-US', { weekday: 'short' }), percent: dayR.length ? Math.round(done / dayR.length * 100) : 0, done, total: dayR.length }; });
 
   const income = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
   const expense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
@@ -231,6 +246,26 @@ export default function Home() {
         </div>
       )}
 
+      {/* Live routine progress: scheduled time versus linked actual time */}
+      <section className="y-panel p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><h3 className="text-sm font-semibold text-[#F7FBFF]">Today's Routine Progress</h3><p className="mt-1 text-xs text-[#8B9BB8]">Planned schedule compared with the time you actually logged in Planner.</p></div>
+          <div className="text-right"><div className="text-2xl font-bold text-[#A8DFFF]">{routineCompletionPercent}%</div><div className="text-[10px] text-[#8B9BB8]">routines checked off</div></div>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-[#162033]"><div className="h-full rounded-full bg-[#7DDFC3] transition-all" style={{width:`${routineCompletionPercent}%`}}/></div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="rounded-xl bg-black/25 p-3"><p className="text-[10px] text-[#8B9BB8]">Routines done</p><p className="text-lg font-semibold text-[#F4F8FF]">{todayRoutineDone.length}/{todayRoutines.length}</p></div>
+          <div className="rounded-xl bg-black/25 p-3"><p className="text-[10px] text-[#8B9BB8]">Planned routine time</p><p className="text-lg font-semibold text-[#F4F8FF]">{formatTime(routinePlannedTotal)}</p></div>
+          <div className="rounded-xl bg-black/25 p-3"><p className="text-[10px] text-[#8B9BB8]">Actual time linked</p><p className="text-lg font-semibold text-[#7DDFC3]">{formatTime(routineActualTotal)}</p></div>
+          <div className="rounded-xl bg-black/25 p-3"><p className="text-[10px] text-[#8B9BB8]">Study time logged</p><p className="text-lg font-semibold text-[#A8DFFF]">{formatTime(studyTimeLogged)}</p><p className="text-[10px] text-[#6E82A4]">Focus timer: {formatTime(todayStudyFocusMinutes)}</p></div>
+        </div>
+        {todayRoutines.length ? <div className="space-y-3">{routineProgress.map(item => <div key={item.routine.id} className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-xs"><span className="min-w-0 truncate text-[#E6EEF8]">{item.routine.title} <span className="text-[#6E82A4]">· {item.routine.start_time}–{item.routine.end_time}</span></span><span className="shrink-0 text-[#9AADC8]">{item.actual ? `${formatTime(item.actual)} / ${formatTime(item.planned)}` : item.done ? 'Done · time not logged' : `0 / ${formatTime(item.planned)}`}</span></div>
+          <div className="h-2 overflow-hidden rounded-full bg-[#162033]"><div className="h-full rounded-full bg-[#A8DFFF] transition-all" style={{width:`${item.percent}%`}}/></div>
+        </div>)}</div> : <p className="text-xs text-[#6E82A4]">No routines scheduled today. Add a routine in Planner to track planned versus actual time.</p>}
+        <div className="border-t border-white/10 pt-3"><div className="mb-2 flex items-center justify-between"><p className="text-xs font-medium text-[#9AADC8]">Routine completion — last 7 days</p><p className="text-[10px] text-[#6E82A4]">Checked-off routines / scheduled routines</p></div><div className="grid grid-cols-7 gap-2 items-end">{routineWeekData.map(day => <div key={day.label} className="flex flex-col items-center gap-1"><div className="flex h-20 w-full items-end overflow-hidden rounded-md bg-[#162033]"><div className="w-full rounded-md bg-[#7DDFC3]" style={{height:`${day.percent}%`}}/></div><span className="text-[10px] text-[#8B9BB8]">{day.label}</span><span className="text-[9px] text-[#6E82A4]">{day.total ? `${day.done}/${day.total}` : '—'}</span></div>)}</div></div>
+      </section>
+
       {/* Unified progress dashboard — every metric is derived from saved records */}
       <section className="y-panel p-5 space-y-4">
         <div>
@@ -247,7 +282,7 @@ export default function Home() {
               <div><p className="text-[10px] text-[#8B9BB8]">Mock tests submitted</p><p className="text-lg font-semibold text-[#F4F8FF]">{totalMockAttempts}</p></div>
             </div>
             <div><div className="flex justify-between text-[10px] text-[#8B9BB8]"><span>Question accuracy</span><span>{totalQuestionsCorrect}/{totalQuestionsAttempted} correct</span></div><div className="mt-1 h-2 rounded-full bg-[#162033] overflow-hidden"><div className="h-full rounded-full bg-[#7DDFC3]" style={{width:`${questionAccuracy}%`}}/></div></div>
-            <div className="text-xs text-[#8B9BB8]">Chapter study time: {formatTime(totalTime)} · Revisions recorded: {totalRevisions} · Unanswered questions: {questionsSkipped}</div>
+            <div className="text-xs text-[#8B9BB8]">Chapter/lesson time: {formatTime(totalTime)} · Revisions recorded: {totalRevisions} · Unanswered questions: {questionsSkipped}</div>
             <div className="border-t border-white/10 pt-2 space-y-1"><p className="text-[10px] font-medium text-[#9AADC8]">Focus time by subject</p>{subjectFocus.map(subject => <div key={subject.name} className="flex justify-between gap-2 text-[10px]"><span className="truncate text-[#8B9BB8]">{subject.name}</span><span className="shrink-0 text-[#E6EEF8]">{formatTime(subject.minutes)}</span></div>)}</div>
             <div className="text-[10px] text-[#6E82A4]">PDF past-paper completion is not tracked yet; only saved MCQ and mock sessions are counted.</div>
           </div>

@@ -228,9 +228,11 @@ CREATE TABLE IF NOT EXISTS day_logs (
   end_time     text,
   duration_min integer,
   notes        text,
+  routine_id   text,
   created_at   timestamptz,
   updated_at   timestamptz
 );
+ALTER TABLE day_logs ADD COLUMN IF NOT EXISTS routine_id text;
 
 -- ============================================================
 -- DISABLE RLS (single-user app; security is PIN on device)

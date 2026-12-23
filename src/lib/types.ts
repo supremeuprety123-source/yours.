@@ -192,6 +192,7 @@ export interface DayLog {
   end_time: string;
   duration_min: number;
   notes: string;
+  routine_id?: string | null;
   created_at: string;
   updated_at: string;
   sync_status: SyncStatus;

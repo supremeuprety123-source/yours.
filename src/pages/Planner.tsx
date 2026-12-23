@@ -46,6 +46,7 @@ export default function Planner() {
   const [dayLogs, setDayLogs] = useState<DayLog[]>([]);
   const [logModal, setLogModal] = useState(false);
   const [editingLog, setEditingLog] = useState<DayLog | null>(null);
+  const [loggingRoutine, setLoggingRoutine] = useState<Routine | null>(null);
   const [deleteLog, setDeleteLog] = useState<DayLog | null>(null);
   const [loading, setLoading] = useState(true);
   const [routineModal, setRoutineModal] = useState(false);
@@ -60,7 +61,7 @@ export default function Planner() {
     if (activePage !== 'planner') return;
     registerBackHandler(() => {
       if (logModal || routineModal || milestoneModal || deleteLog || deleteTarget) {
-        setLogModal(false); setRoutineModal(false); setMilestoneModal(false); setDeleteLog(null); setDeleteTarget(null); return true;
+        setLogModal(false); setEditingLog(null); setLoggingRoutine(null); setRoutineModal(false); setMilestoneModal(false); setDeleteLog(null); setDeleteTarget(null); return true;
       }
       const previous = viewHistory.current.pop();
       if (previous) { setView(previous); return true; }
@@ -358,7 +359,7 @@ export default function Planner() {
                 const color = CATEGORY_COLORS[r.category] || '#8B9BB8';
                 return (
                   <div key={r.id} className={`flex items-center gap-3 rounded-xl border px-4 py-3 transition-all ${done ? 'border-[#7DDFC3]/30 bg-[#7DDFC3]/5' : 'border-[rgba(210,230,255,0.07)] bg-black/20'}`}>
-                    <button onClick={() => toggleRoutineDone(r)} className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-all ${done ? 'border-[#7DDFC3] bg-[#7DDFC3]' : 'border-[#31445F]'}`}>
+                    <button onClick={() => toggleRoutineDone(r)} title={done ? 'Mark not done' : 'Mark completed'} className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-all ${done ? 'border-[#7DDFC3] bg-[#7DDFC3]' : 'border-[#31445F]'}`}>
                       {done && <Check size={14} className="text-black" />}
                     </button>
                     <div className="w-1 h-8 rounded-full" style={{ background: color }} />
@@ -367,6 +368,7 @@ export default function Planner() {
                       <div className="text-xs text-[#8B9BB8]">{r.start_time}–{r.end_time}{r.linked_subject && ` · ${r.linked_subject}`}</div>
                     </div>
                     <span className="rounded-md px-2 py-0.5 text-[10px] font-medium" style={{ background: `${color}20`, color }}>{r.category}</span>
+                    <button onClick={() => { const linked = todayLogs.find(l => l.routine_id === r.id); setEditingLog(linked || null); setLoggingRoutine(r); setLogModal(true); }} className="rounded-lg border border-[#A8DFFF]/20 px-2 py-1 text-[10px] font-medium text-[#A8DFFF] hover:bg-[#A8DFFF]/10">{todayLogs.some(l => l.routine_id === r.id) ? 'Edit actual' : 'Log actual'}</button>
                     <button onClick={() => { setEditingRoutine(r); setRoutineModal(true); }} className="text-[#8B9BB8] hover:text-[#E6EEF8]"><Edit2 size={14} /></button>
                     <button onClick={() => setDeleteTarget(r)} className="text-[#8B9BB8] hover:text-[#FF8A9A]"><Trash2 size={14} /></button>
                   </div>
@@ -391,7 +393,7 @@ export default function Planner() {
               </p>
             </div>
             <button
-              onClick={() => { setEditingLog(null); setLogModal(true); }}
+              onClick={() => { setEditingLog(null); setLoggingRoutine(null); setLogModal(true); }}
               className="flex items-center gap-1 text-xs font-medium text-[#A8DFFF] hover:underline"
             >
               <Plus size={14} /> Log time
@@ -450,7 +452,7 @@ export default function Planner() {
                       </div>
                     </div>
                     <span className="rounded-md px-2 py-0.5 text-[10px] font-medium shrink-0" style={{ background: `${color}20`, color }}>{l.category}</span>
-                    <button onClick={() => { setEditingLog(l); setLogModal(true); }} className="text-[#8B9BB8] hover:text-[#E6EEF8] shrink-0"><Edit2 size={14} /></button>
+                    <button onClick={() => { setEditingLog(l); setLoggingRoutine(routines.find(r => r.id === l.routine_id) || null); setLogModal(true); }} className="text-[#8B9BB8] hover:text-[#E6EEF8] shrink-0"><Edit2 size={14} /></button>
                     <button onClick={() => setDeleteLog(l)} className="text-[#8B9BB8] hover:text-[#FF8A9A] shrink-0"><Trash2 size={14} /></button>
                   </div>
                 );
@@ -635,8 +637,9 @@ export default function Planner() {
           open={logModal}
           editing={editingLog}
           defaultDate={selectedDate}
-          onClose={() => { setLogModal(false); setEditingLog(null); }}
-          onSaved={() => { setLogModal(false); setEditingLog(null); loadData(); refreshAll(); }}
+          onClose={() => { setLogModal(false); setEditingLog(null); setLoggingRoutine(null); }}
+          onSaved={() => { setLogModal(false); setEditingLog(null); setLoggingRoutine(null); loadData(); refreshAll(); }}
+          routine={loggingRoutine}
         />
       )}
 
@@ -1289,12 +1292,13 @@ function minutesBetween(start: string, end: string): number {
   return Math.max(0, mins);
 }
 
-function DayLogModal({ open, editing, defaultDate, onClose, onSaved }: {
+function DayLogModal({ open, editing, defaultDate, onClose, onSaved, routine }: {
   open: boolean;
   editing: DayLog | null;
   defaultDate: string;
   onClose: () => void;
   onSaved: () => void;
+  routine: Routine | null;
 }) {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Study');
@@ -1307,14 +1311,14 @@ function DayLogModal({ open, editing, defaultDate, onClose, onSaved }: {
 
   useEffect(() => {
     if (open) {
-      setTitle(editing?.title || '');
-      setCategory(editing?.category || 'Study');
-      setStart(editing?.start_time || '06:00');
-      setEnd(editing?.end_time || '07:00');
+      setTitle(editing?.title || routine?.title || '');
+      setCategory(editing?.category || (routine?.category === 'Exercise' ? 'Exercise' : routine?.category === 'Study' ? 'Study' : routine?.category || 'Study'));
+      setStart(editing?.start_time || routine?.start_time || '06:00');
+      setEnd(editing?.end_time || routine?.end_time || '07:00');
       setNotes(editing?.notes || '');
       setDurationOverride(editing ? String(editing.duration_min) : '');
     }
-  }, [open, editing]);
+  }, [open, editing, routine]);
 
   const autoMin = minutesBetween(start, end);
   const durationMin = durationOverride !== '' ? Math.max(0, +durationOverride || 0) : autoMin;
@@ -1329,21 +1333,26 @@ function DayLogModal({ open, editing, defaultDate, onClose, onSaved }: {
       end_time: end,
       duration_min: durationMin,
       notes: notes.trim(),
+      routine_id: routine?.id || editing?.routine_id || null,
     };
     if (editing) await updateRecord('day_logs', editing.id, payload);
     else await addRecord('day_logs', { ...payload, created_at: new Date().toISOString() });
+    if (routine) {
+      const completed = routine.completed_dates || [];
+      if (!completed.includes(defaultDate)) await updateRecord('routines', routine.id, { completed_dates: [...completed, defaultDate] });
+    }
     onSaved();
   };
 
   return (
-    <Modal open={open} onClose={onClose} title={editing ? 'Edit time log' : 'Log actual time'}>
+    <Modal open={open} onClose={onClose} title={editing ? 'Edit actual time' : routine ? 'Record this routine' : 'Log actual time'}>
       <div className="space-y-3">
         <div>
           <label className="mb-1 block text-xs font-medium text-[#9AADC8]">What did you do?</label>
           <input
             value={title}
             onChange={e => setTitle(e.target.value)}
-            placeholder="e.g. Woke up, College, Accounting Ch.3 revision"
+            placeholder="e.g. Accounting chapter revision"
             className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2.5 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]"
           />
         </div>
@@ -1384,7 +1393,7 @@ function DayLogModal({ open, editing, defaultDate, onClose, onSaved }: {
             onChange={e => setDurationOverride(e.target.value)}
             className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2.5 text-sm text-[#F4F8FF] outline-none focus:border-[#A8DFFF]"
           />
-          <p className="text-[10px] text-[#6E82A4] mt-1">Auto from start–end: {formatTime(autoMin)}. Edit to override.</p>
+          <p className="text-[10px] text-[#6E82A4] mt-1">Scheduled: {routine ? `${routine.start_time}–${routine.end_time}` : 'custom time'} · Auto from actual start–end: {formatTime(autoMin)}. Edit to override.</p>
         </div>
         <div>
           <label className="mb-1 block text-xs font-medium text-[#9AADC8]">Notes (optional)</label>
