@@ -3,6 +3,7 @@ import { supabase } from './supabase';
 
 type UsageRow = {
   id: string;
+  profile_id: string;
   date: string;
   device_id: string;
   active_seconds: number;
@@ -56,14 +57,14 @@ function readLocal(id: string): UsageRow | null {
  * user activity in the last 15 seconds. Daily rows are upserted by a stable
  * per-tab/device/date key, so reopening the app resumes that day's total.
  */
-export function useAppUsage(enabled: boolean): number {
+export function useAppUsage(profileId?: string): number {
   const [todaySeconds, setTodaySeconds] = useState(0);
   const stateRef = useRef<UsageState | null>(null);
   const lastSavedAtRef = useRef(0);
   const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!profileId) return;
 
     let disposed = false;
     let intervalId = 0;
@@ -74,6 +75,7 @@ export function useAppUsage(enabled: boolean): number {
       if (!state) return;
       const row: UsageRow = {
         id: state.id,
+        profile_id: state.profile_id,
         date: state.date,
         device_id: state.device_id,
         active_seconds: Math.max(0, Math.floor(state.active_seconds)),
@@ -119,7 +121,7 @@ export function useAppUsage(enabled: boolean): number {
       const id = `${deviceId}_${tabId}_${date}`;
       const iso = new Date(now).toISOString();
       stateRef.current = {
-        id, date, device_id: `${deviceId}:${tabId}`, active_seconds: 0,
+        id, profile_id: state.profile_id, date, device_id: `${deviceId}:${tabId}`, active_seconds: 0,
         open_count: 1, first_open_at: iso, last_active_at: iso,
         lastActivityMs: now, lastTickMs: now, active: document.visibilityState === 'visible',
       };
@@ -182,6 +184,7 @@ export function useAppUsage(enabled: boolean): number {
           const { data, error } = await supabase.from('app_usage')
             .select('id,date,device_id,active_seconds,open_count,first_open_at,last_active_at')
             .eq('id', id)
+            .eq('profile_id', profileId)
             .maybeSingle();
           if (!error && data) {
             const remote = data as UsageRow;
@@ -200,7 +203,7 @@ export function useAppUsage(enabled: boolean): number {
       try { sessionStorage.setItem(sessionKey, '1'); } catch { /* ignore */ }
       const iso = new Date(now).toISOString();
       stateRef.current = {
-        id, date, device_id: `${deviceId}:${tabId}`,
+        id, profile_id: profileId, date, device_id: `${deviceId}:${tabId}`,
         active_seconds: saved?.active_seconds || 0,
         open_count: Math.max(0, saved?.open_count || 0) + (countedOpen ? 0 : 1),
         first_open_at: saved?.first_open_at || iso,
@@ -230,7 +233,7 @@ export function useAppUsage(enabled: boolean): number {
       onHidden();
       persist(true);
     };
-  }, [enabled]);
+  }, [profileId]);
 
   return todaySeconds;
 }
@@ -239,4 +242,9 @@ export function useAppUsage(enabled: boolean): number {
 export function getLegacyAppSeconds(): number {
   try { return Math.max(0, Number(localStorage.getItem(LEGACY_SECONDS_KEY) || 0)); }
   catch { return 0; }
+}
+
+export function getAppUsageDeviceId(): string {
+  try { return localStorage.getItem(DEVICE_KEY) || ''; }
+  catch { return ''; }
 }
