@@ -13,7 +13,7 @@ import { todayISO, formatTime, formatDate, addDays, toLocalISO, routinesOnDate }
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
-import { Plus, Edit2, Trash2, Play, Pause, Square, Timer, Clock, Flame, TrendingUp, Calendar, Check, ChevronLeft, ChevronRight, Target, Milestone, CalendarX, XCircle, Maximize2, Minimize2, X, BookOpen } from 'lucide-react';
+import { Plus, Edit2, Trash2, Play, Pause, Square, Timer, Clock, Flame, TrendingUp, Calendar, Check, ChevronLeft, ChevronRight, Target, Milestone, CalendarX, XCircle, Maximize2, X } from 'lucide-react';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts';
 
 type ViewMode = 'day' | 'week' | 'month' | 'life';
@@ -1007,9 +1007,7 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
       if (event.key === 'Escape' && !document.fullscreenElement) setFullscreen(false);
     };
     const onFullscreenChange = () => {
-      if (!document.fullscreenElement && fullscreenRef.current && document.fullscreenElement === null) {
-        // Browser Escape exits native fullscreen; keep the CSS fallback only if the user did not exit it.
-      }
+      if (!document.fullscreenElement) setFullscreen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     document.addEventListener('fullscreenchange', onFullscreenChange);
@@ -1018,6 +1016,17 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
       document.removeEventListener('fullscreenchange', onFullscreenChange);
     };
   }, [fullscreen]);
+
+  useEffect(() => {
+    const pauseWhenHidden = () => {
+      if (document.visibilityState === 'hidden' && running) {
+        setRunning(false);
+        void saveSegment(elapsed);
+      }
+    };
+    document.addEventListener('visibilitychange', pauseWhenHidden);
+    return () => document.removeEventListener('visibilitychange', pauseWhenHidden);
+  }, [running, elapsed, saveSegment]);
 
   const displaySeconds = mode === 'stopwatch' ? elapsed : Math.max(0, target * 60 - elapsed);
   const progress = mode === 'stopwatch' ? 0 : Math.min(100, (elapsed / (target * 60)) * 100);
