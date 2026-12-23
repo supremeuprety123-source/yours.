@@ -1074,7 +1074,7 @@ function RoutineModal({ open, editing, chapters, onClose, onSaved }: any) {
       setRepeatUntil(editing?.repeat_until || '');
       setDate(editing?.date || todayISO());
     }
-  }, [open, editing, routine]);
+  }, [open, editing]);
 
   const save = async () => {
     if (!title.trim()) return;
@@ -1318,7 +1318,7 @@ function DayLogModal({ open, editing, defaultDate, onClose, onSaved, routine }: 
       setNotes(editing?.notes || '');
       setDurationOverride(editing ? String(editing.duration_min) : '');
     }
-  }, [open, editing]);
+  }, [open, editing, routine]);
 
   const autoMin = minutesBetween(start, end);
   const durationMin = durationOverride !== '' ? Math.max(0, +durationOverride || 0) : autoMin;
