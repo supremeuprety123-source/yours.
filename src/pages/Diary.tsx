@@ -6,9 +6,10 @@ import { formatDate, todayISO } from '../lib/utils';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
-import { Plus, Edit2, Trash2, Pin, Search, BookHeart, StickyNote, Calendar, Save, Utensils, Droplets } from 'lucide-react';
+import { Plus, Edit2, Trash2, Pin, Search, BookHeart, StickyNote, Calendar, Save, Utensils, Droplets, Dumbbell, Footprints, Timer } from 'lucide-react';
 
 type DiaryView = 'log' | 'notes';
+type ActivityLogItem = { id: string; category: 'Gym' | 'Run' | 'Walk' | 'Cycling' | 'Sports' | 'Other'; activity: string; duration_min: number; distance_km?: number; sets?: number; reps?: number; notes?: string };
 type FoodLogItem = { id: string; food: string; amount: number; unit: 'g' | 'ml' | 'portion'; grams: number; calories: number; protein: number; carbs: number; fat: number; fibre: number };
 
 // Approximate values per 100 g/ml; actual values vary by brand and preparation.
@@ -165,6 +166,15 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
   const [planned, setPlanned] = useState(todayEntry?.planned || '');
   const [foods, setFoods] = useState<FoodLogItem[]>(todayEntry?.nutrition_log?.foods || []);
   const [waterMl, setWaterMl] = useState<number>(todayEntry?.nutrition_log?.water_ml || 0);
+  const [activities, setActivities] = useState<ActivityLogItem[]>(todayEntry?.activity_log || []);
+  const [activityCategory, setActivityCategory] = useState<ActivityLogItem['category']>('Gym');
+  const [activityName, setActivityName] = useState('Weight training');
+  const [activityDuration, setActivityDuration] = useState('45');
+  const [activityDistance, setActivityDistance] = useState('');
+  const [activitySets, setActivitySets] = useState('');
+  const [activityReps, setActivityReps] = useState('');
+  const [activityNotes, setActivityNotes] = useState('');
+  const [saveError, setSaveError] = useState(false);
   const [foodKey, setFoodKey] = useState('egg');
   const [foodAmount, setFoodAmount] = useState('2');
   const [foodUnit, setFoodUnit] = useState<'g' | 'ml' | 'portion'>('portion');
@@ -194,7 +204,7 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
       return;
     }
     isSaving.current = true;
-    const data = { date: selectedDate, mood, mental_tags: tags, performance_rating: rating, journal_text: journal, learned, planned, nutrition_log: { foods, water_ml: waterMl } };
+    const data = { date: selectedDate, mood, mental_tags: tags, performance_rating: rating, journal_text: journal, learned, planned, nutrition_log: { foods, water_ml: waterMl }, activity_log: activities };
     try {
       if (entryId.current) {
         await updateRecord('diary_entries', entryId.current, data);
@@ -209,14 +219,14 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
     } finally {
       isSaving.current = false;
     }
-  }, [selectedDate, mood, tags, rating, journal, learned, planned, foods, waterMl, onChanged]);
+  }, [selectedDate, mood, tags, rating, journal, learned, planned, foods, waterMl, activities, onChanged]);
 
   // Auto-save every 15 seconds if dirty
   useEffect(() => {
     if (!dirty) return;
     const timer = setTimeout(() => {
       doSave();
-    }, 15000);
+    }, 3000);
     return () => clearTimeout(timer);
   }, [dirty, doSave]);
 
@@ -229,7 +239,7 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
     };
   }, [dirty, doSave]);
 
-  const markDirty = () => { if (!dirty) setDirty(true); };
+  const markDirty = () => { if (!dirty) setDirty(true); setSaveError(false); };\n\n  const addActivity = () => {\n    const duration = Math.max(0, Number(activityDuration) || 0);\n    if (!activityName.trim() || duration <= 0) return;\n    const distance = activityDistance.trim() ? Math.max(0, Number(activityDistance) || 0) : undefined;\n    setActivities(prev => [...prev, { id: crypto.randomUUID(), category: activityCategory, activity: activityName.trim(), duration_min: duration, ...(distance !== undefined ? { distance_km: distance } : {}), ...(activitySets.trim() ? { sets: Number(activitySets) } : {}), ...(activityReps.trim() ? { reps: Number(activityReps) } : {}), ...(activityNotes.trim() ? { notes: activityNotes.trim() } : {}) }]);\n    setActivityNotes('');\n    markDirty();\n  };\n  const totalExerciseMinutes = activities.reduce((sum, item) => sum + item.duration_min, 0);\n  const totalDistanceKm = activities.reduce((sum, item) => sum + (item.distance_km || 0), 0);\n  const changeDate = async (date: string) => { if (dirty) await doSave(); setSelectedDate(date); };
 
   const addFood = () => {
     const food = FOOD_DATA[foodKey];
@@ -261,7 +271,7 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
       {/* Date selector + Save */}
       <div className="flex items-center gap-3 flex-wrap">
         <Calendar size={18} className="text-[#A8DFFF]" />
-        <input type="date" value={selectedDate} onChange={e => setSelectedDate(e.target.value)} className="rounded-lg border border-[rgba(210,230,255,0.1)] bg-[#10182A]/90 px-3 py-1.5 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF]" />
+        <input type="date" value={selectedDate} onChange={e => { void changeDate(e.target.value); }} className="rounded-lg border border-[rgba(210,230,255,0.1)] bg-[#10182A]/90 px-3 py-1.5 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF]" />
         <button
           onClick={doSave}
           className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
@@ -271,7 +281,7 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
           <Save size={13} /> Save
         </button>
         {saved && <span className="text-xs text-[#7DDFC3]">Saved ✓</span>}
-        {dirty && <span className="text-xs text-[#FF8A9A]">Unsaved changes</span>}
+        {dirty && <span className="text-xs text-[#FF8A9A]">Unsaved changes</span>}\n        {saveError && <span role="alert" className="text-xs text-[#FF8A9A]">Save failed — your changes are still pending. Tap Save to retry.</span>}
         {todayEntry && <button onClick={() => onDelete(todayEntry)} className="ml-auto text-xs text-[#8B9BB8] hover:text-[#FF8A9A]">Delete entry</button>}
       </div>
 
@@ -325,7 +335,7 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
             <label className="mb-1.5 block text-sm font-medium text-[#E6EEF8]">What I Planned</label>
             <textarea value={planned} onChange={e => { setPlanned(e.target.value); markDirty(); }} rows={2} placeholder="Tomorrow's plan..." className="w-full rounded-xl border border-[rgba(210,230,255,0.1)] bg-[#080B12] px-3 py-2.5 text-sm text-[#F7FBFF] outline-none focus:border-[#A8DFFF] resize-none" />
           </div>
-          <p className="text-[10px] text-[#6E82A4] text-right">Auto-saves every 15s · Click Save to save now</p>
+          <p className="text-[10px] text-[#6E82A4] text-right">Auto-saves after 3 seconds · Click Save to save now</p>
         </div>
       </div>
 
@@ -349,6 +359,27 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
         <p className="text-[10px] text-[#6E82A4]">Food values are estimates. Select grams/ml for closer estimates; portion sizes are approximate. Water is tracked separately from calories.</p>
       </section>
 
+      {/* Exercise and activity diary */}
+      <section className="y-panel p-5 space-y-4">
+        <div className="flex items-center gap-2"><Dumbbell size={18} className="text-[#A8DFFF]" /><h3 className="text-sm font-semibold text-[#E6EEF8]">Exercise & Activity</h3></div>
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-xl bg-[#080B12] p-3"><p className="text-[10px] text-[#8B9BB8]">Activities</p><p className="text-sm font-semibold text-[#F4F8FF]">{activities.length}</p></div>
+          <div className="rounded-xl bg-[#080B12] p-3"><p className="text-[10px] text-[#8B9BB8]">Total time</p><p className="text-sm font-semibold text-[#F4F8FF]">{totalExerciseMinutes} min</p></div>
+          <div className="rounded-xl bg-[#080B12] p-3"><p className="text-[10px] text-[#8B9BB8]">Distance</p><p className="text-sm font-semibold text-[#F4F8FF]">{totalDistanceKm.toFixed(2)} km</p></div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          <div><label className="mb-1 block text-xs text-[#9AADC8]">Type</label><select value={activityCategory} onChange={e => setActivityCategory(e.target.value as ActivityLogItem['category'])} className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white">{['Gym','Run','Walk','Cycling','Sports','Other'].map(x => <option key={x}>{x}</option>)}</select></div>
+          <div><label className="mb-1 block text-xs text-[#9AADC8]">Exercise / activity</label><input value={activityName} onChange={e => setActivityName(e.target.value)} placeholder="e.g. Squats, treadmill, football" className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /></div>
+          <div><label className="mb-1 block text-xs text-[#9AADC8]">Duration (minutes)</label><input type="number" min="1" value={activityDuration} onChange={e => setActivityDuration(e.target.value)} className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /></div>
+          <div><label className="mb-1 block text-xs text-[#9AADC8]">Distance (km, optional)</label><input type="number" min="0" step="0.01" value={activityDistance} onChange={e => setActivityDistance(e.target.value)} placeholder="e.g. 3.5" className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /></div>
+          <div><label className="mb-1 block text-xs text-[#9AADC8]">Sets (optional)</label><input type="number" min="0" value={activitySets} onChange={e => setActivitySets(e.target.value)} placeholder="e.g. 3" className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /></div>
+          <div><label className="mb-1 block text-xs text-[#9AADC8]">Reps (optional)</label><input type="number" min="0" value={activityReps} onChange={e => setActivityReps(e.target.value)} placeholder="e.g. 12" className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /></div>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-2"><input value={activityNotes} onChange={e => setActivityNotes(e.target.value)} placeholder="Notes: exercises, weights used, how it felt..." className="min-w-0 flex-1 rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /><button onClick={addActivity} className="y-btn y-btn-primary flex items-center justify-center gap-1"><Plus size={15}/> Add activity</button></div>
+        {activities.length ? <div className="space-y-2">{activities.map(item => <div key={item.id} className="flex items-start gap-2 rounded-lg bg-[#080B12] p-3"><div className="pt-0.5 text-[#A8DFFF]">{item.category === 'Run' || item.category === 'Walk' ? <Footprints size={16}/> : <Dumbbell size={16}/>}</div><div className="min-w-0 flex-1"><p className="text-sm font-medium text-[#F4F8FF]">{item.category} · {item.activity}</p><p className="text-[10px] text-[#8B9BB8] flex items-center gap-2 flex-wrap"><span><Timer size={11} className="inline"/> {item.duration_min} min</span>{item.distance_km !== undefined && <span>{item.distance_km} km</span>}{item.sets !== undefined && <span>{item.sets} sets</span>}{item.reps !== undefined && <span>{item.reps} reps</span>}</p>{item.notes && <p className="mt-1 text-xs text-[#9AADC8]">{item.notes}</p>}</div><button aria-label="Remove activity" onClick={() => { setActivities(prev => prev.filter(x => x.id !== item.id)); markDirty(); }} className="text-[#8B9BB8] hover:text-[#FF8A9A]"><Trash2 size={15}/></button></div>)}</div> : <p className="text-xs text-[#6E82A4]">No exercise recorded for this day yet.</p>}
+        <p className="text-[10px] text-[#6E82A4]">Log each gym exercise separately, or add a whole session. Distance is optional. This tracker records activity; it does not estimate calories burned.</p>
+      </section>
+
       {/* Mood Calendar */}
       <div className="y-panel p-5">
         <h3 className="text-sm font-semibold text-[#E6EEF8] mb-3">Mood Calendar — {now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3>
@@ -366,7 +397,7 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
             return (
               <button
                 key={day}
-                onClick={() => setSelectedDate(dateStr)}
+                onClick={() => { void changeDate(dateStr); }}
                 className={`aspect-square rounded-lg flex flex-col items-center justify-center text-xs transition-all hover:ring-1 hover:ring-[#A8DFFF]/40 ${isSelected ? 'ring-2 ring-[#A8DFFF]' : isToday ? 'border border-[#A8DFFF]/40' : ''} ${entry ? '' : 'bg-black/20'}`}
                 style={entry ? { background: `${['#FF8A9A','#FF8A9A','#8B9BB8','#7DDFC3','#A8DFFF'][entry.mood - 1]}20` } : {}}
               >
