@@ -81,7 +81,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   const shell = useShell();
   const [expanded, setExpanded] = useState(false);
   const [showAppTime, setShowAppTime] = useState(false);
-  const appSeconds = useAppUsage(!!profile);
+  const appSeconds = useAppUsage(profile?.id);
 
   useEffect(() => {
     if (shell === 'desktop') setExpanded(true);
