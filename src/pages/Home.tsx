@@ -56,6 +56,12 @@ export default function Home() {
   const levelPapers = papers.filter(p => p.level === currentLevel);
   const levelChapters = chapters.filter(c => levelPapers.some(p => p.id === c.paper_id));
   const levelLessons = lessons.filter(l => levelChapters.some(c => c.id === l.chapter_id));
+  const levelChapterNames = new Set(levelChapters.map(c => c.name));
+  const levelChapterIds = new Set(levelChapters.map(c => c.id));
+  const levelSessions = sessions.filter(session => session.level === currentLevel || (!session.level && (session.chapter_id ? levelChapterIds.has(session.chapter_id) : levelChapterNames.has(session.subject))));
+  const levelAttempts = practiceAttempts.filter(attempt => attempt.level === currentLevel);
+  const levelMocks = mocks.filter(mock => (mock.level || 'Foundation') === currentLevel);
+  const levelExams = exams.filter(exam => (exam.level || 'Foundation') === currentLevel);
   const levelScore = levelProgressScore(levelPapers, chapters);
   const completedChapters = levelChapters.filter(c => c.status === 'completed').length;
   const inProgressChapters = levelChapters.filter(c => c.status === 'in_progress').length;
@@ -89,21 +95,21 @@ export default function Home() {
   const routineActualTotal = linkedRoutineLogs.reduce((sum, log) => sum + log.duration_min, 0);
   const manualStudyMinutes = todayDayLogs.filter(log => !log.routine_id && ['Study', 'Coaching'].includes(log.category)).reduce((sum, log) => sum + log.duration_min, 0);
   const studyTimeLogged = linkedRoutineLogs.filter(log => ['Study', 'Coaching'].includes(log.category)).reduce((sum, log) => sum + log.duration_min, 0) + manualStudyMinutes;
-  const todayStudyFocusMinutes = sessions.filter(session => session.completed_at.startsWith(today) && /study|account|law|quant|economic/i.test(session.subject || '')).reduce((sum, session) => sum + session.duration, 0);
+  const todayStudyFocusMinutes = levelSessions.filter(session => session.completed_at.startsWith(today)).reduce((sum, session) => sum + session.duration, 0);
   const routineWeekData = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const date = todayISODate(d); const dayR = routinesOnDate(routines, date); const done = dayR.filter(r => r.completed_dates?.includes(date)).length; return { label: d.toLocaleDateString('en-US', { weekday: 'short' }), percent: dayR.length ? Math.round(done / dayR.length * 100) : 0, done, total: dayR.length }; });
 
   const income = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
   const expense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
   const balance = income - expense;
 
-  const upcomingExams = exams.filter(ex => daysUntil(ex.date) >= 0).sort((a, b) => daysUntil(a.date) - daysUntil(b.date));
+  const upcomingExams = levelExams.filter(ex => daysUntil(ex.date) >= 0).sort((a, b) => daysUntil(a.date) - daysUntil(b.date));
   const nextExam = upcomingExams[0];
   const examDaysLeft = nextExam ? daysUntil(nextExam.date) : null;
   const examLabel = nextExam ? nextExam.name : 'No exam date';
   const examDateLabel = nextExam ? nextExam.date : null;
-  const recentMocks = mocks.slice(0, 6);
+  const recentMocks = levelMocks.slice(0, 6);
 
-  const todaySessions = sessions.filter(s => s.completed_at.startsWith(today));
+  const todaySessions = levelSessions.filter(s => s.completed_at.startsWith(today));
   const todayFocusMin = todaySessions.reduce((s, sess) => s + sess.duration, 0);
   const todayDiary = diary.find(d => d.date === today);
   const todayActivities = todayDiary?.activity_log || [];
@@ -119,13 +125,13 @@ export default function Home() {
   const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - 6); weekStart.setHours(0, 0, 0, 0);
   const activeDaysThisWeek = new Set(diary.filter(entry => new Date(`${entry.date}T00:00:00`) >= weekStart && (entry.activity_log || []).length > 0).map(entry => entry.date)).size;
   const muscleGroupsToday = [...new Set(todayGym.map(a => a.muscle_group).filter(Boolean))];
-  const questionsPresented = practiceAttempts.reduce((sum, a) => sum + a.question_count, 0);
-  const questionsSkipped = practiceAttempts.reduce((sum, a) => sum + a.skipped_count, 0);
-  const subjectFocus = levelPapers.map(paper => ({ name: paper.name, minutes: sessions.filter(session => session.subject === paper.name).reduce((sum, session) => sum + session.duration, 0) }));
-  const totalQuestionsAttempted = practiceAttempts.reduce((sum, a) => sum + a.answers.filter(answer => answer.selected_option !== null).length, 0);
-  const totalQuestionsCorrect = practiceAttempts.reduce((sum, a) => sum + a.correct_count, 0);
-  const totalMockAttempts = practiceAttempts.filter(a => a.mode === 'mock').length;
-  const totalPracticeAttempts = practiceAttempts.length;
+  const questionsPresented = levelAttempts.reduce((sum, a) => sum + a.question_count, 0);
+  const questionsSkipped = levelAttempts.reduce((sum, a) => sum + a.skipped_count, 0);
+  const subjectFocus = levelPapers.map(paper => ({ name: paper.name, minutes: levelSessions.filter(session => session.subject === paper.name || levelChapters.some(chapter => chapter.paper_id === paper.id && chapter.name === session.subject)).reduce((sum, session) => sum + session.duration, 0) }));
+  const totalQuestionsAttempted = levelAttempts.reduce((sum, a) => sum + a.answers.filter(answer => answer.selected_option !== null).length, 0);
+  const totalQuestionsCorrect = levelAttempts.reduce((sum, a) => sum + a.correct_count, 0);
+  const totalMockAttempts = levelAttempts.filter(a => a.mode === 'mock').length;
+  const totalPracticeAttempts = levelAttempts.length;
   const questionAccuracy = totalQuestionsAttempted ? Math.round(totalQuestionsCorrect / totalQuestionsAttempted * 100) : 0;
   const healthLogChecks = [todayFoods.length > 0, (todayDiary?.nutrition_log?.water_ml || 0) > 0, todayActivities.length > 0].filter(Boolean).length;
 
@@ -413,7 +419,7 @@ export default function Home() {
         <MiniStat icon={<Clock size={16} />} label="Focus Today" value={formatTime(todayFocusMin)} color="#FF8A9A" />
         <MiniStat icon={<Flame size={16} />} label="Diary Mood" value={todayDiary ? ['😢','😕','😐','🙂','😊'][todayDiary.mood-1] : '—'} color="#A8DFFF" />
         <MiniStat icon={<TrendingUp size={16} />} label="Diary Rating" value={todayDiary ? `${todayDiary.performance_rating}/5` : '—'} color="#7DDFC3" />
-        <MiniStat icon={<BookOpen size={16} />} label="Total Papers" value={papers.length} color="#A8DFFF" />
+        <MiniStat icon={<BookOpen size={16} />} label="Total Papers" value={levelPapers.length} color="#A8DFFF" />
       </div>
     </div>
   );

@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, ChevronDown, ChevronUp, FileText, Search } from 'lucide-react';
 import { DESCRIPTIVE_PYQ, type DescriptivePyqQuestion } from '../data/descriptivePyq';
+import { useApp } from '../contexts/AppContext';
+import PastPaperLibrary from '../components/PastPaperLibrary';
 
 const PAPERS = [
   { id: 'found-p1', label: 'Paper 1 · Accounting' },
@@ -8,6 +10,8 @@ const PAPERS = [
 ];
 
 export default function PyqViewer() {
+  const { profile } = useApp();
+  const level = profile?.ca_level || 'Foundation';
   const [paperId, setPaperId] = useState('found-p1');
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -24,6 +28,9 @@ export default function PyqViewer() {
   }, [paperId, query]);
 
   const toggle = (id: string) => setOpen((prev) => ({ ...prev, [id]: !prev[id] }));
+
+  if (level === 'Intermediate') return <PastPaperLibrary />;
+  if (level === 'Final') return <div className="mx-auto max-w-4xl p-6"><div className="y-panel rounded-2xl p-8 text-center"><h1 className="text-2xl font-semibold text-[#203b55]">CA Final PYQ Library</h1><p className="mt-3 text-sm text-[#627b96]">No Final-level papers have been added yet. Other CA levels are kept separate and will not appear here.</p></div></div>;
 
   const renderCard = (item: DescriptivePyqQuestion) => {
     const isOpen = !!open[item.id];
@@ -54,8 +61,12 @@ export default function PyqViewer() {
                 Suggested-answer outline for this question has not been extracted yet (it sits beyond the fetched pages of the ICAI suggested answers). The question itself is complete — check the official PDF in Past Paper Library.
               </p>
             )}
-            {item.verification_status === 'unmatched' && (
-              <p className="mt-2 text-xs font-medium text-amber-600">Status: answer pending verification against ICAI suggested answers.</p>
+            {item.verification_status !== 'verified' && (
+              <p className="mt-2 text-xs font-medium text-amber-600">
+                {item.verification_status === 'matched'
+                  ? 'Status: matched to the suggested answer, but still flagged for manual review.'
+                  : 'Status: answer pending verification against ICAI suggested answers.'}
+              </p>
             )}
           </div>
         )}

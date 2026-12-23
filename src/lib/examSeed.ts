@@ -26,6 +26,7 @@ export async function ensureFoundationExamsJan2027(): Promise<void> {
       if (ids.has(exam.id) || nameDates.has(`${exam.name}|${exam.date}`)) continue;
       await addRecord('exams', {
         id: exam.id,
+        level: 'Foundation',
         name: exam.name,
         date: exam.date,
         marks_obtained: 0,

@@ -100,6 +100,8 @@ export interface Routine {
 
 export interface FocusSession {
   id: string;
+  level?: CALevel;
+  chapter_id?: string | null;
   type: 'stopwatch' | 'countdown' | 'pomodoro';
   duration: number;
   subject: string;
@@ -160,6 +162,7 @@ export interface LifeNote {
 
 export interface Exam {
   id: string;
+  level?: CALevel;
   name: string;
   date: string;
   marks_obtained: number;
@@ -169,6 +172,7 @@ export interface Exam {
 
 export interface MockScore {
   id: string;
+  level?: CALevel;
   date: string;
   paper: string;
   score: number;

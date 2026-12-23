@@ -71,14 +71,20 @@ export default function Planner() {
   }, [activePage, view, logModal, routineModal, milestoneModal, deleteLog, deleteTarget, registerBackHandler]);
 
   const loadData = async () => {
-    const [r, s, d, c, logs] = await Promise.all([
+    const [r, s, d, c, logs, papers] = await Promise.all([
       getAll<Routine>('routines'),
       getAll<FocusSession>('focus_sessions'),
       getAll<DiaryEntry>('diary_entries'),
       getAll<Chapter>('chapters'),
       getAll<DayLog>('day_logs'),
+      getAll<import('../lib/types').Paper>('papers'),
     ]);
-    setRoutines(r); setSessions(s); setDiary(d); setChapters(c); setDayLogs(logs);
+    const activeLevel = profile?.ca_level || 'Foundation';
+    const levelChapters = c.filter(chapter => papers.some(paper => paper.id === chapter.paper_id && paper.level === activeLevel));
+    const levelChapterNames = new Set(levelChapters.map(chapter => chapter.name));
+    const levelChapterIds = new Set(levelChapters.map(chapter => chapter.id));
+    const levelSessions = s.filter(session => session.level === activeLevel || (!session.level && (session.chapter_id ? levelChapterIds.has(session.chapter_id) : levelChapterNames.has(session.subject))));
+    setRoutines(r); setSessions(levelSessions); setDiary(d); setChapters(levelChapters); setDayLogs(logs);
     setLoading(false);
   };
 
@@ -897,18 +903,16 @@ function FocusTimerWidget({ profile, chapters, onSessionComplete }: { profile: a
   const completeSession = useCallback(async () => {
     setRunning(false);
     const minutes = mode === 'stopwatch' ? Math.round(elapsed / 60) : target;
-    await addRecord('focus_sessions', { type: mode, duration: minutes, subject, completed_at: new Date().toISOString() });
+    const chapter = subject ? chapters.find(c => c.name === subject) : undefined;
+    await addRecord('focus_sessions', { level: profile?.ca_level || 'Foundation', chapter_id: chapter?.id || null, type: mode, duration: minutes, subject, completed_at: new Date().toISOString() });
 
-    if (subject) {
-      const chapter = chapters.find(c => c.name === subject);
-      if (chapter) {
-        await updateRecord('chapters', chapter.id, {
-          time_spent: chapter.time_spent + minutes,
-          last_revised: new Date().toISOString(),
-          revision_count: chapter.revision_count + 1,
-        });
-        await addRecord('revision_history', { chapter_id: chapter.id, revised_at: new Date().toISOString() });
-      }
+    if (chapter) {
+      await updateRecord('chapters', chapter.id, {
+        time_spent: chapter.time_spent + minutes,
+        last_revised: new Date().toISOString(),
+        revision_count: chapter.revision_count + 1,
+      });
+      await addRecord('revision_history', { chapter_id: chapter.id, revised_at: new Date().toISOString() });
     }
 
     if (mode === 'pomodoro' && phase === 'work') {
