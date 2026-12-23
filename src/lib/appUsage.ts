@@ -115,6 +115,7 @@ export function useAppUsage(profileId?: string): number {
       if (!state) return;
       const date = localDateKey(new Date(now));
       if (date === state.date) return;
+      flushActiveTime(now);
       persist(true);
       const tabId = getOrCreateId(sessionStorage, 'yours_app_usage_tab_v1');
       const deviceId = getOrCreateId(localStorage, DEVICE_KEY);
