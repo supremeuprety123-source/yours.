@@ -68,7 +68,7 @@ export function useAppUsage(profileId?: string): number {
 
     let disposed = false;
     let intervalId = 0;
-    let activityEvents: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'touchstart', 'scroll', 'click'];
+    const activityEvents: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'touchstart', 'scroll', 'click'];
 
     const persist = (forceCloud = false) => {
       const state = stateRef.current;
@@ -182,7 +182,7 @@ export function useAppUsage(profileId?: string): number {
       if (navigator.onLine) {
         try {
           const { data, error } = await supabase.from('app_usage')
-            .select('id,date,device_id,active_seconds,open_count,first_open_at,last_active_at')
+            .select('id,profile_id,date,device_id,active_seconds,open_count,first_open_at,last_active_at')
             .eq('id', id)
             .eq('profile_id', profileId)
             .maybeSingle();
