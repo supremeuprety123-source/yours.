@@ -906,13 +906,12 @@ function FocusTimerWidget({ profile, chapters, onSessionComplete }: { profile: a
     await addRecord('focus_sessions', { level: profile?.ca_level || 'Foundation', chapter_id: chapter?.id || null, type: mode, duration: minutes, subject, completed_at: new Date().toISOString() });
 
     if (chapter) {
-        await updateRecord('chapters', chapter.id, {
-          time_spent: chapter.time_spent + minutes,
-          last_revised: new Date().toISOString(),
-          revision_count: chapter.revision_count + 1,
-        });
-        await addRecord('revision_history', { chapter_id: chapter.id, revised_at: new Date().toISOString() });
-      }
+      await updateRecord('chapters', chapter.id, {
+        time_spent: chapter.time_spent + minutes,
+        last_revised: new Date().toISOString(),
+        revision_count: chapter.revision_count + 1,
+      });
+      await addRecord('revision_history', { chapter_id: chapter.id, revised_at: new Date().toISOString() });
     }
 
     if (mode === 'pomodoro' && phase === 'work') {
