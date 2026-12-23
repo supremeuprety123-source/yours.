@@ -393,7 +393,7 @@ export default function Planner() {
               </p>
             </div>
             <button
-              onClick={() => { setEditingLog(null); setLogModal(true); }}
+              onClick={() => { setEditingLog(null); setLoggingRoutine(null); setLogModal(true); }}
               className="flex items-center gap-1 text-xs font-medium text-[#A8DFFF] hover:underline"
             >
               <Plus size={14} /> Log time
@@ -452,7 +452,7 @@ export default function Planner() {
                       </div>
                     </div>
                     <span className="rounded-md px-2 py-0.5 text-[10px] font-medium shrink-0" style={{ background: `${color}20`, color }}>{l.category}</span>
-                    <button onClick={() => { setEditingLog(l); setLogModal(true); }} className="text-[#8B9BB8] hover:text-[#E6EEF8] shrink-0"><Edit2 size={14} /></button>
+                    <button onClick={() => { setEditingLog(l); setLoggingRoutine(routines.find(r => r.id === l.routine_id) || null); setLogModal(true); }} className="text-[#8B9BB8] hover:text-[#E6EEF8] shrink-0"><Edit2 size={14} /></button>
                     <button onClick={() => setDeleteLog(l)} className="text-[#8B9BB8] hover:text-[#FF8A9A] shrink-0"><Trash2 size={14} /></button>
                   </div>
                 );
