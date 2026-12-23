@@ -10,7 +10,6 @@ import { Plus, Edit2, Trash2, Pin, Search, BookHeart, StickyNote, Calendar, Save
 
 type DiaryView = 'log' | 'notes';
 type FoodLogItem = { id: string; food: string; amount: number; unit: 'g' | 'ml' | 'portion'; grams: number; calories: number; protein: number; carbs: number; fat: number; fibre: number };
-type NutritionLog = { foods: FoodLogItem[]; water_ml: number };
 
 // Approximate values per 100 g/ml; actual values vary by brand and preparation.
 const FOOD_DATA: Record<string, { label: string; unit: 'g' | 'ml'; kcal: number; protein: number; carbs: number; fat: number; fibre: number; portion: number }> = {
@@ -21,7 +20,7 @@ const FOOD_DATA: Record<string, { label: string; unit: 'g' | 'ml'; kcal: number;
   banana: { label: 'Banana', unit: 'g', kcal: 89, protein: 1.1, carbs: 22.8, fat: 0.3, fibre: 2.6, portion: 118 },
   oats: { label: 'Oats, dry', unit: 'g', kcal: 389, protein: 16.9, carbs: 66.3, fat: 6.9, fibre: 10.6, portion: 40 },
   peanuts: { label: 'Peanuts', unit: 'g', kcal: 567, protein: 25.8, carbs: 16.1, fat: 49.2, fibre: 8.5, portion: 30 },
-  roti: { label: 'Roti / chapati', unit: 'g', kcal: 297, protein: 9.8, carbs:  of 0, fat: 7.5, fibre: 10.7, portion: 40 },
+  roti: { label: 'Roti / chapati', unit: 'g', kcal: 297, protein: 9.8, carbs: 49.6, fat: 7.5, fibre: 10.7, portion: 40 },
   apple: { label: 'Apple', unit: 'g', kcal: 52, protein: 0.3, carbs: 13.8, fat: 0.2, fibre: 2.4, portion: 180 },
   potato: { label: 'Potato, boiled', unit: 'g', kcal: 87, protein: 1.9, carbs: 20.1, fat: 0.1, fibre: 1.8, portion: 150 },
 };
