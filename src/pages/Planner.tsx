@@ -208,7 +208,7 @@ export default function Planner() {
     .filter(l => PRODUCTIVE_CATS.has(l.category))
     .reduce((s, l) => s + (l.duration_min || 0), 0);
   const studyLoggedMin = todayLogs
-    .filter(l => l.category === 'Study' || l.category === 'Coaching')
+    .filter(l => l.category === 'Study')
     .reduce((s, l) => s + (l.duration_min || 0), 0);
 
   // Planned study minutes from routines (Study category) for selected day
@@ -322,7 +322,7 @@ export default function Planner() {
           <p className="text-sm text-[#8B9BB8] mt-1">
             Productivity: <span className="text-[#A8DFFF] font-semibold">{productivityScore}/100</span>
             {' · '}Logged: <span className="text-[#E6EEF8] font-semibold">{formatTime(totalLoggedMin)}</span>
-            {' · '}Study: <span className="text-[#7DDFC3] font-semibold">{formatTime(studyLoggedMin + todayFocusMin)}</span>
+            {' · '}Study: <span className="text-[#7DDFC3] font-semibold">{formatTime(studyLoggedMin)}</span>
             {' · '}Streak: <span className="text-[#FF8A9A] font-semibold">{streak}d</span>
             {streak >= 7 && <Flame size={14} className="inline text-[#FF8A9A] ml-1" />}
           </p>
@@ -407,7 +407,7 @@ export default function Planner() {
               <div className="text-lg font-bold text-[#F4F8FF]">{formatTime(totalLoggedMin)}</div>
             </div>
             <div className="rounded-xl bg-black/25 px-3 py-2.5">
-              <div className="text-[10px] text-[#8B9BB8]">Study + coaching</div>
+              <div className="text-[10px] text-[#8B9BB8]">Study time logged</div>
               <div className="text-lg font-bold text-[#7DDFC3]">{formatTime(studyLoggedMin)}</div>
             </div>
             <div className="rounded-xl bg-black/25 px-3 py-2.5">
@@ -423,11 +423,11 @@ export default function Planner() {
           {plannedStudyMin > 0 && (
             <div className="rounded-xl border border-[rgba(210,230,255,0.06)] bg-black/20 px-3 py-2 text-xs text-[#8B9BB8]">
               Planned study blocks: <span className="text-[#E6EEF8]">{formatTime(plannedStudyMin)}</span>
-              {' · '}Actual study/coaching + timer:{' '}
+              {' · '}Actual study time logged:{' '}
               <span className="text-[#7DDFC3]">{formatTime(studyLoggedMin + todayFocusMin)}</span>
               {plannedStudyMin > 0 && (
                 <span className="ml-1">
-                  ({Math.round(((studyLoggedMin + todayFocusMin) / plannedStudyMin) * 100)}% of routines)
+                  ({Math.round((studyLoggedMin / plannedStudyMin) * 100)}% of planned study time logged)
                 </span>
               )}
             </div>
