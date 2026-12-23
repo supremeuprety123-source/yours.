@@ -141,7 +141,7 @@ export interface DiaryEntry {
   learned: string;
   planned: string;
   nutrition_log?: { foods: Array<{ id: string; food: string; amount: number; unit: 'g' | 'ml' | 'portion'; grams: number; calories: number; protein: number; carbs: number; fat: number; fibre: number }>; water_ml: number };
-  activity_log?: Array<{ id: string; category: 'Gym' | 'Run' | 'Walk' | 'Cycling' | 'Sports' | 'Other'; activity: string; duration_min: number; distance_km?: number; sets?: number; reps?: number; notes?: string }>;
+  activity_log?: Array<{ id: string; category: 'Gym' | 'Run' | 'Walk' | 'Cycling' | 'Sports' | 'Other'; muscle_group?: 'Chest' | 'Back' | 'Shoulders' | 'Biceps' | 'Triceps' | 'Legs' | 'Core' | 'Full body'; activity: string; duration_min: number; distance_km?: number; sets?: number; reps?: number; weight_kg?: number; notes?: string }>;
   updated_at: string;
   sync_status: SyncStatus;
 }

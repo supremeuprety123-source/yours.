@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react';
 import { useApp } from '../contexts/AppContext';
 import { getAll, updateRecord } from '../lib/store';
 import { ensureIntermediatePapers } from '../lib/levelUnlock';
-import type { Paper, Chapter, Routine, Transaction, Exam, MockScore, FocusSession, DiaryEntry, Lesson } from '../lib/types';
+import type { Paper, Chapter, Routine, Transaction, Exam, MockScore, FocusSession, DiaryEntry, Lesson, PracticeAttempt } from '../lib/types';
 import { chapterProgressScore, paperProgressScore, levelProgressScore, getGreeting, getCurriculumTree, formatCurrency, daysUntil, formatTime, todayISO, levelIsReady, routinesOnDate } from '../lib/utils';
-import { CheckCircle2, Lock, Circle, Flame, Clock, TrendingUp, Calendar, BookOpen, Target, Award, FileText } from 'lucide-react';
+import { CheckCircle2, Lock, Circle, Flame, Clock, TrendingUp, Calendar, BookOpen, Target, Award, FileText, Dumbbell } from 'lucide-react';
 
 const LEVELS: ('Foundation' | 'Intermediate' | 'Final')[] = ['Foundation', 'Intermediate', 'Final'];
 
@@ -19,11 +19,12 @@ export default function Home() {
   const [mocks, setMocks] = useState<MockScore[]>([]);
   const [sessions, setSessions] = useState<FocusSession[]>([]);
   const [diary, setDiary] = useState<DiaryEntry[]>([]);
+  const [practiceAttempts, setPracticeAttempts] = useState<PracticeAttempt[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
-      const [p, c, l, r, t, e, s, d, m] = await Promise.all([
+      const [p, c, l, r, t, e, s, d, m, pa] = await Promise.all([
         getAll<Paper>('papers'),
         getAll<Chapter>('chapters'),
         getAll<Lesson>('lessons'),
@@ -33,9 +34,10 @@ export default function Home() {
         getAll<FocusSession>('focus_sessions'),
         getAll<DiaryEntry>('diary_entries'),
         getAll<MockScore>('mock_scores'),
+        getAll<PracticeAttempt>('practice_attempts'),
       ]);
       setPapers(p); setChapters(c); setLessons(l); setRoutines(r); setTransactions(t);
-      setExams(e); setSessions(s); setDiary(d); setMocks(m.sort((a, b) => b.date.localeCompare(a.date)));
+      setExams(e); setSessions(s); setDiary(d); setMocks(m.sort((a, b) => b.date.localeCompare(a.date))); setPracticeAttempts(pa);
       setLoading(false);
     })();
   }, [refreshKey]);
@@ -89,6 +91,28 @@ export default function Home() {
   const todaySessions = sessions.filter(s => s.completed_at.startsWith(today));
   const todayFocusMin = todaySessions.reduce((s, sess) => s + sess.duration, 0);
   const todayDiary = diary.find(d => d.date === today);
+  const todayActivities = todayDiary?.activity_log || [];
+  const todayFoods = todayDiary?.nutrition_log?.foods || [];
+  const todayNutrition = todayFoods.reduce((sum, f) => ({ calories: sum.calories + f.calories, protein: sum.protein + f.protein, carbs: sum.carbs + f.carbs, fat: sum.fat + f.fat, fibre: sum.fibre + f.fibre }), { calories: 0, protein: 0, carbs: 0, fat: 0, fibre: 0 });
+  const todayGym = todayActivities.filter(a => a.category === 'Gym');
+  const todayGymMinutes = todayGym.reduce((sum, a) => sum + a.duration_min, 0);
+  const todayActiveMinutes = todayActivities.reduce((sum, a) => sum + a.duration_min, 0);
+  const todayDistance = todayActivities.reduce((sum, a) => sum + (a.distance_km || 0), 0);
+  const todayPushups = todayGym.reduce((sum, a) => /push[ -]?ups?/i.test(a.activity) ? sum + ((a.sets || 1) * (a.reps || 0)) : sum, 0);
+  const allActivities = diary.flatMap(entry => entry.activity_log || []);
+  const allPushups = allActivities.reduce((sum, a) => /push[ -]?ups?/i.test(a.activity) ? sum + ((a.sets || 1) * (a.reps || 0)) : sum, 0);
+  const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - 6); weekStart.setHours(0, 0, 0, 0);
+  const activeDaysThisWeek = new Set(diary.filter(entry => new Date(`${entry.date}T00:00:00`) >= weekStart && (entry.activity_log || []).length > 0).map(entry => entry.date)).size;
+  const muscleGroupsToday = [...new Set(todayGym.map(a => a.muscle_group).filter(Boolean))];
+  const questionsPresented = practiceAttempts.reduce((sum, a) => sum + a.question_count, 0);
+  const questionsSkipped = practiceAttempts.reduce((sum, a) => sum + a.skipped_count, 0);
+  const subjectFocus = levelPapers.map(paper => ({ name: paper.name, minutes: sessions.filter(session => session.subject === paper.name).reduce((sum, session) => sum + session.duration, 0) }));
+  const totalQuestionsAttempted = practiceAttempts.reduce((sum, a) => sum + a.answers.filter(answer => answer.selected_option !== null).length, 0);
+  const totalQuestionsCorrect = practiceAttempts.reduce((sum, a) => sum + a.correct_count, 0);
+  const totalMockAttempts = practiceAttempts.filter(a => a.mode === 'mock').length;
+  const totalPracticeAttempts = practiceAttempts.length;
+  const questionAccuracy = totalQuestionsAttempted ? Math.round(totalQuestionsCorrect / totalQuestionsAttempted * 100) : 0;
+  const healthLogChecks = [todayFoods.length > 0, (todayDiary?.nutrition_log?.water_ml || 0) > 0, todayActivities.length > 0].filter(Boolean).length;
 
   const curriculum = getCurriculumTree(currentLevel);
 
@@ -206,6 +230,52 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      {/* Unified progress dashboard — every metric is derived from saved records */}
+      <section className="y-panel p-5 space-y-4">
+        <div>
+          <h3 className="text-sm font-semibold text-[#F7FBFF]">Your Daily Progress</h3>
+          <p className="mt-1 text-xs text-[#8B9BB8]">Only saved entries count. Empty data is shown as not logged, never as a guessed score.</p>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="rounded-xl bg-black/25 p-4 space-y-3">
+            <div className="flex items-center gap-2"><BookOpen size={16} className="text-[#A8DFFF]"/><h4 className="text-sm font-semibold text-[#E6EEF8]">Education</h4></div>
+            <div className="grid grid-cols-2 gap-3">
+              <div><p className="text-[10px] text-[#8B9BB8]">MCQs answered</p><p className="text-xl font-bold text-[#F4F8FF]">{totalQuestionsAttempted}</p><p className="text-[10px] text-[#6E82A4]">of {questionsPresented} presented</p></div>
+              <div><p className="text-[10px] text-[#8B9BB8]">Accuracy</p><p className="text-xl font-bold text-[#A8DFFF]">{totalQuestionsAttempted ? `${questionAccuracy}%` : '—'}</p></div>
+              <div><p className="text-[10px] text-[#8B9BB8]">Practice sessions</p><p className="text-lg font-semibold text-[#F4F8FF]">{totalPracticeAttempts}</p></div>
+              <div><p className="text-[10px] text-[#8B9BB8]">Mock tests submitted</p><p className="text-lg font-semibold text-[#F4F8FF]">{totalMockAttempts}</p></div>
+            </div>
+            <div><div className="flex justify-between text-[10px] text-[#8B9BB8]"><span>Question accuracy</span><span>{totalQuestionsCorrect}/{totalQuestionsAttempted} correct</span></div><div className="mt-1 h-2 rounded-full bg-[#162033] overflow-hidden"><div className="h-full rounded-full bg-[#7DDFC3]" style={{width:`${questionAccuracy}%`}}/></div></div>
+            <div className="text-xs text-[#8B9BB8]">Chapter study time: {formatTime(totalTime)} · Revisions recorded: {totalRevisions} · Unanswered questions: {questionsSkipped}</div>
+            <div className="border-t border-white/10 pt-2 space-y-1"><p className="text-[10px] font-medium text-[#9AADC8]">Focus time by subject</p>{subjectFocus.map(subject => <div key={subject.name} className="flex justify-between gap-2 text-[10px]"><span className="truncate text-[#8B9BB8]">{subject.name}</span><span className="shrink-0 text-[#E6EEF8]">{formatTime(subject.minutes)}</span></div>)}</div>
+            <div className="text-[10px] text-[#6E82A4]">PDF past-paper completion is not tracked yet; only saved MCQ and mock sessions are counted.</div>
+          </div>
+          <div className="rounded-xl bg-black/25 p-4 space-y-3">
+            <div className="flex items-center gap-2"><Dumbbell size={16} className="text-[#A8DFFF]"/><h4 className="text-sm font-semibold text-[#E6EEF8]">Fitness & Health Log — Today</h4></div>
+            <div className="grid grid-cols-2 gap-3">
+              <div><p className="text-[10px] text-[#8B9BB8]">Gym exercises</p><p className="text-xl font-bold text-[#F4F8FF]">{todayGym.length}</p></div>
+              <div><p className="text-[10px] text-[#8B9BB8]">Gym time</p><p className="text-xl font-bold text-[#F4F8FF]">{todayGymMinutes} min</p></div>
+              <div><p className="text-[10px] text-[#8B9BB8]">Push-ups logged</p><p className="text-lg font-semibold text-[#F4F8FF]">{todayPushups} today</p><p className="text-[10px] text-[#6E82A4]">{allPushups} all-time</p></div>
+              <div><p className="text-[10px] text-[#8B9BB8]">Activity / distance</p><p className="text-lg font-semibold text-[#F4F8FF]">{todayActiveMinutes} min · {todayDistance.toFixed(2)} km</p></div>
+            </div>
+            <div className="flex flex-wrap gap-1">{muscleGroupsToday.length ? muscleGroupsToday.map(group => <span key={group} className="rounded-md bg-[#A8DFFF]/10 px-2 py-1 text-[10px] text-[#A8DFFF]">{group}</span>) : <span className="text-xs text-[#6E82A4]">No gym muscle groups logged today.</span>}</div>
+            <div><div className="flex justify-between text-[10px] text-[#8B9BB8]"><span>Days with activity this week</span><span>{activeDaysThisWeek}/7</span></div><div className="mt-1 h-2 rounded-full bg-[#162033] overflow-hidden"><div className="h-full rounded-full bg-[#7DDFC3]" style={{width:`${activeDaysThisWeek/7*100}%`}}/></div><p className="mt-1 text-[10px] text-[#6E82A4]">Shows days with an activity entry, not a fitness or health rating.</p></div>
+            <div className="border-t border-white/10 pt-3 space-y-2">
+              <div className="text-xs font-medium text-[#E6EEF8]">Nutrition recorded today <span className="text-[10px] text-[#6E82A4]">(estimated)</span></div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                <div><span className="text-[#8B9BB8]">Energy</span><p className="font-semibold text-[#F4F8FF]">{Math.round(todayNutrition.calories)} kcal</p></div>
+                <div><span className="text-[#8B9BB8]">Protein</span><p className="font-semibold text-[#F4F8FF]">{todayNutrition.protein.toFixed(1)} g</p></div>
+                <div><span className="text-[#8B9BB8]">Carbs</span><p className="font-semibold text-[#F4F8FF]">{todayNutrition.carbs.toFixed(1)} g</p></div>
+                <div><span className="text-[#8B9BB8]">Fat</span><p className="font-semibold text-[#F4F8FF]">{todayNutrition.fat.toFixed(1)} g</p></div>
+                <div><span className="text-[#8B9BB8]">Fibre</span><p className="font-semibold text-[#F4F8FF]">{todayNutrition.fibre.toFixed(1)} g</p></div>
+                <div><span className="text-[#8B9BB8]">Water</span><p className="font-semibold text-[#F4F8FF]">{((todayDiary?.nutrition_log?.water_ml || 0)/1000).toFixed(2)} L</p></div>
+              </div>
+            </div>
+            <div><div className="flex justify-between text-[10px] text-[#8B9BB8]"><span>Daily log coverage</span><span>{healthLogChecks}/3 tracked</span></div><div className="mt-1 h-2 rounded-full bg-[#162033] overflow-hidden"><div className="h-full rounded-full bg-[#A8DFFF]" style={{width:`${healthLogChecks/3*100}%`}}/></div><p className="mt-1 text-[10px] text-[#6E82A4]">Counts whether food, water and activity were entered; it is not a health score or nutritional target.</p></div>
+          </div>
+        </div>
+      </section>
 
       {/* Curriculum Tree — with lock/unlock logic */}
       <div className="y-panel p-5">

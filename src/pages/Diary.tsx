@@ -9,7 +9,7 @@ import EmptyState from '../components/EmptyState';
 import { Plus, Edit2, Trash2, Pin, Search, BookHeart, StickyNote, Calendar, Save, Utensils, Droplets, Dumbbell, Footprints, Timer } from 'lucide-react';
 
 type DiaryView = 'log' | 'notes';
-type ActivityLogItem = { id: string; category: 'Gym' | 'Run' | 'Walk' | 'Cycling' | 'Sports' | 'Other'; activity: string; duration_min: number; distance_km?: number; sets?: number; reps?: number; notes?: string };
+type ActivityLogItem = { id: string; category: 'Gym' | 'Run' | 'Walk' | 'Cycling' | 'Sports' | 'Other'; muscle_group?: 'Chest' | 'Back' | 'Shoulders' | 'Biceps' | 'Triceps' | 'Legs' | 'Core' | 'Full body'; activity: string; duration_min: number; distance_km?: number; sets?: number; reps?: number; weight_kg?: number; notes?: string };
 type FoodLogItem = { id: string; food: string; amount: number; unit: 'g' | 'ml' | 'portion'; grams: number; calories: number; protein: number; carbs: number; fat: number; fibre: number };
 
 // Approximate values per 100 g/ml; actual values vary by brand and preparation.
@@ -168,7 +168,9 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
   const [waterMl, setWaterMl] = useState<number>(todayEntry?.nutrition_log?.water_ml || 0);
   const [activities, setActivities] = useState<ActivityLogItem[]>(todayEntry?.activity_log || []);
   const [activityCategory, setActivityCategory] = useState<ActivityLogItem['category']>('Gym');
-  const [activityName, setActivityName] = useState('Weight training');
+  const [activityName, setActivityName] = useState('Bench press');
+  const [muscleGroup, setMuscleGroup] = useState<'Chest' | 'Back' | 'Shoulders' | 'Biceps' | 'Triceps' | 'Legs' | 'Core' | 'Full body'>('Chest');
+  const [activityWeight, setActivityWeight] = useState('');
   const [activityDuration, setActivityDuration] = useState('45');
   const [activityDistance, setActivityDistance] = useState('');
   const [activitySets, setActivitySets] = useState('');
@@ -251,12 +253,14 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
     const duration = Math.max(0, Number(activityDuration) || 0);
     if (!activityName.trim() || duration <= 0) return;
     const distance = activityDistance.trim() ? Math.max(0, Number(activityDistance) || 0) : undefined;
-    setActivities(prev => [...prev, { id: crypto.randomUUID(), category: activityCategory, activity: activityName.trim(), duration_min: duration, ...(distance !== undefined ? { distance_km: distance } : {}), ...(activitySets.trim() ? { sets: Number(activitySets) } : {}), ...(activityReps.trim() ? { reps: Number(activityReps) } : {}), ...(activityNotes.trim() ? { notes: activityNotes.trim() } : {}) }]);
-    setActivityNotes('');
+    const weight = activityWeight.trim() ? Math.max(0, Number(activityWeight) || 0) : undefined;
+    setActivities(prev => [...prev, { id: crypto.randomUUID(), category: activityCategory, ...(activityCategory === 'Gym' ? { muscle_group: muscleGroup } : {}), activity: activityName.trim(), duration_min: duration, ...(distance !== undefined ? { distance_km: distance } : {}), ...(activitySets.trim() ? { sets: Number(activitySets) } : {}), ...(activityReps.trim() ? { reps: Number(activityReps) } : {}), ...(weight !== undefined ? { weight_kg: weight } : {}), ...(activityNotes.trim() ? { notes: activityNotes.trim() } : {}) }]);
+    setActivityNotes(''); setActivityWeight('');
     markDirty();
   };
   const totalExerciseMinutes = activities.reduce((sum, item) => sum + item.duration_min, 0);
   const totalDistanceKm = activities.reduce((sum, item) => sum + (item.distance_km || 0), 0);
+  const totalPushups = activities.reduce((sum, item) => /push[ -]?ups?/i.test(item.activity) ? sum + ((item.sets || 1) * (item.reps || 0)) : sum, 0);
   const changeDate = async (date: string) => { if (dirty) await doSave(); setSelectedDate(date); };
 
   const addFood = () => {
@@ -385,18 +389,21 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
           <div className="rounded-xl bg-[#080B12] p-3"><p className="text-[10px] text-[#8B9BB8]">Activities</p><p className="text-sm font-semibold text-[#F4F8FF]">{activities.length}</p></div>
           <div className="rounded-xl bg-[#080B12] p-3"><p className="text-[10px] text-[#8B9BB8]">Total time</p><p className="text-sm font-semibold text-[#F4F8FF]">{totalExerciseMinutes} min</p></div>
           <div className="rounded-xl bg-[#080B12] p-3"><p className="text-[10px] text-[#8B9BB8]">Distance</p><p className="text-sm font-semibold text-[#F4F8FF]">{totalDistanceKm.toFixed(2)} km</p></div>
+          <div className="rounded-xl bg-[#080B12] p-3"><p className="text-[10px] text-[#8B9BB8]">Push-ups</p><p className="text-sm font-semibold text-[#F4F8FF]">{totalPushups} reps</p></div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
           <div><label className="mb-1 block text-xs text-[#9AADC8]">Type</label><select value={activityCategory} onChange={e => setActivityCategory(e.target.value as ActivityLogItem['category'])} className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white">{['Gym','Run','Walk','Cycling','Sports','Other'].map(x => <option key={x}>{x}</option>)}</select></div>
-          <div><label className="mb-1 block text-xs text-[#9AADC8]">Exercise / activity</label><input value={activityName} onChange={e => setActivityName(e.target.value)} placeholder="e.g. Squats, treadmill, football" className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /></div>
+          {activityCategory === 'Gym' && <div><label className="mb-1 block text-xs text-[#9AADC8]">Muscle group</label><select value={muscleGroup} onChange={e => setMuscleGroup(e.target.value as typeof muscleGroup)} className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white">{['Chest','Back','Shoulders','Biceps','Triceps','Legs','Core','Full body'].map(x => <option key={x}>{x}</option>)}</select></div>}
+          <div><label className="mb-1 block text-xs text-[#9AADC8]">Exercise / activity</label><input value={activityName} onChange={e => setActivityName(e.target.value)} placeholder="e.g. Bench press, squats, push-ups" className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /></div>
           <div><label className="mb-1 block text-xs text-[#9AADC8]">Duration (minutes)</label><input type="number" min="1" value={activityDuration} onChange={e => setActivityDuration(e.target.value)} className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /></div>
           <div><label className="mb-1 block text-xs text-[#9AADC8]">Distance (km, optional)</label><input type="number" min="0" step="0.01" value={activityDistance} onChange={e => setActivityDistance(e.target.value)} placeholder="e.g. 3.5" className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /></div>
           <div><label className="mb-1 block text-xs text-[#9AADC8]">Sets (optional)</label><input type="number" min="0" value={activitySets} onChange={e => setActivitySets(e.target.value)} placeholder="e.g. 3" className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /></div>
-          <div><label className="mb-1 block text-xs text-[#9AADC8]">Reps (optional)</label><input type="number" min="0" value={activityReps} onChange={e => setActivityReps(e.target.value)} placeholder="e.g. 12" className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /></div>
+          <div><label className="mb-1 block text-xs text-[#9AADC8]">Reps per set (optional)</label><input type="number" min="0" value={activityReps} onChange={e => setActivityReps(e.target.value)} placeholder="e.g. 12" className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /></div>
+          {activityCategory === 'Gym' && <div><label className="mb-1 block text-xs text-[#9AADC8]">Weight (kg, optional)</label><input type="number" min="0" step="0.5" value={activityWeight} onChange={e => setActivityWeight(e.target.value)} placeholder="Bodyweight / leave blank" className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /></div>}
         </div>
         <div className="flex flex-col sm:flex-row gap-2"><input value={activityNotes} onChange={e => setActivityNotes(e.target.value)} placeholder="Notes: exercises, weights used, how it felt..." className="min-w-0 flex-1 rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /><button onClick={addActivity} className="y-btn y-btn-primary flex items-center justify-center gap-1"><Plus size={15}/> Add activity</button></div>
-        {activities.length ? <div className="space-y-2">{activities.map(item => <div key={item.id} className="flex items-start gap-2 rounded-lg bg-[#080B12] p-3"><div className="pt-0.5 text-[#A8DFFF]">{item.category === 'Run' || item.category === 'Walk' ? <Footprints size={16}/> : <Dumbbell size={16}/>}</div><div className="min-w-0 flex-1"><p className="text-sm font-medium text-[#F4F8FF]">{item.category} · {item.activity}</p><p className="text-[10px] text-[#8B9BB8] flex items-center gap-2 flex-wrap"><span><Timer size={11} className="inline"/> {item.duration_min} min</span>{item.distance_km !== undefined && <span>{item.distance_km} km</span>}{item.sets !== undefined && <span>{item.sets} sets</span>}{item.reps !== undefined && <span>{item.reps} reps</span>}</p>{item.notes && <p className="mt-1 text-xs text-[#9AADC8]">{item.notes}</p>}</div><button aria-label="Remove activity" onClick={() => { setActivities(prev => prev.filter(x => x.id !== item.id)); markDirty(); }} className="text-[#8B9BB8] hover:text-[#FF8A9A]"><Trash2 size={15}/></button></div>)}</div> : <p className="text-xs text-[#6E82A4]">No exercise recorded for this day yet.</p>}
-        <p className="text-[10px] text-[#6E82A4]">Log each gym exercise separately, or add a whole session. Distance is optional. This tracker records activity; it does not estimate calories burned.</p>
+        {activities.length ? <div className="space-y-2">{activities.map(item => <div key={item.id} className="flex items-start gap-2 rounded-lg bg-[#080B12] p-3"><div className="pt-0.5 text-[#A8DFFF]">{item.category === 'Run' || item.category === 'Walk' ? <Footprints size={16}/> : <Dumbbell size={16}/>}</div><div className="min-w-0 flex-1"><p className="text-sm font-medium text-[#F4F8FF]">{item.category}{item.muscle_group ? ` · ${item.muscle_group}` : ''} · {item.activity}</p><p className="text-[10px] text-[#8B9BB8] flex items-center gap-2 flex-wrap"><span><Timer size={11} className="inline"/> {item.duration_min} min</span>{item.distance_km !== undefined && <span>{item.distance_km} km</span>}{item.sets !== undefined && <span>{item.sets} sets</span>}{item.reps !== undefined && <span>{item.reps} reps/set</span>}{item.reps !== undefined && item.sets !== undefined && <span>{item.reps * item.sets} total reps</span>}{item.weight_kg !== undefined && <span>{item.weight_kg} kg</span>}</p>{item.notes && <p className="mt-1 text-xs text-[#9AADC8]">{item.notes}</p>}</div><button aria-label="Remove activity" onClick={() => { setActivities(prev => prev.filter(x => x.id !== item.id)); markDirty(); }} className="text-[#8B9BB8] hover:text-[#FF8A9A]"><Trash2 size={15}/></button></div>)}</div> : <p className="text-xs text-[#6E82A4]">No exercise recorded for this day yet.</p>}
+        <p className="text-[10px] text-[#6E82A4]">Add each exercise separately, so you can log chest and back (or any other groups) on the same day. Record sets, reps and optional weight. For push-ups, enter sets and reps to total them automatically.</p>
       </section>
 
       {/* Mood Calendar */}
