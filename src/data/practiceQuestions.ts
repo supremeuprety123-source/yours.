@@ -1,4 +1,4 @@
-export type PracticeLevel = 'Foundation' | 'Intermediate';
+export type PracticeLevel = 'Foundation' | 'Intermediate' | 'Final';
 export type PracticeQuestion = {
   id: string;
   level: PracticeLevel;
