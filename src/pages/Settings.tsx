@@ -5,7 +5,7 @@ import { doSync, pullFromCloud, markAllPending } from '../lib/sync';
 import { supabase, supabaseUrl, supabaseKey } from '../lib/supabase';
 import { db } from '../lib/db';
 import type { Profile, Exam, MockScore, CALevel, Paper, Chapter, Lesson } from '../lib/types';
-import { formatDate, daysUntil, todayISO, levelIsReady } from '../lib/utils';
+import { formatDate, daysUntil, todayISO } from '../lib/utils';
 import { ensureIntermediatePapers } from '../lib/levelUnlock';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -312,8 +312,6 @@ export default function Settings() {
               {(['Foundation','Intermediate','Final'] as CALevel[]).map(l => {
                 const levelIdx = (['Foundation','Intermediate','Final'] as CALevel[]).indexOf(l);
                 const currentIdx = (['Foundation','Intermediate','Final'] as CALevel[]).indexOf(profile.ca_level as CALevel);
-                const foundationReady = levelIsReady(papers.filter(p => p.level === 'Foundation'), chapters, lessons);
-                const intermediateReady = levelIsReady(papers.filter(p => p.level === 'Intermediate'), chapters, lessons);
                 const isLocked = false;
                 const isPast = levelIdx < currentIdx;
                 return (
@@ -343,11 +341,7 @@ export default function Settings() {
               })}
             </div>
             <p className="text-[10px] text-[#6E82A4] mt-1">
-              {profile.ca_level === 'Final'
-                ? 'You are at the final level — CA Final. All the best!'
-                : levelIsReady(papers.filter(p => p.level === 'Foundation'), chapters, lessons)
-                ? 'Foundation chapters and lessons are finished. Intermediate is open. Switching keeps all existing data.'
-                : 'Finish every Foundation chapter and lesson to open CA Intermediate. Your data is never deleted.'}
+              Switching changes the active CA workspace only. Your other levels' papers, attempts, mistakes and progress remain saved.
             </p>
           </div>
         </div>
