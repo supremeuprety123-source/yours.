@@ -140,6 +140,7 @@ export interface DiaryEntry {
   journal_text: string;
   learned: string;
   planned: string;
+  nutrition_log?: { foods: Array<{ id: string; food: string; amount: number; unit: 'g' | 'ml' | 'portion'; grams: number; calories: number; protein: number; carbs: number; fat: number; fibre: number }>; water_ml: number };
   updated_at: string;
   sync_status: SyncStatus;
 }

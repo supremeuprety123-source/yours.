@@ -166,11 +166,13 @@ CREATE TABLE IF NOT EXISTS diary_entries (
   journal_text       text,
   learned            text,
   planned            text,
+  nutrition_log      jsonb,
   created_at         timestamptz,
   updated_at         timestamptz
 );
 
 ALTER TABLE diary_entries ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE diary_entries ADD COLUMN IF NOT EXISTS nutrition_log jsonb;
 
 -- 11. LIFE NOTES
 CREATE TABLE IF NOT EXISTS life_notes (

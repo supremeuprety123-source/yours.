@@ -6,9 +6,24 @@ import { formatDate, todayISO } from '../lib/utils';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
-import { Plus, Edit2, Trash2, Pin, Search, BookHeart, StickyNote, Calendar, Save } from 'lucide-react';
+import { Plus, Edit2, Trash2, Pin, Search, BookHeart, StickyNote, Calendar, Save, Utensils, Droplets } from 'lucide-react';
 
 type DiaryView = 'log' | 'notes';
+type FoodLogItem = { id: string; food: string; amount: number; unit: 'g' | 'ml' | 'portion'; grams: number; calories: number; protein: number; carbs: number; fat: number; fibre: number };
+
+// Approximate values per 100 g/ml; actual values vary by brand and preparation.
+const FOOD_DATA: Record<string, { label: string; unit: 'g' | 'ml'; kcal: number; protein: number; carbs: number; fat: number; fibre: number; portion: number }> = {
+  egg: { label: 'Egg (whole)', unit: 'g', kcal: 143, protein: 12.6, carbs: 0.7, fat: 9.5, fibre: 0, portion: 50 },
+  chicken: { label: 'Chicken breast, cooked', unit: 'g', kcal: 165, protein: 31, carbs: 0, fat: 3.6, fibre: 0, portion: 100 },
+  rice: { label: 'Rice, cooked', unit: 'g', kcal: 130, protein: 2.7, carbs: 28.2, fat: 0.3, fibre: 0.4, portion: 150 },
+  milk: { label: 'Milk', unit: 'ml', kcal: 61, protein: 3.2, carbs: 4.8, fat: 3.3, fibre: 0, portion: 250 },
+  banana: { label: 'Banana', unit: 'g', kcal: 89, protein: 1.1, carbs: 22.8, fat: 0.3, fibre: 2.6, portion: 118 },
+  oats: { label: 'Oats, dry', unit: 'g', kcal: 389, protein: 16.9, carbs: 66.3, fat: 6.9, fibre: 10.6, portion: 40 },
+  peanuts: { label: 'Peanuts', unit: 'g', kcal: 567, protein: 25.8, carbs: 16.1, fat: 49.2, fibre: 8.5, portion: 30 },
+  roti: { label: 'Roti / chapati', unit: 'g', kcal: 297, protein: 9.8, carbs: 49.6, fat: 7.5, fibre: 10.7, portion: 40 },
+  apple: { label: 'Apple', unit: 'g', kcal: 52, protein: 0.3, carbs: 13.8, fat: 0.2, fibre: 2.4, portion: 180 },
+  potato: { label: 'Potato, boiled', unit: 'g', kcal: 87, protein: 1.9, carbs: 20.1, fat: 0.1, fibre: 1.8, portion: 150 },
+};
 
 const MOODS = ['😢', '😕', '😐', '🙂', '😊'];
 const MOOD_LABELS = ['Terrible', 'Low', 'Okay', 'Good', 'Great'];
@@ -148,6 +163,11 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
   const [journal, setJournal] = useState(todayEntry?.journal_text || '');
   const [learned, setLearned] = useState(todayEntry?.learned || '');
   const [planned, setPlanned] = useState(todayEntry?.planned || '');
+  const [foods, setFoods] = useState<FoodLogItem[]>(todayEntry?.nutrition_log?.foods || []);
+  const [waterMl, setWaterMl] = useState<number>(todayEntry?.nutrition_log?.water_ml || 0);
+  const [foodKey, setFoodKey] = useState('egg');
+  const [foodAmount, setFoodAmount] = useState('2');
+  const [foodUnit, setFoodUnit] = useState<'g' | 'ml' | 'portion'>('portion');
   const [saved, setSaved] = useState(false);
   const [dirty, setDirty] = useState(false);
   const entryId = useRef(todayEntry?.id || null);
@@ -161,6 +181,8 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
     setJournal(todayEntry?.journal_text || '');
     setLearned(todayEntry?.learned || '');
     setPlanned(todayEntry?.planned || '');
+    setFoods(todayEntry?.nutrition_log?.foods || []);
+    setWaterMl(todayEntry?.nutrition_log?.water_ml || 0);
     entryId.current = todayEntry?.id || null;
     setDirty(false);
   }, [todayEntry?.id, selectedDate]);
@@ -168,11 +190,11 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
   const doSave = useCallback(async () => {
     if (isSaving.current) return;
     // Don't save if nothing meaningful has been entered and no existing entry
-    if (!journal && !learned && !planned && mood === 3 && tags.length === 0 && rating === 3 && !entryId.current) {
+    if (!journal && !learned && !planned && foods.length === 0 && waterMl === 0 && mood === 3 && tags.length === 0 && rating === 3 && !entryId.current) {
       return;
     }
     isSaving.current = true;
-    const data = { date: selectedDate, mood, mental_tags: tags, performance_rating: rating, journal_text: journal, learned, planned };
+    const data = { date: selectedDate, mood, mental_tags: tags, performance_rating: rating, journal_text: journal, learned, planned, nutrition_log: { foods, water_ml: waterMl } };
     try {
       if (entryId.current) {
         await updateRecord('diary_entries', entryId.current, data);
@@ -187,7 +209,7 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
     } finally {
       isSaving.current = false;
     }
-  }, [selectedDate, mood, tags, rating, journal, learned, planned, onChanged]);
+  }, [selectedDate, mood, tags, rating, journal, learned, planned, foods, waterMl, onChanged]);
 
   // Auto-save every 15 seconds if dirty
   useEffect(() => {
@@ -208,6 +230,17 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
   }, [dirty, doSave]);
 
   const markDirty = () => { if (!dirty) setDirty(true); };
+
+  const addFood = () => {
+    const food = FOOD_DATA[foodKey];
+    const amount = Math.max(0, Number(foodAmount));
+    if (!food || !amount) return;
+    const grams = foodUnit === 'portion' ? amount * food.portion : amount;
+    const factor = grams / 100;
+    setFoods(prev => [...prev, { id: crypto.randomUUID(), food: food.label, amount, unit: foodUnit, grams, calories: Math.round(food.kcal * factor), protein: Number((food.protein * factor).toFixed(1)), carbs: Number((food.carbs * factor).toFixed(1)), fat: Number((food.fat * factor).toFixed(1)), fibre: Number((food.fibre * factor).toFixed(1)) }]);
+    markDirty();
+  };
+  const nutritionTotals = foods.reduce((t, f) => ({ calories: t.calories + f.calories, protein: t.protein + f.protein, carbs: t.carbs + f.carbs, fat: t.fat + f.fat, fibre: t.fibre + f.fibre }), { calories: 0, protein: 0, carbs: 0, fat: 0, fibre: 0 });
 
   const toggleTag = (tag: string) => {
     setTags(prev => prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]);
@@ -295,6 +328,26 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
           <p className="text-[10px] text-[#6E82A4] text-right">Auto-saves every 15s · Click Save to save now</p>
         </div>
       </div>
+
+      {/* Food and hydration diary */}
+      <section className="y-panel p-5 space-y-4">
+        <div className="flex items-center gap-2"><Utensils size={18} className="text-[#A8DFFF]" /><h3 className="text-sm font-semibold text-[#E6EEF8]">Food & Nutrition</h3><span className="text-[10px] text-[#6E82A4]">Estimated values</span></div>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          {[[ 'Calories', `${nutritionTotals.calories} kcal` ], ['Protein', `${nutritionTotals.protein.toFixed(1)} g`], ['Carbs', `${nutritionTotals.carbs.toFixed(1)} g`], ['Fat', `${nutritionTotals.fat.toFixed(1)} g`], ['Fibre', `${nutritionTotals.fibre.toFixed(1)} g`]].map(([label, value]) => <div key={label} className="rounded-xl bg-[#080B12] p-3"><p className="text-[10px] text-[#8B9BB8]">{label}</p><p className="text-sm font-semibold text-[#F4F8FF]">{value}</p></div>)}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_100px_110px_auto] gap-2 items-end">
+          <div><label className="mb-1 block text-xs text-[#9AADC8]">Food</label><select value={foodKey} onChange={e => setFoodKey(e.target.value)} className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white">{Object.entries(FOOD_DATA).map(([key, f]) => <option key={key} value={key}>{f.label}</option>)}</select></div>
+          <div><label className="mb-1 block text-xs text-[#9AADC8]">Quantity</label><input type="number" min="0" step="0.1" value={foodAmount} onChange={e => setFoodAmount(e.target.value)} className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white" /></div>
+          <div><label className="mb-1 block text-xs text-[#9AADC8]">Measure</label><select value={foodUnit} onChange={e => setFoodUnit(e.target.value as 'g'|'ml'|'portion')} className="w-full rounded-lg bg-[#080B12] border border-white/10 p-2.5 text-sm text-white"><option value="portion">Portion(s)</option><option value="g">Grams</option><option value="ml">Millilitres</option></select></div>
+          <button onClick={addFood} className="y-btn y-btn-primary flex items-center justify-center gap-1"><Plus size={15}/> Add food</button>
+        </div>
+        {foods.length > 0 ? <div className="space-y-2">{foods.map(f => <div key={f.id} className="flex items-center gap-2 rounded-lg bg-[#080B12] p-3"><div className="min-w-0 flex-1"><p className="text-sm text-[#F4F8FF]">{f.food}</p><p className="text-[10px] text-[#8B9BB8]">{f.amount} {f.unit === 'portion' ? 'portion(s)' : f.unit} · {f.grams} g approx. · {f.calories} kcal · P {f.protein}g · C {f.carbs}g · F {f.fat}g · Fibre {f.fibre}g</p></div><button aria-label="Remove food" onClick={() => { setFoods(prev => prev.filter(x => x.id !== f.id)); markDirty(); }} className="text-[#8B9BB8] hover:text-[#FF8A9A]"><Trash2 size={15}/></button></div>)}</div> : <p className="text-xs text-[#6E82A4]">No food entries yet. Add your first food above.</p>}
+        <div className="border-t border-white/10 pt-4 space-y-2">
+          <div className="flex items-center gap-2"><Droplets size={17} className="text-[#A8DFFF]"/><span className="text-sm font-medium text-[#E6EEF8]">Water intake</span><span className="ml-auto text-sm font-semibold text-[#A8DFFF]">{(waterMl / 1000).toFixed(2)} L</span></div>
+          <div className="flex flex-wrap gap-2"><button onClick={() => { setWaterMl(v => v + 250); markDirty(); }} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-[#D8E6F8]">+250 ml glass</button><button onClick={() => { setWaterMl(v => v + 500); markDirty(); }} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-[#D8E6F8]">+500 ml bottle</button><button onClick={() => { setWaterMl(v => Math.max(0, v - 250)); markDirty(); }} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-[#D8E6F8]">−250 ml</button><input aria-label="Water intake in millilitres" type="number" min="0" step="50" value={waterMl} onChange={e => { setWaterMl(Math.max(0, Number(e.target.value) || 0)); markDirty(); }} className="w-28 rounded-lg bg-[#080B12] border border-white/10 px-3 py-2 text-xs text-white" /></div>
+        </div>
+        <p className="text-[10px] text-[#6E82A4]">Food values are estimates. Select grams/ml for closer estimates; portion sizes are approximate. Water is tracked separately from calories.</p>
+      </section>
 
       {/* Mood Calendar */}
       <div className="y-panel p-5">
