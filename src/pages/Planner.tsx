@@ -871,7 +871,7 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
   const [phase, setPhase] = useState<'work' | 'break'>('work');
   const [fullscreen, setFullscreen] = useState(false);
   const fullscreenRef = useRef<HTMLDivElement>(null);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const intervalRef = useRef<number | null>(null);
   const segmentStartedAtRef = useRef<string | null>(null);
   const segmentBaseElapsedRef = useRef(0);
   const completionLockRef = useRef(false);
