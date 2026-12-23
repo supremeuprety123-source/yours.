@@ -43,7 +43,7 @@ const TABLE_COLUMNS: Record<TableName, string[]> = {
   focus_sessions: ['id', 'type', 'duration', 'subject', 'completed_at', 'created_at', 'updated_at'],
   categories: ['id', 'name', 'type', 'budget', 'created_at', 'updated_at'],
   transactions: ['id', 'type', 'amount', 'currency', 'category', 'description', 'date', 'from_to', 'payment_method', 'notes', 'created_at', 'updated_at'],
-  diary_entries: ['id', 'date', 'mood', 'mental_tags', 'performance_rating', 'journal_text', 'learned', 'planned', 'nutrition_log', 'created_at', 'updated_at'],
+  diary_entries: ['id', 'date', 'mood', 'mental_tags', 'performance_rating', 'journal_text', 'learned', 'planned', 'nutrition_log', 'activity_log', 'created_at', 'updated_at'],
   life_notes: ['id', 'title', 'content', 'category', 'tags', 'pinned', 'created_at', 'updated_at'],
   exams: ['id', 'name', 'date', 'marks_obtained', 'marks_total', 'created_at', 'updated_at'],
   mock_scores: ['id', 'date', 'paper', 'score', 'max_score', 'confident_attempts', 'guessed_attempts', 'wrong_guesses', 'notes', 'created_at', 'updated_at'],
