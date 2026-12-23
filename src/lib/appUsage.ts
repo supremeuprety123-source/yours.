@@ -119,7 +119,7 @@ export function useAppUsage(profileId?: string): number {
       persist(true);
       const tabId = getOrCreateId(sessionStorage, 'yours_app_usage_tab_v1');
       const deviceId = getOrCreateId(localStorage, DEVICE_KEY);
-      const id = `${deviceId}_${tabId}_${date}`;
+      const id = `${state.profile_id}_${deviceId}_${tabId}_${date}`;
       const iso = new Date(now).toISOString();
       stateRef.current = {
         id, profile_id: state.profile_id, date, device_id: `${deviceId}:${tabId}`, active_seconds: 0,
@@ -177,7 +177,7 @@ export function useAppUsage(profileId?: string): number {
       const date = localDateKey(new Date(now));
       const deviceId = getOrCreateId(localStorage, DEVICE_KEY);
       const tabId = getOrCreateId(sessionStorage, 'yours_app_usage_tab_v1');
-      const id = `${deviceId}_${tabId}_${date}`;
+      const id = `${profileId}_${deviceId}_${tabId}_${date}`;
       let saved = readLocal(id, profileId);
 
       if (navigator.onLine) {
@@ -198,7 +198,7 @@ export function useAppUsage(profileId?: string): number {
       }
 
       if (disposed) return;
-      const sessionKey = `yours_app_usage_opened_${date}`;
+      const sessionKey = `yours_app_usage_opened_${profileId}_${date}`;
       let countedOpen = false;
       try { countedOpen = sessionStorage.getItem(sessionKey) === '1'; } catch { /* ignore */ }
       try { sessionStorage.setItem(sessionKey, '1'); } catch { /* ignore */ }
