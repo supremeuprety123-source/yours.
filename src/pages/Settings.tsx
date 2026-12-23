@@ -689,6 +689,8 @@ function SettingsMockModal({ open, editing, onClose, onSave, level, paperOptions
   const [wrong, setWrong] = useState(0);
   const [notes, setNotes] = useState('');
 
+  const paperOptionsKey = paperOptions.join('|');
+
   useEffect(() => {
     if (open) {
       setDate(editing?.date || todayISO());
@@ -700,7 +702,7 @@ function SettingsMockModal({ open, editing, onClose, onSave, level, paperOptions
       setWrong(editing?.wrong_guesses ?? 0);
       setNotes(editing?.notes || '');
     }
-  }, [open, editing, paperOptions]);
+  }, [open, editing, paperOptionsKey]);
 
   const papers = [...new Set([...(paperOptions || []), ...(editing?.paper ? [editing.paper] : [])])];
 
