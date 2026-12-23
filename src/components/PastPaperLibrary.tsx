@@ -5,7 +5,7 @@ type PastPaper = { session: string; year: string; group: 'Group I' | 'Group II';
 const sessions = [
   ['September 2026','2026'],['May 2026','2026'],['January 2026','2026'],
   ['September 2025','2025'],['May 2025','2025'],['January 2025','2025'],
-  ['September 2024','2024'],['May 2024','2024'],
+  ['September 2024','2024'],['May 2024','2024'],['January 2027','2027'],
 ] as const;
 const subjects = [
   'Advanced Accounting','Corporate and Other Laws','Taxation',
@@ -21,6 +21,7 @@ const ids = [
   ['84035bos67735.pdf','84075bos67789.pdf','84221bos67894-p3.pdf','84222bos67894-p4.pdf','84223bos67894-p5.pdf','84224bos67894-p6.pdf'],
   ['82175bos66213.pdf','82193bos66232.pdf','82205bos66245.pdf','82219bos66270.pdf','82232bos66294.pdf','82246bos66313.pdf'],
   ['80139bos64251.pdf','80143bos64255.pdf','80214bos64362.pdf','80257bos64413.pdf','80289bos64445.pdf','80550bos64734.pdf'],
+  [],
 ];
 const suggestedAnswerFiles: Record<string, string[]> = {
   'September 2026': ['https://resource.cdn.icai.org/94853bos-aps6590-sep2026-sa1.pdf','https://resource.cdn.icai.org/94854bos-aps6590-sep2026-sa2.pdf','https://resource.cdn.icai.org/94855bos-aps6590-sep2026-sa3.pdf','https://resource.cdn.icai.org/94856bos-aps6590-sep2026-sa4.pdf','https://resource.cdn.icai.org/94857bos-aps6590-sep2026-sa5.pdf','https://resource.cdn.icai.org/94858bos-aps6590-sep2026-sa6.pdf'],
@@ -43,6 +44,8 @@ const papers: PastPaper[] = sessions.flatMap(([session,year],i)=>ids[i].map((fil
 
 type ExtraResource = { year:string; session:string; kind:'MTP'|'RTP'; series?:string; subject:string; group:string; paperUrl:string; answerUrl?:string };
 const extraResources: ExtraResource[] = [
+...[['Advanced Accounting','https://resource.cdn.icai.org/94896bos-aps6603-jan2027-p1.pdf','Group I'],['Corporate and Other Laws','https://resource.cdn.icai.org/94897bos-aps6603-jan2027-p2.pdf','Group I'],['Taxation','https://resource.cdn.icai.org/94898bos-aps6603-jan2027-p3.pdf','Group I'],['Cost and Management Accounting','https://resource.cdn.icai.org/94899bos-aps6603-jan2027-p4.pdf','Group II'],['Auditing and Ethics','https://resource.cdn.icai.org/94900bos-aps6603-jan2027-p5.pdf','Group II'],['Financial Management and Strategic Management','https://resource.cdn.icai.org/94901bos-aps6603-jan2027-p6.pdf','Group II']].map(([subject,paperUrl,group])=>({year:'2027',session:'January 2027',kind:'RTP' as const,subject,group,paperUrl})),
+...[['Advanced Accounting','https://resource.cdn.icai.org/92943rtp-int-sep2026-1.pdf','Group I'],['Corporate and Other Laws','https://resource.cdn.icai.org/92944rtp-int-sep2026-2.pdf','Group I'],['Taxation','https://resource.cdn.icai.org/93078rtp-int-sep2026-3.pdf','Group I'],['Cost and Management Accounting','https://resource.cdn.icai.org/92945rtp-int-sep2026-4.pdf','Group II'],['Auditing and Ethics','https://resource.cdn.icai.org/92946rtp-int-sep2026-5.pdf','Group II'],['Financial Management and Strategic Management','https://resource.cdn.icai.org/93044rtp-int-sep2026-6.pdf','Group II']].map(([subject,paperUrl,group])=>({year:'2026',session:'September 2026',kind:'RTP' as const,subject,group,paperUrl})),
 ...[['Advanced Accounting','https://resource.cdn.icai.org/88953bos-aps2810-p1.pdf','Group I'],['Corporate and Other Laws','https://resource.cdn.icai.org/88954bos-aps2810-p2.pdf','Group I'],['Taxation','https://resource.cdn.icai.org/88955bos-aps2810-p3.pdf','Group I'],['Cost and Management Accounting','https://resource.cdn.icai.org/88956bos-aps2810-p4.pdf','Group II'],['Auditing and Ethics','https://resource.cdn.icai.org/88957bos-aps2810-p5.pdf','Group II'],['Financial Management and Strategic Management','https://resource.cdn.icai.org/88958bos-aps2810-p6.pdf','Group II']].map(([subject,paperUrl,group])=>({year:'2026',session:'January 2026',kind:'RTP' as const,subject,group,paperUrl})),
 ...[['Advanced Accounting','https://resource.cdn.icai.org/86537rtp-int-g1-sep2025-1.pdf','Group I'],['Corporate and Other Laws','https://resource.cdn.icai.org/86538rtp-int-g1-sep2025-2.pdf','Group I'],['Taxation','https://resource.cdn.icai.org/86539rtp-int-g1-sep2025-3.pdf','Group I'],['Cost and Management Accounting','https://resource.cdn.icai.org/86540rtp-int-g2-sep2025-4.pdf','Group II'],['Auditing and Ethics','https://resource.cdn.icai.org/86541rtp-int-g2-sep2025-5.pdf','Group II'],['Financial Management and Strategic Management','https://resource.cdn.icai.org/86542rtp-int-g2-sep2025-6.pdf','Group II']].map(([subject,paperUrl,group])=>({year:'2025',session:'September 2025',kind:'RTP' as const,subject,group,paperUrl})),
 {year:'2025',session:'March 2025',kind:'MTP',series:'Series I · 15 March',subject:'Cost and Management Accounting',group:'Group II',paperUrl:'https://boslive.icai.org/mock_test_paper/MTP_44_51_QUESTIONS_1741871839.pdf',answerUrl:'https://boslive.icai.org/mock_test_paper/MTP_44_51_ANSWERS_1742270731.pdf'},
@@ -74,9 +77,20 @@ export default function PastPaperLibrary({ onBack }: { onBack: () => void }) {
   return <div className="mx-auto max-w-6xl space-y-5 pb-8">
     <button onClick={onBack} className="flex items-center gap-2 text-sm text-[#627b96]"><ArrowLeft size={16}/> Back to Mock Test</button>
     <div><p className="text-xs uppercase tracking-widest text-[#627b96]">CA Intermediate · Official question papers</p><h1 className="mt-1 text-2xl sm:text-3xl font-semibold text-[#203b55]">Past Question Papers</h1><p className="mt-2 text-sm text-[#627b96]">Attempt-wise PDFs from May 2024 to September 2026. Open the original ICAI PDF or download it from the PDF viewer.</p></div>
+
+    <div className="y-panel rounded-2xl p-4">
+      <p className="text-xs uppercase tracking-widest text-[#627b96]">ShriCasa · full Intermediate catalogue</p>
+      <p className="mt-1 text-sm text-[#627b96]">Open the complete source catalogue by document type. Individual PDFs already captured in this library remain listed below.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {[
+          ['Question Papers','qp'],['Suggested Answers','sa'],['Revision Test Papers','rtp'],['Mock Test Papers','mtp'],['Certified Copies','cc'],
+        ].map(([label,type])=><a key={type} href={`https://shricasa.com/papers?level=intermediate&type=${type}`} target="_blank" rel="noreferrer" className="rounded-lg border border-sky-600/25 px-3 py-2 text-xs font-semibold text-sky-700">{label} <ExternalLink size={11} className="inline"/></a>)}
+      </div>
+    </div>
+
     <div className="y-panel rounded-3xl p-4 sm:p-5">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <label className="text-xs font-semibold text-[#627b96]">YEAR<select value={year} onChange={e=>{setYear(e.target.value);setSession('All sessions')}} className="mt-2 w-full rounded-xl border border-current/15 bg-white/70 px-3 py-3 text-sm text-[#203b55]"><option>All years</option>{['2026','2025','2024'].map(v=><option key={v}>{v}</option>)}</select></label>
+        <label className="text-xs font-semibold text-[#627b96]">YEAR<select value={year} onChange={e=>{setYear(e.target.value);setSession('All sessions')}} className="mt-2 w-full rounded-xl border border-current/15 bg-white/70 px-3 py-3 text-sm text-[#203b55]"><option>All years</option>{['2027','2026','2025','2024'].map(v=><option key={v}>{v}</option>)}</select></label>
         <label className="text-xs font-semibold text-[#627b96]">EXAM SESSION<select value={session} onChange={e=>setSession(e.target.value)} className="mt-2 w-full rounded-xl border border-current/15 bg-white/70 px-3 py-3 text-sm text-[#203b55]"><option>All sessions</option>{sessions.filter(s=>year==='All years'||s[1]===year).map(s=><option key={s[0]}>{s[0]}</option>)}</select></label>
         <label className="text-xs font-semibold text-[#627b96]">SUBJECT<select value={subject} onChange={e=>setSubject(e.target.value)} className="mt-2 w-full rounded-xl border border-current/15 bg-white/70 px-3 py-3 text-sm text-[#203b55]"><option>All subjects</option>{subjects.map(v=><option key={v}>{v}</option>)}</select></label>
         <label className="text-xs font-semibold text-[#627b96]">GROUP<select value={group} onChange={e=>setGroup(e.target.value)} className="mt-2 w-full rounded-xl border border-current/15 bg-white/70 px-3 py-3 text-sm text-[#203b55]"><option>All groups</option><option>Group I</option><option>Group II</option></select></label>
@@ -98,7 +112,7 @@ export default function PastPaperLibrary({ onBack }: { onBack: () => void }) {
           return <section key={bucket} className="y-panel rounded-2xl p-4 sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-semibold text-[#203b55]">{yr} · {sess}</h3><p className="text-xs text-[#627b96]">{kind==='MTP'?'Mock Test Papers':'Revision Test Papers'} · {items[0]?.series||'ICAI publication'}</p></div><span className="text-xs text-[#627b96]">{items.length} subject PDFs</span></div>
             <div className="grid gap-2 sm:grid-cols-2">{items.map(r=><div key={r.paperUrl} className="rounded-xl border border-current/10 bg-white/40 p-3">
-              <div className="flex items-start justify-between gap-2"><div><p className="text-xs text-[#627b96]">{r.group} · {kind}</p><p className="text-sm font-semibold text-[#203b55]">{r.subject}</p></div><span className="rounded-md bg-sky-500/10 px-2 py-1 text-[10px] font-semibold text-sky-700">PDF verified</span></div>
+              <div className="flex items-start justify-between gap-2"><div><p className="text-xs text-[#627b96]">{r.group} · {kind}</p><p className="text-sm font-semibold text-[#203b55]">{r.subject}</p></div><span className="rounded-md bg-sky-500/10 px-2 py-1 text-[10px] font-semibold text-sky-700">Source link</span></div>
               <div className="mt-3 flex flex-wrap gap-2"><a href={r.paperUrl} target="_blank" rel="noreferrer" className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-3 py-2.5 text-xs font-bold text-white"><FileText size={14}/>{kind==='RTP'?'Open RTP PDF':'Question PDF'}<ExternalLink size={12}/></a>
               {r.answerUrl?<a href={r.answerUrl} target="_blank" rel="noreferrer" className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-sky-600/30 px-3 py-2.5 text-xs font-bold text-sky-700"><CheckCircle2 size={14}/>Suggested Answer<ExternalLink size={12}/></a>:<span className="inline-flex flex-1 items-center justify-center rounded-lg border border-current/10 px-2 py-2 text-center text-[11px] text-[#627b96]">Solutions included in RTP PDF</span>}</div>
             </div>)}</div>
@@ -106,6 +120,6 @@ export default function PastPaperLibrary({ onBack }: { onBack: () => void }) {
         })}
       </section>;
     })()}
-    <div className="rounded-2xl border border-current/10 p-4"><p className="text-xs leading-relaxed text-[#627b96]">Only individually verified PDF URLs are shown here. This is a growing verified index, not a claim that every ICAI attempt and series has been collected yet. Past examination papers remain in their separate section.</p><a href="https://www.icai.org/post/about-bos-knowledge-portal" target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-sky-700">ICAI BoS Knowledge Portal <ExternalLink size={14}/></a></div>
+    <div className="rounded-2xl border border-current/10 p-4"><p className="text-xs leading-relaxed text-[#627b96]">Direct PDF links are shown where captured from the saved ShriCasa catalogue. Files are hosted by ICAI or linked third-party sources, so availability and contents may change. Use the full ShriCasa category links above to browse the wider catalogue.</p><a href="https://www.icai.org/post/about-bos-knowledge-portal" target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-sky-700">ICAI BoS Knowledge Portal <ExternalLink size={14}/></a></div>
   </div>;
 }
