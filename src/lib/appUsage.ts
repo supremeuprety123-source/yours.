@@ -213,10 +213,6 @@ export function useAppUsage(enabled: boolean): number {
     };
 
     activityEvents.forEach(event => window.addEventListener(event, onActivity, { passive: true }));
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') onHidden();
-      else onVisible();
-    });
     const visibilityHandler = () => {
       if (document.visibilityState === 'hidden') onHidden();
       else onVisible();
