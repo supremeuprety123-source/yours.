@@ -239,7 +239,19 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
     };
   }, [dirty, doSave]);
 
-  const markDirty = () => { if (!dirty) setDirty(true); setSaveError(false); };\n\n  const addActivity = () => {\n    const duration = Math.max(0, Number(activityDuration) || 0);\n    if (!activityName.trim() || duration <= 0) return;\n    const distance = activityDistance.trim() ? Math.max(0, Number(activityDistance) || 0) : undefined;\n    setActivities(prev => [...prev, { id: crypto.randomUUID(), category: activityCategory, activity: activityName.trim(), duration_min: duration, ...(distance !== undefined ? { distance_km: distance } : {}), ...(activitySets.trim() ? { sets: Number(activitySets) } : {}), ...(activityReps.trim() ? { reps: Number(activityReps) } : {}), ...(activityNotes.trim() ? { notes: activityNotes.trim() } : {}) }]);\n    setActivityNotes('');\n    markDirty();\n  };\n  const totalExerciseMinutes = activities.reduce((sum, item) => sum + item.duration_min, 0);\n  const totalDistanceKm = activities.reduce((sum, item) => sum + (item.distance_km || 0), 0);\n  const changeDate = async (date: string) => { if (dirty) await doSave(); setSelectedDate(date); };
+  const markDirty = () => { if (!dirty) setDirty(true); setSaveError(false); };
+
+  const addActivity = () => {
+    const duration = Math.max(0, Number(activityDuration) || 0);
+    if (!activityName.trim() || duration <= 0) return;
+    const distance = activityDistance.trim() ? Math.max(0, Number(activityDistance) || 0) : undefined;
+    setActivities(prev => [...prev, { id: crypto.randomUUID(), category: activityCategory, activity: activityName.trim(), duration_min: duration, ...(distance !== undefined ? { distance_km: distance } : {}), ...(activitySets.trim() ? { sets: Number(activitySets) } : {}), ...(activityReps.trim() ? { reps: Number(activityReps) } : {}), ...(activityNotes.trim() ? { notes: activityNotes.trim() } : {}) }]);
+    setActivityNotes('');
+    markDirty();
+  };
+  const totalExerciseMinutes = activities.reduce((sum, item) => sum + item.duration_min, 0);
+  const totalDistanceKm = activities.reduce((sum, item) => sum + (item.distance_km || 0), 0);
+  const changeDate = async (date: string) => { if (dirty) await doSave(); setSelectedDate(date); };
 
   const addFood = () => {
     const food = FOOD_DATA[foodKey];
@@ -281,7 +293,8 @@ function DailyLog({ entries, selectedDate, setSelectedDate, todayEntry, onChange
           <Save size={13} /> Save
         </button>
         {saved && <span className="text-xs text-[#7DDFC3]">Saved ✓</span>}
-        {dirty && <span className="text-xs text-[#FF8A9A]">Unsaved changes</span>}\n        {saveError && <span role="alert" className="text-xs text-[#FF8A9A]">Save failed — your changes are still pending. Tap Save to retry.</span>}
+        {dirty && <span className="text-xs text-[#FF8A9A]">Unsaved changes</span>}
+        {saveError && <span role="alert" className="text-xs text-[#FF8A9A]">Save failed — your changes are still pending. Tap Save to retry.</span>}
         {todayEntry && <button onClick={() => onDelete(todayEntry)} className="ml-auto text-xs text-[#8B9BB8] hover:text-[#FF8A9A]">Delete entry</button>}
       </div>
 
