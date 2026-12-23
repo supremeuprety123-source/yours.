@@ -69,7 +69,7 @@ const extraResources: ExtraResource[] = [
 {year:'2025',session:'May 2025',kind:'MTP',series:'Series II',subject:'Auditing and Ethics',group:'Group II',paperUrl:'https://drive.google.com/file/d/1DtqaCZfHncw9ESCZQ8-aUHyBs-JEhVuH/view',answerUrl:'https://boslive.icai.org/mock_test_paper/MTP_43_52_ANSWERS_1744015455.pdf'},
 {year:'2025',session:'May 2025',kind:'MTP',series:'Series II',subject:'Financial Management and Strategic Management',group:'Group II',paperUrl:'https://drive.google.com/file/d/1AEfqM7_XK7-skXbdv83FBvWcwMVm1bxg/view',answerUrl:'https://boslive.icai.org/mock_test_paper/MTP_43_53_ANSWERS_1744108798.pdf'}
 ];
-export default function PastPaperLibrary({ onBack }: { onBack: () => void }) {
+export default function PastPaperLibrary({ onBack }: { onBack?: () => void } = {}) {
   const [year,setYear]=useState('All years');
   const [session,setSession]=useState('All sessions');
   const [subject,setSubject]=useState('All subjects');
@@ -86,7 +86,7 @@ export default function PastPaperLibrary({ onBack }: { onBack: () => void }) {
   ),[year,session,subject,group,query,resourceType]);
   const grouped=useMemo(()=>sessions.map(([name])=>({name,items:filtered.filter(p=>p.session===name)})).filter(g=>g.items.length),[filtered]);
   return <div className="mx-auto max-w-6xl space-y-5 pb-8">
-    <button onClick={onBack} className="flex items-center gap-2 text-sm text-[#627b96]"><ArrowLeft size={16}/> Back to Mock Test</button>
+    {onBack && <button onClick={onBack} className="flex items-center gap-2 text-sm text-[#627b96]"><ArrowLeft size={16}/> Back to Mock Test</button>}
     <div><p className="text-xs uppercase tracking-widest text-[#627b96]">CA Intermediate · Official question papers</p><h1 className="mt-1 text-2xl sm:text-3xl font-semibold text-[#203b55]">Past Question Papers</h1><p className="mt-2 text-sm text-[#627b96]">Attempt-wise PDFs from May 2024 to September 2026. Open the original ICAI PDF or download it from the PDF viewer.</p></div>
 
     <div className="y-panel rounded-3xl p-4 sm:p-5">
