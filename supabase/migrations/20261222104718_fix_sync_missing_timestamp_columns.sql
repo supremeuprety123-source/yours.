@@ -1,0 +1,10 @@
+ALTER TABLE exams ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE exams ADD COLUMN IF NOT EXISTS updated_at timestamptz;
+ALTER TABLE categories ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE categories ADD COLUMN IF NOT EXISTS updated_at timestamptz;
+ALTER TABLE focus_sessions ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE focus_sessions ADD COLUMN IF NOT EXISTS updated_at timestamptz;
+ALTER TABLE revision_history ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE revision_history ADD COLUMN IF NOT EXISTS updated_at timestamptz;
+ALTER TABLE diary_entries ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE profile ADD COLUMN IF NOT EXISTS created_at timestamptz;
