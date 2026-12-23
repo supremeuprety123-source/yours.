@@ -424,7 +424,7 @@ export default function Planner() {
             <div className="rounded-xl border border-[rgba(210,230,255,0.06)] bg-black/20 px-3 py-2 text-xs text-[#8B9BB8]">
               Planned study blocks: <span className="text-[#E6EEF8]">{formatTime(plannedStudyMin)}</span>
               {' · '}Actual study time logged:{' '}
-              <span className="text-[#7DDFC3]">{formatTime(studyLoggedMin + todayFocusMin)}</span>
+              <span className="text-[#7DDFC3]">{formatTime(studyLoggedMin)}</span>
               {plannedStudyMin > 0 && (
                 <span className="ml-1">
                   ({Math.round((studyLoggedMin / plannedStudyMin) * 100)}% of planned study time logged)
