@@ -197,7 +197,7 @@ export default function Planner() {
   const todayRoutines = getRoutinesForDate(selectedDate);
   const todayDone = todayRoutines.filter(r => r.completed_dates?.includes(selectedDate));
 
-  const todaySessions = sessions.filter(s => (s.date || s.completed_at.slice(0, 10)) === selectedDate);
+  const todaySessions = sessions.filter(s => (s.date || s.completed_at.slice(0, 10)) === selectedDate && !!s.activity_type);
   const todayFocusSeconds = todaySessions.reduce((sum, sess) => sum + (sess.duration_sec ?? sess.duration * 60), 0);
   const todayFocusMin = Math.round(todayFocusSeconds / 60);
   const focusTarget = profile?.focus_target || 120;
@@ -238,7 +238,7 @@ export default function Planner() {
     const dateStr = toLocalISO(d);
     const dayRoutines = getRoutinesForDate(dateStr);
     const dayDone = dayRoutines.filter(r => r.completed_dates?.includes(dateStr));
-    const daySessions = sessions.filter(s => (s.date || s.completed_at.slice(0, 10)) === dateStr);
+    const daySessions = sessions.filter(s => (s.date || s.completed_at.slice(0, 10)) === dateStr && !!s.activity_type);
     const dayFocus = Math.round(daySessions.reduce((sum, sess) => sum + (sess.duration_sec ?? sess.duration * 60), 0) / 60);
     const dayProdLog = dayLogs.filter(l => l.date === dateStr && PRODUCTIVE_CATS.has(l.category)).reduce((s, l) => s + (l.duration_min || 0), 0);
     const rScore = dayRoutines.length > 0 ? (dayDone.length / dayRoutines.length) * 35 : 0;
@@ -269,7 +269,7 @@ export default function Planner() {
     const dateStr = toLocalISO(d);
     const dayRoutines = getRoutinesForDate(dateStr);
     const dayDone = dayRoutines.filter(r => r.completed_dates?.includes(dateStr));
-    const daySessions = sessions.filter(s => s.completed_at.startsWith(dateStr));
+    const daySessions = sessions.filter(s => (s.date || s.completed_at.slice(0, 10)) === dateStr && !!s.activity_type);
     const dayHasLog = dayLogs.some(l => l.date === dateStr);
     if (dayDone.length > 0 || daySessions.length > 0 || dayHasLog) {
       streak++;
