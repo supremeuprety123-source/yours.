@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useApp } from '../contexts/AppContext';
 import { getAll, addRecord, updateRecord, removeRecord } from '../lib/store';
 import { doSync, pullFromCloud, markAllPending } from '../lib/sync';
 import { supabase, supabaseUrl, supabaseKey } from '../lib/supabase';
 import { db } from '../lib/db';
-import type { Profile, Exam, MockScore, CALevel, Paper, Chapter, Lesson } from '../lib/types';
+import type { Profile, Exam, MockScore, CALevel, Paper, Chapter, Lesson, FocusSession } from '../lib/types';
 import { formatDate, daysUntil, todayISO, levelIsReady } from '../lib/utils';
 import { ensureIntermediatePapers } from '../lib/levelUnlock';
 import Modal from '../components/Modal';
@@ -37,7 +37,7 @@ const SECTIONS = [
 ];
 
 export default function Settings() {
-  const { profile, refreshProfile, refreshAll, online, syncStatus, forceSync, theme, setTheme } = useApp();
+  const { profile, refreshProfile, refreshAll, refreshKey, online, syncStatus, forceSync, theme, setTheme } = useApp();
   const [exams, setExams] = useState<Exam[]>([]);
   const [examModal, setExamModal] = useState(false);
   const [editingExam, setEditingExam] = useState<Exam | null>(null);
@@ -490,6 +490,7 @@ export default function Settings() {
         </div>
       </SettingsCard>
 
+      <FocusSessionHistory refreshKey={refreshKey} />
       <AppUsageHistory profileId={profile.id} />
 
       {/* Sync */}
@@ -612,12 +613,66 @@ export default function Settings() {
   );
 }
 
+
+function FocusSessionHistory({ refreshKey }: { refreshKey: number }) {
+  const [sessions, setSessions] = useState<FocusSession[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    getAll<FocusSession>('focus_sessions').then(rows => {
+      if (cancelled) return;
+      setSessions(rows.sort((a, b) => b.completed_at.localeCompare(a.completed_at)));
+      setLoading(false);
+    }).catch(() => {
+      if (!cancelled) setLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [refreshKey]);
+
+  const durationLabel = (session: FocusSession) => {
+    const seconds = Math.max(0, session.duration_sec ?? session.duration * 60);
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remaining = seconds % 60;
+    return hours ? `${hours}h ${minutes}m` : minutes ? `${minutes}m ${remaining}s` : `${remaining}s`;
+  };
+
+  return (
+    <SettingsCard icon={<Timer size={18} />} title="Focus Session History">
+      <p className="mb-3 text-xs text-[#8B9BB8]">Saved focus timer work segments, linked to their selected chapter and purpose.</p>
+      {loading ? (
+        <p className="text-xs text-[#8B9BB8]">Loading sessions…</p>
+      ) : sessions.length === 0 ? (
+        <p className="rounded-xl bg-black/20 p-3 text-xs text-[#8B9BB8]">No focus sessions saved yet.</p>
+      ) : (
+        <div className="max-h-80 space-y-1 overflow-y-auto">
+          {sessions.slice(0, 30).map(session => (
+            <div key={session.id} className="rounded-lg bg-black/20 px-3 py-2.5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-medium text-[#E6EEF8]">{session.subject || 'Unlinked study session'}</div>
+                  <div className="mt-0.5 text-[10px] text-[#7185A7]">
+                    {session.date || session.completed_at.slice(0, 10)} · {session.activity_type || 'legacy session'} · {session.type}
+                  </div>
+                </div>
+                <div className="shrink-0 text-sm font-semibold tabular-nums text-[#A8DFFF]">{durationLabel(session)}</div>
+              </div>
+              <div className="mt-1 text-[10px] text-[#7185A7]">{new Date(session.completed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </SettingsCard>
+  );
+}
+
 function AppUsageHistory({ profileId }: { profileId: string }) {
   const [rows, setRows] = useState<Array<{ date: string; seconds: number; opens: number }>>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError('');
     const { data, error: queryError } = await supabase
@@ -641,9 +696,9 @@ function AppUsageHistory({ profileId }: { profileId: string }) {
     }
     setRows([...byDate.values()].sort((a, b) => b.date.localeCompare(a.date)));
     setLoading(false);
-  };
+  }, [profileId]);
 
-  useEffect(() => { void load(); }, [profileId]);
+  useEffect(() => { void load(); }, [load]);
 
   const formatDuration = (seconds: number) => {
     const hours = Math.floor(seconds / 3600);
