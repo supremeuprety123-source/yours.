@@ -3,6 +3,7 @@ import { useApp } from '../contexts/AppContext';
 import { getAll, addRecord, updateRecord, removeRecord } from '../lib/store';
 import { doSync, pullFromCloud, markAllPending } from '../lib/sync';
 import { supabase, supabaseUrl, supabaseKey } from '../lib/supabase';
+import { getLegacyAppSeconds } from '../lib/appUsage';
 import { db } from '../lib/db';
 import type { Profile, Exam, MockScore, CALevel, Paper, Chapter, Lesson, FocusSession } from '../lib/types';
 import { formatDate, daysUntil, todayISO, levelIsReady } from '../lib/utils';
@@ -707,6 +708,7 @@ function AppUsageHistory({ profileId }: { profileId: string }) {
     return hours > 0 ? `${hours}h ${minutes}m` : minutes > 0 ? `${minutes}m ${remaining}s` : `${remaining}s`;
   };
   const totalSeconds = rows.reduce((sum, row) => sum + row.seconds, 0);
+  const legacySeconds = getLegacyAppSeconds();
 
   return (
     <SettingsCard icon={<Timer size={18} />} title="App Usage History">
@@ -722,6 +724,7 @@ function AppUsageHistory({ profileId }: { profileId: string }) {
             <div className="mt-1 text-lg font-semibold text-[#E6EEF8]">{rows.length}</div>
           </div>
         </div>
+        {legacySeconds > 0 && <p className="rounded-lg border border-white/5 bg-black/15 px-3 py-2 text-[10px] text-[#7185A7]">Earlier app-time estimate preserved: {formatDuration(legacySeconds)}. It is kept separate because the old counter had no daily dates or inactivity detection.</p>}
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-[#9AADC8]">Daily history</span>
           <button onClick={() => void load()} className="text-xs text-[#A8DFFF] hover:underline">Refresh</button>
