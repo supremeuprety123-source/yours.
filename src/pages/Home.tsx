@@ -57,7 +57,8 @@ export default function Home() {
   const levelChapters = chapters.filter(c => levelPapers.some(p => p.id === c.paper_id));
   const levelLessons = lessons.filter(l => levelChapters.some(c => c.id === l.chapter_id));
   const levelChapterNames = new Set(levelChapters.map(c => c.name));
-  const levelSessions = sessions.filter(session => session.level === currentLevel || (!session.level && levelChapterNames.has(session.subject)));
+  const levelChapterIds = new Set(levelChapters.map(c => c.id));
+  const levelSessions = sessions.filter(session => session.level === currentLevel || (!session.level && (session.chapter_id ? levelChapterIds.has(session.chapter_id) : levelChapterNames.has(session.subject))));
   const levelAttempts = practiceAttempts.filter(attempt => attempt.level === currentLevel);
   const levelMocks = mocks.filter(mock => (mock.level || 'Foundation') === currentLevel);
   const levelExams = exams.filter(exam => (exam.level || 'Foundation') === currentLevel);
