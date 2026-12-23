@@ -82,7 +82,8 @@ export default function Planner() {
     const activeLevel = profile?.ca_level || 'Foundation';
     const levelChapters = c.filter(chapter => papers.some(paper => paper.id === chapter.paper_id && paper.level === activeLevel));
     const levelChapterNames = new Set(levelChapters.map(chapter => chapter.name));
-    const levelSessions = s.filter(session => session.level === activeLevel || (!session.level && levelChapterNames.has(session.subject)));
+    const levelChapterIds = new Set(levelChapters.map(chapter => chapter.id));
+    const levelSessions = s.filter(session => session.level === activeLevel || (!session.level && (session.chapter_id ? levelChapterIds.has(session.chapter_id) : levelChapterNames.has(session.subject))));
     setRoutines(r); setSessions(levelSessions); setDiary(d); setChapters(levelChapters); setDayLogs(logs);
     setLoading(false);
   };
