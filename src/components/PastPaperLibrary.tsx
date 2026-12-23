@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Download, ExternalLink, FileText, Search } from 'lucide-react';
+import { ArrowLeft, ExternalLink, FileText, Search } from 'lucide-react';
 
 type PastPaper = { session: string; year: string; group: 'Group I' | 'Group II'; paper: number; subject: string; url: string };
 const sessions = [
