@@ -59,7 +59,7 @@ const matchesChapterName=(bankChapter:string,selected:string)=>{
   return [...a].every(w=>b.has(w))||[...b].every(w=>a.has(w));
 };
 export default function Practice() {
-  const { profile, registerBackHandler, activePage } = useApp();
+  const { profile, registerBackHandler, activePage, refreshKey } = useApp();
   const level=(profile?.ca_level || 'Foundation') as PracticeLevel;
   const [papers,setPapers]=useState<Paper[]>([]);
   const [chapters,setChapters]=useState<Chapter[]>([]);
@@ -113,7 +113,7 @@ export default function Practice() {
   const isMock=mode==='mock';
   const timeLimit=level==='Foundation' && selectedPaper && selectedPaper.number>=3 ? 2*60*60 : 3*60*60;
 
-  useEffect(()=>{ (async()=>{ const [p,c,a]=await Promise.all([getAll<Paper>('papers'),getAll<Chapter>('chapters'),getAll<PracticeAttempt>('practice_attempts')]); setPapers(p.sort((x,y)=>x.number-y.number));setChapters(c);setAttempts(a.sort((x,y)=>y.started_at.localeCompare(x.started_at)));setLoading(false); })(); },[]);
+  useEffect(()=>{ (async()=>{ const [p,c,a]=await Promise.all([getAll<Paper>('papers'),getAll<Chapter>('chapters'),getAll<PracticeAttempt>('practice_attempts')]); setPapers(p.sort((x,y)=>x.number-y.number));setChapters(c);setAttempts(a.sort((x,y)=>y.started_at.localeCompare(x.started_at)));setLoading(false); })(); },[refreshKey]);
   useEffect(()=>{ if(screen!=='exam') return; const id=window.setInterval(()=>{setQuestionSeconds(v=>v+1);setPracticeSeconds(v=>v+1);if(isMock)setExamSeconds(v=>Math.max(0,v-1));},1000);return()=>window.clearInterval(id); },[screen,isMock]);
   useEffect(()=>{saveAllLevelIds('bookmarks',revisionByLevel);},[revisionByLevel]);
   useEffect(()=>{saveAllLevelIds('important',importantByLevel);},[importantByLevel]);
