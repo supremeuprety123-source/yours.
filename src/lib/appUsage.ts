@@ -40,12 +40,12 @@ function localKey(id: string): string {
   return `yours_app_usage_daily_v1_${id}`;
 }
 
-function readLocal(id: string): UsageRow | null {
+function readLocal(id: string, profileId: string): UsageRow | null {
   try {
     const raw = localStorage.getItem(localKey(id));
     if (!raw) return null;
     const value = JSON.parse(raw) as UsageRow;
-    if (value.id !== id || !Number.isFinite(value.active_seconds)) return null;
+    if (value.id !== id || value.profile_id !== profileId || !Number.isFinite(value.active_seconds)) return null;
     return value;
   } catch {
     return null;
@@ -177,7 +177,7 @@ export function useAppUsage(profileId?: string): number {
       const deviceId = getOrCreateId(localStorage, DEVICE_KEY);
       const tabId = getOrCreateId(sessionStorage, 'yours_app_usage_tab_v1');
       const id = `${deviceId}_${tabId}_${date}`;
-      let saved = readLocal(id);
+      let saved = readLocal(id, profileId);
 
       if (navigator.onLine) {
         try {
