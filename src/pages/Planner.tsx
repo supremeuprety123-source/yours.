@@ -876,6 +876,7 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
   const segmentBaseElapsedRef = useRef(0);
   const completionLockRef = useRef(false);
   const savingRef = useRef(false);
+  const revisionCountedRef = useRef(false);
 
   const selectedChapter = chapters.find(chapter => chapter.id === chapterId);
   const selectedPaper = papers.find(paper => paper.id === selectedChapter?.paper_id);
@@ -900,44 +901,54 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, [running]);
 
-  const saveSegment = useCallback(async (totalElapsed: number) => {
+  const saveSegment = useCallback(async (totalElapsed: number, finalizeRevision = false) => {
     const startAt = segmentStartedAtRef.current;
     const seconds = Math.max(0, totalElapsed - segmentBaseElapsedRef.current);
-    if (!startAt || seconds < 1 || (mode === 'pomodoro' && phase === 'break') || savingRef.current) return;
+    const isBreak = mode === 'pomodoro' && phase === 'break';
+    if (savingRef.current || isBreak) return;
+    if ((!startAt || seconds < 1) && !finalizeRevision) return;
+
     savingRef.current = true;
     try {
       const finishedAt = new Date();
-      const startedAt = new Date(startAt);
+      const startedAt = startAt ? new Date(startAt) : finishedAt;
       const chapter = chapters.find(item => item.id === chapterId);
       const minutes = Math.floor(seconds / 60);
 
-      await addRecord('focus_sessions', {
-        type: mode,
-        duration: minutes,
-        duration_sec: seconds,
-        subject: chapter?.name || '',
-        date: `${startedAt.getFullYear()}-${String(startedAt.getMonth() + 1).padStart(2, '0')}-${String(startedAt.getDate()).padStart(2, '0')}`,
-        started_at: startedAt.toISOString(),
-        completed_at: finishedAt.toISOString(),
-        paper_id: chapter?.paper_id || null,
-        chapter_id: chapter?.id || null,
-        activity_type: activityType,
-      });
+      if (startAt && seconds > 0) {
+        await addRecord('focus_sessions', {
+          type: mode,
+          duration: minutes,
+          duration_sec: seconds,
+          subject: chapter?.name || '',
+          date: `${startedAt.getFullYear()}-${String(startedAt.getMonth() + 1).padStart(2, '0')}-${String(startedAt.getDate()).padStart(2, '0')}`,
+          started_at: startedAt.toISOString(),
+          completed_at: finishedAt.toISOString(),
+          paper_id: chapter?.paper_id || null,
+          chapter_id: chapter?.id || null,
+          activity_type: activityType,
+        });
+      }
 
       if (chapter && minutes > 0) {
-        const patch: Partial<Chapter> = { time_spent: (chapter.time_spent || 0) + minutes };
-        if (activityType === 'revision') {
-          patch.revision_count = (chapter.revision_count || 0) + 1;
-          patch.last_revised = finishedAt.toISOString();
-        }
-        await updateRecord('chapters', chapter.id, patch);
-      }
-      if (chapter && activityType === 'revision') {
-        await addRecord('revision_history', { chapter_id: chapter.id, revised_at: finishedAt.toISOString() });
+        await updateRecord('chapters', chapter.id, {
+          time_spent: (chapter.time_spent || 0) + minutes,
+        });
       }
 
-      segmentStartedAtRef.current = null;
-      segmentBaseElapsedRef.current = totalElapsed;
+      if (finalizeRevision && activityType === 'revision' && chapter && totalElapsed > 0 && !revisionCountedRef.current) {
+        await updateRecord('chapters', chapter.id, {
+          revision_count: (chapter.revision_count || 0) + 1,
+          last_revised: finishedAt.toISOString(),
+        });
+        await addRecord('revision_history', { chapter_id: chapter.id, revised_at: finishedAt.toISOString() });
+        revisionCountedRef.current = true;
+      }
+
+      if (startAt && seconds > 0) {
+        segmentStartedAtRef.current = null;
+        segmentBaseElapsedRef.current = totalElapsed;
+      }
       onSessionComplete();
     } finally {
       savingRef.current = false;
@@ -948,7 +959,7 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
     if (completionLockRef.current) return;
     completionLockRef.current = true;
     setRunning(false);
-    await saveSegment(elapsed);
+    await saveSegment(elapsed, phase === 'work');
     if (mode === 'pomodoro' && phase === 'work') {
       setPhase('break');
       setTarget(profile?.focus_short_break || 5);
@@ -959,6 +970,7 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
       setTarget(profile?.focus_pomodoro || 25);
       setElapsed(0);
       segmentBaseElapsedRef.current = 0;
+      revisionCountedRef.current = false;
     }
     completionLockRef.current = false;
   }, [saveSegment, elapsed, mode, phase, profile]);
@@ -971,7 +983,7 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
     if (savingRef.current) return;
     if (running) {
       setRunning(false);
-      await saveSegment(elapsed);
+      await saveSegment(elapsed, false);
     } else {
       if (!(mode === 'pomodoro' && phase === 'break') && !segmentStartedAtRef.current) {
         segmentStartedAtRef.current = new Date().toISOString();
@@ -985,13 +997,16 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
     if (savingRef.current) return;
     if (running) {
       setRunning(false);
-      await saveSegment(elapsed);
+      await saveSegment(elapsed, phase !== 'break');
+    } else if (phase !== 'break') {
+      await saveSegment(elapsed, true);
     }
     setElapsed(0);
     setPhase('work');
     setTarget(mode === 'pomodoro' ? (profile?.focus_pomodoro || 25) : mode === 'countdown' ? 30 : 0);
     segmentStartedAtRef.current = null;
     segmentBaseElapsedRef.current = 0;
+    revisionCountedRef.current = false;
   };
 
   const openFullscreen = () => {
@@ -1029,12 +1044,12 @@ function FocusTimerWidget({ profile, chapters, papers, onSessionComplete }: { pr
     const pauseWhenHidden = () => {
       if (document.visibilityState === 'hidden' && running) {
         setRunning(false);
-        void saveSegment(elapsed);
+        void saveSegment(elapsed, phase !== 'break');
       }
     };
     document.addEventListener('visibilitychange', pauseWhenHidden);
     return () => document.removeEventListener('visibilitychange', pauseWhenHidden);
-  }, [running, elapsed, saveSegment]);
+  }, [running, elapsed, phase, saveSegment]);
 
   const displaySeconds = mode === 'stopwatch' ? elapsed : Math.max(0, target * 60 - elapsed);
   const progress = mode === 'stopwatch' ? 0 : Math.min(100, (elapsed / (target * 60)) * 100);
